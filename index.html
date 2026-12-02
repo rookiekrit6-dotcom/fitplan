@@ -198,6 +198,8 @@ details.day[open]>summary{margin-bottom:6px}
 .todaybig .fg{width:84px;height:84px}
 .gobtn{width:100%;font-size:18px;min-height:54px;margin:6px 0 4px}
 .fi.im{padding:2px;background:light-dark(#fbefd2,#2b2116)}.fi.im img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.fg.md{padding:0;overflow:hidden;position:relative;background:#efe6d6}.fg.md img,.fg.md video{width:100%;height:100%;object-fit:cover;display:block}.lib .fg.md{height:auto;aspect-ratio:16/9;padding:0}.tmb .fg.md{width:min(560px,92vw);height:auto;aspect-ratio:16/9}.fg.md .pl{position:absolute;right:3px;bottom:3px;width:16px;height:16px;border-radius:50%;background:rgba(0,0,0,.55)}.fg.md .pl:after{content:'';position:absolute;left:6px;top:4px;border:4px solid transparent;border-left:6px solid #fff}.mv .fg.md{width:84px;height:58px}
+.dv .fg.big{width:100%;height:auto;aspect-ratio:16/9;margin:8px 0;border-radius:12px}.mv > .fg.md{cursor:pointer}
 </style>
 </head>
 <body>
@@ -577,7 +579,11 @@ s_child:[42,50,['M14 47Q24 33 37 48','38 51 59 56','14 47 14 57 30 57']],
 s_cobra:[13,21,['M17 27Q22 48 45 54','21 35 21 56','45 54 61 56']],
 s_shoulder:[32,8,['32 14 32 35','32 35 26 57','32 35 38 57','32 20 47 21','32 20 40 27 45 22']],
 s_twist:[7,44,['11 45 35 45','14 45 14 31','14 45 2 52','35 45 45 33 52 45']]};
-const fig=id=>{const p=PO[id];if(!p)return'';const ln=p[2].map(d=>d[0]==='M'?`<path d="${d}"/>`:`<polyline points="${d}"/>`).join('');return `<span class="fg" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="gr" d="M2 59h60"/>${p[3]||''}${ln}<circle class="hd" cx="${p[0]}" cy="${p[1]}" r="5.5"/></svg></span>`};
+const MVV=new Set(['squat', 'lunge', 'walk', 'march', 'jj', 'mc', 'burpee', 'rope', 'crunch', 'legraise', 'chair', 'step', 'box', 's_cat']),MVI=new Set(['s_child', 's_cobra', 'wallsit', 'plank', 's_quad', 'push', 's_shoulder', 's_twist', 's_ham', 's_calf', 'superman', 'bridge']);
+// คลิป/ภาพท่า: big=true เล่นคลิป, ไม่งั้นแสดงภาพนิ่ง
+const mfig=(id,big)=>MVV.has(id)?(big?`<span class="fg md" aria-hidden="true"><video src="mv/${id}.mp4" poster="mv/${id}.jpg" autoplay muted loop playsinline preload="metadata"></video></span>`:`<span class="fg md" aria-hidden="true"><img src="mv/${id}.jpg" alt="" loading="lazy"><i class="pl"></i></span>`):MVI.has(id)?`<span class="fg md" aria-hidden="true"><img src="mv/${id}.webp" alt="" loading="lazy"></span>`:'';
+const fig=(id,big)=>mfig(id,big)||sfig(id);
+const sfig=id=>{const p=PO[id];if(!p)return'';const ln=p[2].map(d=>d[0]==='M'?`<path d="${d}"/>`:`<polyline points="${d}"/>`).join('');return `<span class="fg" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="gr" d="M2 59h60"/>${p[3]||''}${ln}<circle class="hd" cx="${p[0]}" cy="${p[1]}" r="5.5"/></svg></span>`};
 
 // ---------- แผน ----------
 const PF=['sex','age','h','w','goal','days','act','start'];
@@ -713,7 +719,7 @@ function renderEx(){
   const order=[td,...[0,1,2,3,4,5,6].filter(i=>i!==td)];
   $('week').innerHTML=order.map(di=>{const d=wk[di],isT=di===td,tl=isT?' <span class="tag">วันนี้</span>':'';
     const wrap=(sum,body)=>isT?`<div class="card day today todaybig" id="day-${di}"><h3>${sum}</h3>${body}</div>`:`<details class="card day" id="day-${di}"><summary>${sum}</summary>${body}</details>`;
-    const mv=id=>{const m=M[id];return `<div class="mv"><input type="checkbox" data-id="${d.n}:${id}" ${done.includes(d.n+':'+id)?'checked':''} aria-label="${m[1]}">${fig(id)}<div><div class="t">${m[1]} <span class="tag">${m[2]}</span></div><div class="mut">${m[4]}</div><details><summary>วิธีทำ</summary><ol>${m[5].map(x=>`<li>${x}</li>`).join('')}</ol></details></div></div>`};
+    const mv=id=>{const m=M[id];return `<div class="mv"><input type="checkbox" data-id="${d.n}:${id}" ${done.includes(d.n+':'+id)?'checked':''} aria-label="${m[1]}">${fig(id)}<div><div class="t">${m[1]} <span class="tag">${m[2]}</span></div><div class="mut">${m[4]}</div><details data-mv="${id}"><summary>วิธีทำ</summary><div class="dv"></div><ol>${m[5].map(x=>`<li>${x}</li>`).join('')}</ol></details></div></div>`};
     if(d.rest)return wrap(`<span>${d.n}${tl}</span><span class="mut">วันพัก</span>`,`<button class="btn ${isT?'gobtn':'sm'}" data-go="${di}" style="${isT?'':'margin:8px 0'}">${ui('play')}ยืดเหยียด 9 นาที</button><p class="mut">วันพัก: เดินเล่น 20–30 นาที + ยืดเบา ๆ</p>${d.list.map(mv).join('')}`);
     const avg=d.list.reduce((s,id)=>s+M[id][3],0)/d.list.length;
     const k=kcal(4.8,5)+kcal(avg*.75,d.main)+kcal(2.3,5);
@@ -754,7 +760,7 @@ $('ladd').onclick=()=>{const d=$('ld').value||today(),w=+$('lw').value;if(!w)ret
 $('wl').addEventListener('click',e=>{const d=e.target.dataset.del;if(!d)return;S.wlog=S.wlog.filter(x=>x.d!==d);save();renderAll()});
 
 // ---------- คลังท่า ----------
-$('libx').innerHTML=MV.map(m=>`<div class="card">${fig(m[0])}<h3>${m[1]}</h3><span class="tag">${m[2]}</span> <span class="mut">${m[4]} · MET ${m[3]} (Compendium ${MCs(m[0])})</span><ol>${m[5].map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join('');
+$('libx').innerHTML=MV.map(m=>`<div class="card">${fig(m[0],1)}<h3>${m[1]}</h3><span class="tag">${m[2]}</span> <span class="mut">${m[4]} · MET ${m[3]} (Compendium ${MCs(m[0])})</span><ol>${m[5].map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join('');
 
 
 // ---------- เมนูแนะนำ ----------
@@ -985,7 +991,7 @@ function next(){
   T.i++;if(T.i>=T.seq.length)return finish();
   const x=T.seq[T.i],m=M[x.id];T.left=x.t;
   $('tmph').textContent=x.ph;$('tmph').className='ph'+(x.rest?' rest':'');
-  $('tmfig').innerHTML=fig(x.id);$('tmname').textContent=x.rest?'พัก · ต่อไป '+m[1]:m[1];
+  $('tmfig').innerHTML=fig(x.id,1);$('tmname').textContent=x.rest?'พัก · ต่อไป '+m[1]:m[1];
   const n=T.seq.slice(T.i+1).find(y=>!y.rest);$('tmnext').textContent=n?'ท่าถัดไป: '+M[n.id][1]:'ท่าสุดท้ายแล้ว';
   say(x.rest?'พัก ต่อไป '+m[1]:m[1]);beep(x.rest?520:880,250);show();
 }
@@ -1055,6 +1061,9 @@ let cpick='plate';
 const drawPick=()=>{$('cpick').innerHTML=Object.keys(FI).map(k=>`<button type="button" data-c="${k}" aria-pressed="${k===cpick}" title="${FN[k]}" aria-label="${FN[k]}">${fic(k)}</button>`).join('')};
 $('cpick').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cpick=b.dataset.c;drawPick()});
 document.querySelectorAll('.tab').forEach(b=>b.insertAdjacentHTML('afterbegin',ui(b.dataset.i)));
+
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details[data-mv]'))return;const b=d.querySelector('.dv');if(d.open&&b&&!b.innerHTML)b.innerHTML=mfig(d.dataset.mv,1).replace('fg md','fg md big')},true);
+document.addEventListener('click',e=>{const f=e.target.closest('.mv > .fg.md');if(!f)return;const d=f.parentElement.querySelector('details[data-mv]');if(d)d.open=!d.open});
 drawPick();drawAlg();drawIngSel();renderFoodList();renderAll();
 $('reob').onclick=openOb;if(FIRST)openOb();
 }
