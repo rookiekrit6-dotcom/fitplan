@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ฟิตเอง ลดเอง</title>
 <meta name="description" content="โปรแกรมลดน้ำหนักฟรี ไม่มีหมดอายุ คำนวณแคลอรี่ ตารางออกกำลังกาย บันทึกอาหารไทย">
-<meta name="theme-color" content="#f2542d">
+<meta name="theme-color" content="#120e09">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -134,12 +134,74 @@ textarea{width:100%;min-height:90px;font:14px/1.4 monospace;padding:10px;border:
 .btn .ui{margin-right:6px}
 footer{max-width:1240px;margin:auto;padding:0 max(4vw,16px) 40px;font-size:13px;color:var(--mut)}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .5s}}
+
+/* ===== ธีมดำ-ทอง (แบบเว็บทีมโจมตี) ===== */
+:root{color-scheme:dark;
+ --bg:light-dark(#f7f0e1,#120e09);--card:light-dark(#fffaf0,#1c160f);--ink:light-dark(#2a2116,#f4ead6);--mut:light-dark(#7a6a50,#b4a585);
+ --line:light-dark(#e3cf9e,#3a2f1f);--gold1:#f6dc8a;--gold2:#d4a640;--gold3:#9c7424;--gold:light-dark(#a87b1f,#e6c065);
+ --c:#f2542d;--y:#e6c065;--goldbg:linear-gradient(180deg,var(--gold1),var(--gold2) 55%,var(--gold3));
+ --cardline:light-dark(#dcc187,#5a4626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{background:radial-gradient(1200px 500px at 50% -200px,light-dark(#fff5dc,#2a1f12),transparent),var(--bg)}
+header{background:linear-gradient(180deg,light-dark(#2a2116,#1d160d),light-dark(#3a2c1a,#120e09));color:var(--ink);border-bottom:1px solid var(--cardline)}
+header h1{background:var(--goldbg);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:#d9caa6;opacity:1;font-size:15px}
+.tab{color:#d9caa6;opacity:1;border-radius:12px;margin-bottom:10px;border:1px solid transparent}
+.tab[aria-selected=true]{background:var(--goldbg);color:#2a1d08;font-weight:700;border-color:#f6dc8a}
+.tab .ui{color:inherit}
+.card,.st,.lib .card{background:linear-gradient(180deg,light-dark(#fffdf6,#221a11),var(--card));border:1px solid var(--cardline);box-shadow:inset 0 1px 0 light-dark(#fff,#ffffff10)}
+.st .ui{color:var(--gold)}
+.st.hi{background:var(--goldbg);border-color:#f6dc8a;color:#2a1d08}.st.hi span,.st.hi .ui{color:#3b2a0c}
+.btn{background:var(--goldbg);color:#2a1d08;border:1px solid #f6dc8a;font-weight:700;box-shadow:0 2px 10px #d4a64033}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--cardline);box-shadow:none}
+input,select,textarea{background:light-dark(#fff,#140f09);border-color:var(--cardline)}
+.tag{background:var(--goldbg);color:#2a1d08}
+.fi{background:light-dark(#fbefd2,#2b2116)}
+.fg{background:light-dark(#fbefd2,#2b2116)}
+.bar{background:light-dark(#efe2c3,#2b2116)}
+.day.today{border:2px solid var(--gold2);box-shadow:0 0 0 4px #d4a64026}
+.chips button[aria-pressed=true]{background:#b3261e;border-color:#b3261e}
+.picks button[aria-pressed=true]{border-color:var(--gold2)}
+.bd .md{background:var(--goldbg)}
+.ph{background:var(--goldbg);color:#2a1d08}
+.note.good{background:light-dark(#eaf5e6,#14241a);border-color:#3c8f5a}
+.note.warn{background:light-dark(#fff4d6,#2a2210);border-color:var(--gold2)}
+@media(max-width:700px){
+ #bnav{background:light-dark(#fffaf0,#17120b);border-top:1px solid var(--cardline)}
+ #bnav button[aria-current=page]{color:var(--gold)}
+ #sheet:not([hidden]){background:light-dark(#fffaf0,#1c160f);border-color:var(--cardline)}
+ #sheet button{background:light-dark(#f7efdd,#261d13)}#sheet button .ui{color:var(--gold)}
+ .tab{margin-bottom:0}
+}
+/* ตัวเลขหลัก 3 ตัว */
+.hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.hero .st b{font-size:clamp(26px,4.2vw,40px)}
+@media(max-width:420px){.hero{gap:6px}.hero .st{padding:10px 8px}.hero .st b{font-size:24px}.hero .st span{font-size:12px}}
+details.more{margin:0 0 12px}details.more>summary,details.info>summary{cursor:pointer;color:var(--gold);font-weight:600;list-style:none;min-height:36px;display:flex;align-items:center;gap:6px}
+details.more>summary::-webkit-details-marker,details.info>summary::-webkit-details-marker{display:none}
+details.info{display:inline-block}details.info>summary{font-size:14px}details.info[open]{display:block}
+/* อาหารแบบตารางรูป */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:460px;overflow:auto;padding:2px}
+.ftile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 6px;border-radius:14px;border:1px solid var(--cardline);background:light-dark(#fffdf6,#1f1810);color:var(--ink);cursor:pointer;font:14px/1.3 Sarabun,sans-serif;min-height:118px}
+.ftile:hover{border-color:var(--gold2)}.ftile .fi{width:52px;height:52px}
+.ftile b{font:700 15px Prompt,sans-serif;color:var(--gold)}.ftile small{color:var(--mut);font-size:12px}
+.ftile.bad{opacity:.55;border-style:dashed}
+.ring{display:grid;place-items:center;position:relative;width:170px;height:170px;margin:0 auto 6px}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring .rv{text-align:center}.ring .rv b{display:block;font:700 34px/1 Prompt,sans-serif;color:var(--gold)}.ring .rv span{font-size:13px;color:var(--mut)}
+/* วันอื่นแบบพับ */
+@media(max-width:820px){#plan .grid>div:last-child,#food .grid>div:last-child{order:-1}}
+details.day>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center;font:600 17px Prompt,sans-serif;min-height:40px}
+details.day>summary::-webkit-details-marker{display:none}
+details.day[open]>summary{margin-bottom:6px}
+.todaybig .fg{width:84px;height:84px}
+.gobtn{width:100%;font-size:18px;min-height:54px;margin:6px 0 4px}
 </style>
 </head>
 <body>
 <header>
   <h1>ฟิตเอง ลดเอง</h1>
-  <p>ตั้งเป้าเอง คำนวณแคลอรี่เอง จัดตารางออกกำลังกายเอง ฟรีตลอด ไม่มีทดลองใช้ 7 วัน</p>
+  <p>ลดน้ำหนักฟรี ไม่มีหมดอายุ</p>
   <div id="inst" hidden style="margin:-6px 0 14px"><button class="btn sm" id="instb" style="background:#fff;color:#c33d1c">ติดตั้งเป็นแอปบนเครื่องนี้</button> <span id="insti" style="font-size:14px"></span></div>
   <nav role="tablist">
     <button class="tab" data-v="plan" data-i="target" aria-selected="true">แผนลดน้ำหนัก</button>
@@ -171,7 +233,8 @@ footer{max-width:1240px;margin:auto;padding:0 max(4vw,16px) 40px;font-size:13px;
       <button class="btn sm ghost" id="reob" style="margin-top:14px">เปิดตัวช่วยตั้งค่าใหม่</button>
     </div>
     <div>
-      <div class="stats" id="pstats"></div>
+      <div class="hero" id="phero"></div>
+      <details class="more"><summary>ⓘ ดูตัวเลขเพิ่ม</summary><div class="stats" id="pstats"></div></details>
       <div class="card"><h3>เส้นทางน้ำหนัก</h3><div class="mut">เส้นประ = ตามแผน · จุด = ที่ชั่งจริง</div><div class="fig" id="chart"><svg></svg></div></div>
       <div id="pnote"></div>
     </div>
@@ -179,7 +242,9 @@ footer{max-width:1240px;margin:auto;padding:0 max(4vw,16px) 40px;font-size:13px;
 </section>
 
 <section class="view" id="ex">
-  <div class="card" style="margin-bottom:16px">
+  <p class="mut" id="exsum" style="margin:0 0 10px"></p>
+  <div class="days" id="week"></div>
+  <details class="card more" style="margin-top:16px"><summary>⚙ ตั้งค่าตาราง (ระดับ วันต่อสัปดาห์ เวลา)</summary>
     <div class="row2" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
       <div><label for="lvl">ระดับ</label><select id="lvl"><option value="1">มือใหม่</option><option value="2">ปานกลาง</option><option value="3">หนัก</option></select></div>
       <div><label for="dpw">ออกกี่วัน/สัปดาห์</label><select id="dpw"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
@@ -187,9 +252,9 @@ footer{max-width:1240px;margin:auto;padding:0 max(4vw,16px) 40px;font-size:13px;
     </div>
     <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;margin-top:14px"><input type="checkbox" id="prog" style="width:22px;min-height:22px;height:22px;accent-color:var(--c)"> เพิ่มความหนักเองทุก 2 สัปดาห์ (เพิ่มรอบและเวลาทำท่า แต่ไม่เกินขีดของระดับที่เลือก)</label>
     <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;margin-top:14px"><input type="checkbox" id="soft" style="width:22px;min-height:22px;height:22px;accent-color:var(--c)"> โหมดถนอมเข่า ไม่กระโดด เสียงเบา (เหมาะกับน้ำหนักเยอะ เข่าไม่ดี หรืออยู่คอนโด)</label>
-    <p class="mut" id="exsum"></p>
-  </div>
-  <div class="days" id="week"></div>
+    
+  </details>
+  
 </section>
 
 <section class="view" id="food">
@@ -198,7 +263,7 @@ footer{max-width:1240px;margin:auto;padding:0 max(4vw,16px) 40px;font-size:13px;
       <h2>เพิ่มอาหาร</h2>
       <label for="fd">วันที่</label><input id="fd" type="date">
       <label for="fq">ค้นหาเมนู</label><input id="fq" placeholder="เช่น กะเพรา ก๋วยเตี๋ยว นม">
-      <div class="list" id="flist" style="margin-top:8px"></div>
+      <div class="fgrid" id="flist" style="margin-top:8px"></div>
       <details style="margin-top:12px"><summary>เพิ่มเมนูเอง</summary>
         <label for="cn">ชื่อเมนู</label><input id="cn">
         <label for="ck">แคลอรี่ต่อที่</label><input id="ck" type="number">
@@ -208,7 +273,7 @@ footer{max-width:1240px;margin:auto;padding:0 max(4vw,16px) 40px;font-size:13px;
     </div>
     <div>
       <div class="stats" id="fstats"></div>
-      <div class="card"><h3>กินวันนี้</h3><div class="bar"><i id="fbar"></i></div><div id="eaten"></div></div>
+      <div class="card"><h3>กินวันนี้</h3><div class="bar" hidden><i id="fbar"></i></div><div id="eaten"></div></div>
       <div class="card" style="margin-top:14px"><h3>น้ำดื่มวันนี้</h3><div class="glass" id="water"></div><div class="mut" id="wsum"></div></div>
       <p class="mut">แคลอรี่เป็นค่าประมาณต่อ 1 ที่/จานทั่วไป ร้านจริงอาจต่างได้ ±20%</p>
     </div>
@@ -527,7 +592,7 @@ function renderPlan(){
   const c=calc();save();
   const safe=c.def<=c.maxDef&&c.eat>=c.floor;
   const realDays=Math.ceil(Math.max(c.lose*7700/c.maxDef, c.lose*7700/Math.max(1,c.tdee+c.exAvg-c.floor)));
-  $('pstats').innerHTML=[
+  const ST=[
     ['hi',fmt(Math.max(c.eat,c.floor)),'กินได้วันละ (kcal)','fork'],
     ['',fmt(c.tdee),'เผาผลาญต่อวันปกติ','flame'],
     ['',fmt(c.exBurn),c.p.eatBack?'เผาจากออกกำลังกาย/วัน (นับในโควต้าแล้ว)':'เผาจากออกกำลังกาย/วัน (ช่วยลดเพิ่ม ไม่นับในโควต้า)','run'],
@@ -536,13 +601,15 @@ function renderPlan(){
     ['sm',c.bmi.toFixed(1)+' → '+c.gbmi.toFixed(1),'BMI ตอนนี้ → เป้า','body'],
     ['',Math.round(c.p.w*0.8)+' ก.','โปรตีนขั้นต่ำต่อวัน (0.8 ก./กก.)','check'],
     ['',c.days+' วัน','เหลือถึงวันเป้าหมาย','cal']
-  ].map(([k,b,s,i])=>`<div class="st ${k}">${ui(i)}<b>${b}</b><span>${s}</span></div>`).join('');
+  ],tile=([k,b,s,i])=>`<div class="st ${k}">${ui(i)}<b>${b}</b><span>${s}</span></div>`,HI=[0,4,7];
+  $('phero').innerHTML=HI.map(i=>{const t=[...ST[i]];t[0]=i===0?'hi':'';return tile(t)}).join('');
+  $('pstats').innerHTML=ST.filter((_,i)=>!HI.includes(i)).map(tile).join('');
   let n='';
   if(c.lose<=0) n=`<div class="note good">น้ำหนักเป้าหมายไม่ต่ำกว่าตอนนี้ กินประมาณ ${fmt(c.tdee+c.exAvg)} kcal/วัน เพื่อรักษาน้ำหนัก</div>`;
   else if(!safe) n=`<div class="note warn"><b>เร็วเกินไป</b> ลดได้ปลอดภัยไม่เกิน 1% ของน้ำหนักตัว และไม่เกินราว 1 กก.ต่อสัปดาห์ (ขาดแคลอรี่ไม่เกิน 1,000 kcal/วัน) และไม่ควรกินต่ำกว่า ${fmt(c.floor)} kcal/วัน ลองตั้งเป็น <b>${realDays} วัน</b> หรือเพิ่มวัน/นาทีออกกำลังกาย <button class="btn sm" id="fix">ใช้ ${realDays} วัน</button></div>`;
   else n=`<div class="note good">แผนนี้อยู่ในเกณฑ์ปลอดภัย เหลือลดอีก ${c.lose.toFixed(1)} กก. ใน ${c.days} วัน (ถึงเป้าประมาณ ${endDate(c.el>0?c.el+c.days:c.days)}) ${c.el>0?'· เป้าแคลอรี่คำนวณใหม่จากน้ำหนักล่าสุดและวันที่เหลือแล้ว':''}</div>`;
   if(c.gbmi<18.5&&c.lose>0) n+=`<div class="note warn">น้ำหนักเป้าหมายทำให้ BMI ต่ำกว่า 18.5 (ผอมเกินเกณฑ์) แนะนำตั้งเป้าที่สูงกว่านี้</div>`;
-  n+=`<p class="mut">${c.p.eatBack?`โควต้ากินรวมแคลอรี่จากออกกำลังกาย ${fmt(c.exAvg)} kcal/วันแล้ว`:`ออกกำลังกายตามตาราง จะช่วยขาดแคลอรี่เพิ่มอีกราว ${fmt(c.exBurn)} kcal/วัน ทำให้ถึงเป้าเร็วขึ้นเล็กน้อย`} · คิดจาก 1 กก. ≈ 7,700 kcal ซึ่งเป็นค่าประมาณ น้ำหนักจริงมักลดช้ากว่ากราฟ โดยเฉพาะหลังเดือนแรก ให้ดูน้ำหนักที่ชั่งจริงเป็นหลัก</p>`;
+  n+=`<details class="info"><summary>ⓘ วิธีคิด</summary><p class="mut">${c.p.eatBack?`โควต้ากินรวมแคลอรี่จากออกกำลังกาย ${fmt(c.exAvg)} kcal/วันแล้ว`:`ออกกำลังกายตามตาราง จะช่วยขาดแคลอรี่เพิ่มอีกราว ${fmt(c.exBurn)} kcal/วัน ทำให้ถึงเป้าเร็วขึ้นเล็กน้อย`} · คิดจาก 1 กก. ≈ 7,700 kcal ซึ่งเป็นค่าประมาณ น้ำหนักจริงมักลดช้ากว่ากราฟ โดยเฉพาะหลังเดือนแรก ให้ดูน้ำหนักที่ชั่งจริงเป็นหลัก</p></details>`;
   if(BADIN.length)n=`<div class="note warn"><b>กรอกข้อมูลให้ถูกต้อง:</b> ${BADIN.map(k=>`${NAMES[k]} (${LIM[k][0]}–${LIM[k][1]})`).join(', ')} · ตัวเลขด้านบนยังใช้ค่าก่อนหน้าอยู่${BADIN.includes('age')&&+$('age').value>0&&+$('age').value<18?' · <b>อายุต่ำกว่า 18 ปี ไม่ควรลดน้ำหนักด้วยแผนนี้เอง ควรให้แพทย์หรือนักกำหนดอาหารดูแล</b>':''}</div>`+n;
   $('pnote').innerHTML=n+realCard()+plateau();
   const f=$('fix');if(f)f.onclick=()=>{$('days').value=realDays+Math.max(0,c.el);renderAll()};
@@ -560,9 +627,9 @@ function drawChart(){
   let s='';const steps=W<520?3:5;
   for(let i=0;i<=steps;i++){const w=lo+(hi-lo)*i/steps;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(w)}" y2="${Y(w)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(w)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${w.toFixed(0)}</text>`}
   for(let i=0;i<=steps;i++){const d=Math.round(maxD*i/steps);s+=`<text x="${X(d)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mut)">วัน ${d}</text>`}
-  s+=`<path d="M${X(0)} ${Y(c.p.w)} L${X(c.days)} ${Y(c.p.goal)} L${X(c.days)} ${H-B} L${X(0)} ${H-B}Z" fill="#f2542d" opacity=".1"/>`;
-  s+=`<line x1="${X(0)}" y1="${Y(c.p.w)}" x2="${X(c.days)}" y2="${Y(c.p.goal)}" stroke="#f2542d" stroke-width="3" stroke-dasharray="8 6"/>`;
-  s+=`<circle cx="${X(c.days)}" cy="${Y(c.p.goal)}" r="7" fill="#ffd23f" stroke="#1f2421" stroke-width="2"/>`;
+  s+=`<path d="M${X(0)} ${Y(c.p.w)} L${X(c.days)} ${Y(c.p.goal)} L${X(c.days)} ${H-B} L${X(0)} ${H-B}Z" fill="#e6c065" opacity=".12"/>`;
+  s+=`<line x1="${X(0)}" y1="${Y(c.p.w)}" x2="${X(c.days)}" y2="${Y(c.p.goal)}" stroke="#e6c065" stroke-width="3" stroke-dasharray="8 6"/>`;
+  s+=`<circle cx="${X(c.days)}" cy="${Y(c.p.goal)}" r="7" fill="#f6dc8a" stroke="#120e09" stroke-width="2"/>`;
   if(pts.length>1)s+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${pts.map(x=>X(x.d)+','+Y(x.w)).join(' ')}"/>`;
   s+=pts.map(x=>`<circle cx="${X(x.d)}" cy="${Y(x.w)}" r="4.5" fill="var(--ink)"/>`).join('');
   svg.innerHTML=s;
@@ -630,15 +697,17 @@ function exKcalWeek(){
 function renderEx(){
   const wk=buildWeek(),t=today(),done=S.done[t]||[];
   const td=(new Date().getDay()+6)%7;
-  $('week').innerHTML=wk.map((d,di)=>{const tc=di===td?' today':'',tl=di===td?' <span class="tag">วันนี้</span>':'';
+  const order=[td,...[0,1,2,3,4,5,6].filter(i=>i!==td)];
+  $('week').innerHTML=order.map(di=>{const d=wk[di],isT=di===td,tl=isT?' <span class="tag">วันนี้</span>':'';
+    const wrap=(sum,body)=>isT?`<div class="card day today todaybig" id="day-${di}"><h3>${sum}</h3>${body}</div>`:`<details class="card day" id="day-${di}"><summary>${sum}</summary>${body}</details>`;
     const mv=id=>{const m=M[id];return `<div class="mv"><input type="checkbox" data-id="${d.n}:${id}" ${done.includes(d.n+':'+id)?'checked':''} aria-label="${m[1]}">${fig(id)}<div><div class="t">${m[1]} <span class="tag">${m[2]}</span></div><div class="mut">${m[4]}</div><details><summary>วิธีทำ</summary><ol>${m[5].map(x=>`<li>${x}</li>`).join('')}</ol></details></div></div>`};
-    if(d.rest)return `<div class="card day${tc}" id="day-${di}"><h3><span>${d.n}${tl}</span><span class="mut">วันพัก</span></h3><p class="mut">เดินเล่น 20–30 นาที + ยืดเบา ๆ</p>${d.list.map(mv).join('')}</div>`;
+    if(d.rest)return wrap(`<span>${d.n}${tl}</span><span class="mut">วันพัก</span>`,`<p class="mut">เดินเล่น 20–30 นาที + ยืดเบา ๆ</p>${d.list.map(mv).join('')}`);
     const avg=d.list.reduce((s,id)=>s+M[id][3],0)/d.list.length;
     const k=kcal(4.8,5)+kcal(avg*.75,d.main)+kcal(2.3,5);
-    return `<div class="card day${tc}" id="day-${di}"><h3><span>${d.n}${tl}</span><span class="mut">~${fmt(k)} kcal</span></h3><div class="mut">เน้น${d.focus} · วอร์ม 5 นาที (ย่ำเท้า+หมุนแขน) · ทำวงจร ${d.rounds} รอบ ใน ${d.main} นาที พักระหว่างท่า 15–30 วิ</div><button class="btn sm" data-go="${di}" style="margin:10px 0">${ui('play')}เริ่มจับเวลา</button>${d.list.map(mv).join('')}<div class="mut" style="margin-top:8px">คูลดาวน์ 5 นาที</div>${d.cool.map(mv).join('')}</div>`;
+    return wrap(`<span>${d.n}${tl}</span><span class="mut">${d.focus} · ~${fmt(k)} kcal</span>`,`<button class="btn ${isT?'gobtn':'sm'}" data-go="${di}" style="${isT?'':'margin:8px 0'}">${ui('play')}เริ่มจับเวลา ${d.main+10} นาที</button><details class="info"><summary>ⓘ วิธีเล่น</summary><p class="mut">วอร์ม 5 นาที · ทำวงจร ${d.rounds} รอบ ใน ${d.main} นาที พักระหว่างท่า 15–30 วิ · คูลดาวน์ 5 นาที</p></details>${d.list.map(mv).join('')}<div class="mut" style="margin-top:8px">คูลดาวน์</div>${d.cool.map(mv).join('')}`);
   }).join('');
   const ps=progStep();
-  $('exsum').textContent=(ps?`ความหนักขั้นที่ ${ps}/2 (ทำท่านานขึ้น ${5*ps} วิ${ps?' และเพิ่ม 1 รอบ':''}) · `:'')+`เผาผลาญจากตารางนี้ราว ${fmt(exKcalWeek())} kcal/สัปดาห์ (คิดจากน้ำหนัก ${$('w').value} กก.) · ติ๊กท่าที่ทำแล้ววันนี้ได้`;
+  $('exsum').textContent=(ps?`ความหนักขั้นที่ ${ps}/2 (ทำท่านานขึ้น ${5*ps} วิ${ps?' และเพิ่ม 1 รอบ':''}) · `:'')+`ทั้งสัปดาห์เผาราว ${fmt(exKcalWeek())} kcal`;
 }
 $('week').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;const t=today();const a=S.done[t]||(S.done[t]=[]);e.target.checked?a.push(id):a.splice(a.indexOf(id),1);save()});
 
@@ -647,17 +716,18 @@ const allFood=()=>[...S.custom,...FD];
 function renderFoodList(){
   const q=$('fq').value.trim();
   const list=allFood().filter(f=>!q||f[0].includes(q)).slice(0,60);
-  $('flist').innerHTML=list.length?list.map(f=>`<div class="it"><div class="l">${fic(f[3])}<div>${esc(f[0])}<div class="k">${fmt(f[1])} kcal / ${esc(f[2])} · ${SRC[f[4]]||'ใส่เอง'}</div>${bad(f[5]).length?`<span class="tip warn">มี${bad(f[5]).map(k=>AN[k]).join(', ')} ที่คุณแพ้</span>`:''}</div></div><button class="btn sm" data-f="${esc(f[0])}">+ เพิ่ม</button></div>`).join(''):'<div class="it mut">ไม่เจอเมนูนี้ เพิ่มเองได้ด้านล่าง</div>';
+  $('flist').innerHTML=list.length?list.map(f=>{const bd=bad(f[5]);return `<button type="button" class="ftile${bd.length?' bad':''}" data-f="${esc(f[0])}" title="${esc(f[0])} · ${fmt(f[1])} kcal / ${esc(f[2])} · ที่มา: ${SRC[f[4]]||'ใส่เอง'}${bd.length?' · มี'+bd.map(k=>AN[k]).join(', '):''}">${fic(f[3])}<span>${esc(f[0])}</span><b>${fmt(f[1])}</b><small>kcal / ${esc(f[2])}</small>${bd.length?`<small style="color:#ff8a80">⚠ มีที่คุณแพ้</small>`:''}</button>`}).join(''):'<p class="mut">ไม่เจอเมนูนี้ เพิ่มเองได้ด้านล่าง</p>';
 }
 function renderEaten(){
   const d=$('fd').value||today(),L=S.foods[d]||[];
   const c=calc(),target=Math.max(c.eat,c.floor),sum=L.reduce((a,x)=>a+x.k*x.q,0);
   const left=target-sum;
-  $('fstats').innerHTML=`<div class="st hi"><b>${fmt(left)}</b><span>${left>=0?'เหลือกินได้ (kcal)':'เกินเป้า (kcal)'}</span></div><div class="st"><b>${fmt(sum)}</b><span>กินไปแล้ว</span></div><div class="st"><b>${fmt(target)}</b><span>เป้าวันนี้</span></div>`;
+  const pc=Math.min(1,sum/target),R=74,C=2*Math.PI*R,col=left<0?'#e5484d':'url(#rg)';
+  $('fstats').innerHTML=`<div class="card" style="grid-column:1/-1;text-align:center"><div class="ring"><svg viewBox="0 0 170 170" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc8a"/><stop offset="1" stop-color="#b8862d"/></linearGradient></defs><circle cx="85" cy="85" r="${R}" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="85" cy="85" r="${R}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*pc} ${C}"/></svg><div class="rv"><b>${fmt(Math.abs(left))}</b><span>${left>=0?'kcal ยังกินได้':'kcal เกินเป้า'}</span></div></div><div class="mut">กินแล้ว ${fmt(sum)} / เป้า ${fmt(target)} kcal</div></div>`;
   $('fbar').style.width=Math.min(100,sum/target*100)+'%';$('fbar').style.background=left<0?'var(--bad)':'var(--c)';
-  $('eaten').innerHTML=L.length?L.map((x,i)=>`<div class="it"><div class="l">${fic(x.c||(allFood().find(f=>f[0]===x.n)||[])[3])}<div>${esc(x.n)}<div class="k">${fmt(x.k)} × ${x.q} = ${fmt(x.k*x.q)} kcal</div></div></div><div style="display:flex;gap:6px"><button class="btn sm ghost" data-q="${i}" data-dq="-0.5" aria-label="ลด">−</button><button class="btn sm ghost" data-q="${i}" data-dq="0.5" aria-label="เพิ่ม">+</button></div></div>`).join(''):'<p class="mut">ยังไม่ได้บันทึก กด "+ เพิ่ม" จากรายการเมนู</p>';
+  $('eaten').innerHTML=L.length?L.map((x,i)=>`<div class="it"><div class="l">${fic(x.c||(allFood().find(f=>f[0]===x.n)||[])[3])}<div>${esc(x.n)}<div class="k">${fmt(x.k)} × ${x.q} = ${fmt(x.k*x.q)} kcal</div></div></div><div style="display:flex;gap:6px"><button class="btn sm ghost" data-q="${i}" data-dq="-0.5" aria-label="ลด">−</button><button class="btn sm ghost" data-q="${i}" data-dq="0.5" aria-label="เพิ่ม">+</button></div></div>`).join(''):'<p class="mut">ยังไม่ได้บันทึก แตะรูปอาหารเพื่อเพิ่ม</p>';
 }
-$('flist').addEventListener('click',e=>{const n=e.target.dataset.f;if(!n)return;const f=allFood().find(x=>x[0]===n);const d=$('fd').value||today();(S.foods[d]||(S.foods[d]=[])).push({n:f[0],k:f[1],q:1,c:f[3]});save();renderEaten()});
+$('flist').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const n=b.dataset.f;b.animate&&b.animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:180});const f=allFood().find(x=>x[0]===n);const d=$('fd').value||today();(S.foods[d]||(S.foods[d]=[])).push({n:f[0],k:f[1],q:1,c:f[3]});save();renderEaten()});
 $('eaten').addEventListener('click',e=>{const i=e.target.dataset.q;if(i===undefined)return;const d=$('fd').value||today(),L=S.foods[d];L[i].q=Math.round((L[i].q+ +e.target.dataset.dq)*2)/2;if(L[i].q<=0)L.splice(i,1);save();renderEaten()});
 $('cadd').onclick=()=>{const n=$('cn').value.trim(),k=+$('ck').value;if(!n||!k)return;S.custom.unshift([n,k,'ที่',cpick,'U','']);$('cn').value='';$('ck').value='';save();$('fq').value=n;renderFoodList()};
 $('fq').oninput=renderFoodList;$('fd').onchange=renderEaten;
@@ -962,7 +1032,7 @@ function go(v){document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria
   const inMore=['menu','cook','lib','src'].includes(v);$('bmore').setAttribute('aria-current',inMore?'page':'false');$('sheet').hidden=true;
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));
   if(v==='plan')drawChart();
-  if(v==='ex'){const t=$('day-'+((new Date().getDay()+6)%7));if(t)setTimeout(()=>t.scrollIntoView({block:'start',behavior:'smooth'}),50)}else window.scrollTo(0,0)}
+  window.scrollTo(0,0)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.v));
 document.querySelectorAll('#bnav [data-v],#sheet [data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
 $('bmore').onclick=()=>{$('sheet').hidden=!$('sheet').hidden};
