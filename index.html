@@ -215,6 +215,11 @@ details.day[open]>summary{margin-bottom:6px}
 .slot .it{display:block}
 .slot .it .l{flex-direction:column;align-items:stretch;gap:10px}
 main .qw{margin:14px 0;padding:14px 18px}.qwr{display:flex;gap:10px}.qwr input{flex:1}.qwr .btn{flex:none;min-width:110px}
+.fg.an .b{position:absolute;inset:0;animation:anb 2.4s ease-in-out infinite}
+@keyframes anb{0%,35%{opacity:0}50%,85%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.fg.an .b{animation:none}}
+.fg.md .hold{position:absolute;left:8px;top:8px;font:600 13px/1 Prompt,sans-serif;font-style:normal;background:rgba(20,16,10,.72);color:#f3d98b;padding:5px 9px;border-radius:999px}
+.mv .fg.md .hold{font-size:12px}
 #mday{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .pics{display:flex;gap:10px}
 .pics .fi{width:auto;flex:1 1 0;max-width:180px;height:auto;aspect-ratio:1;border-radius:16px}
@@ -603,7 +608,8 @@ s_twist:[7,44,['11 45 35 45','14 45 14 31','14 45 2 52','35 45 45 33 52 45']]};
 const MVV=new Set(['squat', 'lunge', 'walk', 'march', 'jj', 'mc', 'burpee', 'rope', 'crunch', 'legraise', 'chair', 'step', 'box', 's_cat']),MVI=new Set(['s_child', 's_cobra', 'wallsit', 'plank', 's_quad', 'push', 's_shoulder', 's_twist', 's_ham', 's_calf', 'superman', 'bridge']);
 // คลิป/ภาพท่า: big=true เล่นคลิป, ไม่งั้นแสดงภาพนิ่ง
 const ficM=(c,n)=>{const ps=n.split(/\s*\+\s*/).filter(Boolean);const seen=new Set();return `<span class="pics">${(ps.length>1?ps:[n]).filter(x=>{const e=emOf(x,c);if(seen.has(e))return false;seen.add(e);return true}).map(x=>fic(c,x)).join('')}</span>`};
-const mfig=(id,big)=>MVV.has(id)?(big?`<span class="fg md" aria-hidden="true"><video src="mv/${id}.mp4" poster="mv/${id}.jpg" autoplay muted loop playsinline preload="metadata"></video></span>`:`<span class="fg md" aria-hidden="true"><img src="mv/${id}.jpg" alt="" loading="lazy"><i class="pl"></i></span>`):MVI.has(id)?`<span class="fg md" aria-hidden="true"><img src="mv/${id}.webp" alt="" loading="lazy"></span>`:'';
+const MVA=new Set(['push','bridge','superman']);
+const mfig=(id,big)=>MVV.has(id)?(big?`<span class="fg md" aria-hidden="true"><video src="mv/${id}.mp4" poster="mv/${id}.jpg" autoplay muted loop playsinline preload="metadata"></video></span>`:`<span class="fg md" aria-hidden="true"><img src="mv/${id}.jpg" alt="" loading="lazy"><i class="pl"></i></span>`):MVA.has(id)?`<span class="fg md an" aria-hidden="true"><img src="mv/${id}_a.webp" alt="" loading="lazy"><img class="b" src="mv/${id}_b.webp" alt="" loading="lazy"></span>`:MVI.has(id)?`<span class="fg md" aria-hidden="true"><img src="mv/${id}.webp" alt="" loading="lazy"><i class="hold">⏱ ค้างไว้</i></span>`:'';
 const fig=(id,big)=>mfig(id,big)||sfig(id);
 const sfig=id=>{const p=PO[id];if(!p)return'';const ln=p[2].map(d=>d[0]==='M'?`<path d="${d}"/>`:`<polyline points="${d}"/>`).join('');return `<span class="fg" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="gr" d="M2 59h60"/>${p[3]||''}${ln}<circle class="hd" cx="${p[0]}" cy="${p[1]}" r="5.5"/></svg></span>`};
 
@@ -718,7 +724,8 @@ function buildWeek(){
   const cardio=MV.filter(m=>m[2]==='คาร์ดิโอ'&&(lvl>1||m[3]<9)&&ok(m)).map(m=>m[0]);
   const str=MV.filter(m=>m[2]!=='คาร์ดิโอ'&&m[2]!=='ยืดเหยียด'&&ok(m)&&(soft||m[0]!=='chair')).map(m=>m[0]);
   const st=MV.filter(m=>m[2]==='ยืดเหยียด').map(m=>m[0]);
-  const on={3:[0,2,4],4:[0,1,3,5],5:[0,1,2,4,5],6:[0,1,2,3,4,5]}[dpw];
+  const sv=$('start').value,sw=sv?(new Date(sv+'T00:00').getDay()+6)%7:0;
+  const on={3:[0,2,4],4:[0,1,3,5],5:[0,1,2,4,5],6:[0,1,2,3,4,5]}[dpw].map(i=>(i+sw)%7).sort((a,b)=>a-b);
   const names=['จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์','อาทิตย์'];
   const main=min-10,pst=progStep(),rounds=lvl+1+Math.min(pst,1);
   return names.map((n,i)=>{
