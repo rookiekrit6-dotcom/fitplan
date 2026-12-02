@@ -596,7 +596,9 @@ function calc(){
   const def=lose*7700/days, maxDef=Math.min(1000,p.w*11), floor=p.sex==='m'?1500:1200;
   let eat=tdee+exAvg-def;
   const bmi=p.w/((p.h/100)**2), gbmi=p.goal/((p.h/100)**2);
-  return {p,bmr,tdee,exAvg,exBurn,lose,days,el,def,maxDef,floor,eat,bmi,gbmi,R,perWeek:def*7/7700};
+  const okp=def<=maxDef&&eat>=floor, rD=Math.ceil(Math.max(lose*7700/maxDef, lose*7700/Math.max(1,tdee+exAvg-floor)));
+  const endD=Math.max(0,el)+(okp||lose<=0?days:rD);
+  return {p,bmr,tdee,exAvg,exBurn,lose,days,el,def,maxDef,floor,eat,bmi,gbmi,R,perWeek:def*7/7700,endD};
 }
 function renderPlan(){
   const c=calc();save();
@@ -607,12 +609,12 @@ function renderPlan(){
     ['',fmt(c.tdee),'เผาผลาญต่อวันปกติ','flame'],
     ['',fmt(c.exBurn),c.p.eatBack?'เผาจากออกกำลังกาย/วัน (นับในโควต้าแล้ว)':'เผาจากออกกำลังกาย/วัน (ช่วยลดเพิ่ม ไม่นับในโควต้า)','run'],
     ['',fmt(c.def),'ต้องขาดแคลอรี่/วัน','gap'],
-    ['',c.perWeek.toFixed(2)+' กก.','ลดต่อสัปดาห์','down'],
+    ['',(safe?c.perWeek:Math.max(0,Math.min(c.maxDef,c.tdee+c.exAvg-Math.max(c.eat,c.floor)))*7/7700).toFixed(2)+' กก.','ลดต่อสัปดาห์','down'],
     ['sm',c.bmi.toFixed(1)+' → '+c.gbmi.toFixed(1),'BMI ตอนนี้ → เป้า','body'],
     ['',Math.round(c.p.w*0.8)+' ก.','โปรตีนขั้นต่ำต่อวัน (0.8 ก./กก.)','check'],
-    ['',c.days+' วัน','เหลือถึงวันเป้าหมาย','cal']
+    ['',(safe||c.lose<=0?c.days:realDays)+' วัน',safe?'เหลือถึงวันเป้าหมาย':'วันถึงเป้าจริง (ตามความปลอดภัย)','cal']
   ],tile=([k,b,s,i])=>`<div class="st ${k}">${ui(i)}<b>${b}</b><span>${s}</span></div>`,HI=[0,4,7];
-  const HL={0:'kcal ต่อวัน',4:'ลดต่อสัปดาห์',7:'วันที่เหลือ'};
+  const HL={0:'kcal ต่อวัน',4:'ลดต่อสัปดาห์',7:safe||c.lose<=0?'วันที่เหลือ':'วันถึงเป้าจริง'};
   $('phero').innerHTML=HI.map(i=>{const t=[...ST[i]];t[0]=i===0?'hi':'';t[2]=HL[i];if(i===7)t[1]=String(t[1]).replace(' วัน','');return tile(t)}).join('');
   $('pstats').innerHTML=ST.filter((_,i)=>!HI.includes(i)).map(tile).join('');
   let n='';
@@ -632,15 +634,15 @@ function drawChart(){
   const c=calc(),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
   const st=new Date(($('start').value||today())+'T00:00');
   const pts=S.wlog.map(x=>({d:(new Date(x.d+'T00:00')-st)/864e5,w:x.w})).filter(x=>x.d>=0);
-  const maxD=Math.max(c.days,...pts.map(x=>x.d),1);
+  const maxD=Math.max(c.endD,...pts.map(x=>x.d),1);
   const ws=[c.p.w,c.p.goal,...pts.map(x=>x.w)],lo=Math.min(...ws)-1,hi=Math.max(...ws)+1;
   const L=W<520?34:44,R=14,T=16,B=30,X=d=>L+d/maxD*(W-L-R),Y=w=>T+(hi-w)/(hi-lo)*(H-T-B);
   let s='';const steps=W<520?3:5;
   for(let i=0;i<=steps;i++){const w=lo+(hi-lo)*i/steps;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(w)}" y2="${Y(w)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(w)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${w.toFixed(0)}</text>`}
   for(let i=0;i<=steps;i++){const d=Math.round(maxD*i/steps);s+=`<text x="${X(d)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mut)">วัน ${d}</text>`}
-  s+=`<path d="M${X(0)} ${Y(c.p.w)} L${X(c.days)} ${Y(c.p.goal)} L${X(c.days)} ${H-B} L${X(0)} ${H-B}Z" fill="#e6c065" opacity=".12"/>`;
-  s+=`<line x1="${X(0)}" y1="${Y(c.p.w)}" x2="${X(c.days)}" y2="${Y(c.p.goal)}" stroke="#e6c065" stroke-width="3" stroke-dasharray="8 6"/>`;
-  s+=`<circle cx="${X(c.days)}" cy="${Y(c.p.goal)}" r="7" fill="#f6dc8a" stroke="#120e09" stroke-width="2"/>`;
+  s+=`<path d="M${X(0)} ${Y(c.p.w)} L${X(c.endD)} ${Y(c.p.goal)} L${X(c.endD)} ${H-B} L${X(0)} ${H-B}Z" fill="#e6c065" opacity=".12"/>`;
+  s+=`<line x1="${X(0)}" y1="${Y(c.p.w)}" x2="${X(c.endD)}" y2="${Y(c.p.goal)}" stroke="#e6c065" stroke-width="3" stroke-dasharray="8 6"/>`;
+  s+=`<circle cx="${X(c.endD)}" cy="${Y(c.p.goal)}" r="7" fill="#f6dc8a" stroke="#120e09" stroke-width="2"/>`;
   if(pts.length>1)s+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${pts.map(x=>X(x.d)+','+Y(x.w)).join(' ')}"/>`;
   s+=pts.map(x=>`<circle cx="${X(x.d)}" cy="${Y(x.w)}" r="4.5" fill="var(--ink)"/>`).join('');
   svg.innerHTML=s;
