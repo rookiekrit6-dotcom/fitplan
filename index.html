@@ -24,13 +24,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Sarabun,system
 h1,h2,h3,.big,.tab{font-family:Prompt,Sarabun,sans-serif}
 h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;text-wrap:balance}
 h2{font-size:24px;margin:0 0 12px}h3{font-size:18px;margin:0 0 6px}
-header{background:var(--c);color:#fff;padding:22px max(5vw,16px) 0}
+header{background:var(--c);color:#fff;padding:22px max(calc((100% - 1640px)/2 + 2.5vw),12px) 0}
 header p{margin:6px 0 16px;opacity:.92}
 nav{display:flex;flex-wrap:wrap;gap:4px 2px}
 .tab{flex:none;background:none;border:0;color:#fff;font-size:16px;padding:12px 18px;min-height:44px;border-radius:12px 12px 0 0;cursor:pointer;opacity:.8}
 .tab[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
 .tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
-main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 60px}
+main{max-width:1640px;margin:auto;padding:24px max(2.5vw,12px) 60px}
 .view{display:none}.view.on{display:block}
 .grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -200,6 +200,25 @@ details.day[open]>summary{margin-bottom:6px}
 .fi.im{padding:0;overflow:hidden;background:light-dark(#fbefd2,#2b2116)}.fi.im img{width:100%;height:100%;object-fit:cover;display:block}
 .fg.md{padding:0;overflow:hidden;position:relative;background:#efe6d6}.fg.md img,.fg.md video{width:100%;height:100%;object-fit:cover;display:block}.lib .fg.md{height:auto;aspect-ratio:16/9;padding:0}.tmb .fg.md{width:min(560px,92vw);height:auto;aspect-ratio:16/9}.fg.md .pl{position:absolute;right:3px;bottom:3px;width:16px;height:16px;border-radius:50%;background:rgba(0,0,0,.55)}.fg.md .pl:after{content:'';position:absolute;left:6px;top:4px;border:4px solid transparent;border-left:6px solid #fff}.mv .fg.md{width:84px;height:58px}
 .dv .fg.big{width:100%;height:auto;aspect-ratio:16/9;margin:8px 0;border-radius:12px}.mv > .fg.md{cursor:pointer}
+
+/* v7 layout: big media */
+@media(min-width:1100px){html{zoom:1.12}}
+.days{align-items:start}
+.day.today{grid-column:1/-1}
+.todaybig{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:18px;align-items:start}
+.todaybig>:not(.mv){grid-column:1/-1}
+.mv{display:grid;grid-template-columns:22px minmax(0,1fr);grid-template-areas:"m m" "c t";gap:8px 10px}
+.mv>.fg,.mv>.fg.md,.todaybig .mv>.fg{grid-area:m;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px}
+.mv>input{grid-area:c}.mv>div{grid-area:t}
+.mv>.fg.md .pl{right:50%;bottom:50%;transform:translate(50%,50%);width:52px;height:52px}
+.mv>.fg.md .pl:after{left:20px;top:15px;border-width:11px;border-left-width:16px}
+.slot .it{display:block}
+.slot .it .l{flex-direction:column;align-items:stretch;gap:10px}
+main .qw{margin:14px 0;padding:14px 18px}.qwr{display:flex;gap:10px}.qwr input{flex:1}.qwr .btn{flex:none;min-width:110px}
+#mday{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.pics{display:flex;gap:10px}
+.pics .fi{width:auto;flex:1 1 0;max-width:180px;height:auto;aspect-ratio:1;border-radius:16px}
+.slot .it .l>div:last-child{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -238,6 +257,7 @@ details.day[open]>summary{margin-bottom:6px}
     </div>
     <div>
       <div class="hero" id="phero"></div>
+      <div class="card qw"><label for="qw">ชั่งน้ำหนักวันนี้ (กก.)</label><div class="qwr"><input id="qw" type="number" step="0.1" inputmode="decimal" placeholder="เช่น 71.4"><button class="btn" id="qwb">บันทึก</button></div><div class="mut" id="qwm"></div></div>
       <details class="more"><summary>ⓘ ดูตัวเลขเพิ่ม</summary><div class="stats" id="pstats"></div></details>
       <div class="card"><h3>เส้นทางน้ำหนัก</h3><div class="mut">เส้นประ = ตามแผน · จุด = ที่ชั่งจริง</div><div class="fig" id="chart"><svg></svg></div></div>
       <div id="pnote"></div>
@@ -528,7 +548,7 @@ const EMI=FD.map((f,i)=>'f'+String(i+1).padStart(2,'0'));
 const EM=Object.fromEntries(FD.map((f,i)=>[f[0],EMI[i]]));
 const EMK=FD.map((f,i)=>[f[0].replace(/\s*\(.*?\)/g,'').trim(),EMI[i]]).sort((a,b)=>b[0].length-a[0].length);
 const CK={rice:'cooked-rice',plate:'curry-rice',noodle:'steaming-bowl',soup:'pot-of-food',grill:'oden',egg:'egg',fruit:'red-apple',banana:'banana',melon:'watermelon',drink:'bubble-tea',coffee:'hot-beverage',can:'cup-with-straw',beer:'beer-mug',chicken:'poultry-leg',fish:'fish',salad:'green-salad',bread:'bread',fries:'french-fries',pot:'pot-of-food',milk:'glass-of-milk'};
-const emOf=(n,c)=>{if(n){if(EM[n])return EM[n];for(const [k,v] of EMK)if(k.length>2&&n.includes(k))return v}return CK[c]};
+const emOf=(n,c)=>{if(n){if(EM[n])return EM[n];for(const [k,v] of EMK)if(k.length>2&&n.includes(k))return v;const b=n.split(/\s/)[0];if(b.length>3)for(const [k,v] of EMK)if(k.startsWith(b))return v}return CK[c]};
 const fic=(c,n)=>{const e=emOf(n,c);return e?`<span class="fi im" aria-hidden="true"><img src="food/${e}.webp" alt="" loading="lazy" decoding="async" width="56" height="56"></span>`:`<span class="fi" aria-hidden="true"><svg viewBox="0 0 40 40">${FI[c]||FI.plate}</svg></span>`};
 
 // ไอคอน UI (viewBox 24)
@@ -582,6 +602,7 @@ s_shoulder:[32,8,['32 14 32 35','32 35 26 57','32 35 38 57','32 20 47 21','32 20
 s_twist:[7,44,['11 45 35 45','14 45 14 31','14 45 2 52','35 45 45 33 52 45']]};
 const MVV=new Set(['squat', 'lunge', 'walk', 'march', 'jj', 'mc', 'burpee', 'rope', 'crunch', 'legraise', 'chair', 'step', 'box', 's_cat']),MVI=new Set(['s_child', 's_cobra', 'wallsit', 'plank', 's_quad', 'push', 's_shoulder', 's_twist', 's_ham', 's_calf', 'superman', 'bridge']);
 // คลิป/ภาพท่า: big=true เล่นคลิป, ไม่งั้นแสดงภาพนิ่ง
+const ficM=(c,n)=>{const ps=n.split(/\s*\+\s*/).filter(Boolean);const seen=new Set();return `<span class="pics">${(ps.length>1?ps:[n]).filter(x=>{const e=emOf(x,c);if(seen.has(e))return false;seen.add(e);return true}).map(x=>fic(c,x)).join('')}</span>`};
 const mfig=(id,big)=>MVV.has(id)?(big?`<span class="fg md" aria-hidden="true"><video src="mv/${id}.mp4" poster="mv/${id}.jpg" autoplay muted loop playsinline preload="metadata"></video></span>`:`<span class="fg md" aria-hidden="true"><img src="mv/${id}.jpg" alt="" loading="lazy"><i class="pl"></i></span>`):MVI.has(id)?`<span class="fg md" aria-hidden="true"><img src="mv/${id}.webp" alt="" loading="lazy"></span>`:'';
 const fig=(id,big)=>mfig(id,big)||sfig(id);
 const sfig=id=>{const p=PO[id];if(!p)return'';const ln=p[2].map(d=>d[0]==='M'?`<path d="${d}"/>`:`<polyline points="${d}"/>`).join('');return `<span class="fg" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="gr" d="M2 59h60"/>${p[3]||''}${ln}<circle class="hd" cx="${p[0]}" cy="${p[1]}" r="5.5"/></svg></span>`};
@@ -821,7 +842,7 @@ function renderMenu(){
   $('mstyle').value=MP.st||'';
   const t=mTarget(),tot=MP.p.reduce((a,i)=>a+(i>=0?ML[i][1]:0),0);
   $('msum').textContent=`รวมทั้งวัน ${fmt(tot)} kcal จากเป้า ${fmt(t)} kcal · เหลือไว้ ${fmt(Math.max(0,t-tot))} kcal สำหรับเครื่องปรุงหรือของว่างเพิ่ม`;
-  $('mday').innerHTML=SL.map(([k,n,r],j)=>{const m=ML[MP.p[j]];if(!m)return `<div class="card day slot"><h3>${n}</h3><p class="mut">ไม่มีเมนูที่ไม่มีสารที่คุณแพ้ในมื้อนี้ ลองเปลี่ยนสไตล์ หรือเพิ่มเมนูเองในบันทึกอาหาร</p></div>`;return `<div class="card day slot"><h3>${n}<span class="mut">เป้า ~${fmt(t*r)} kcal</span></h3><div class="it"><div class="l">${fic(m[2],m[0])}<div>${m[0]}<div class="k">${fmt(m[1])} kcal · ${m[6].split('').map(c=>SRC[c]).join(' + ')}</div>${m[5]?`<span class="tip">${m[5]}</span>`:''}${m[7]?`<div class="k">มักมี: ${m[7].split(' ').map(k=>AN[k]).join(', ')}</div>`:''}</div></div></div><button class="btn sm ghost" data-sw="${j}">เปลี่ยนเมนูนี้</button></div>`}).join('');
+  $('mday').innerHTML=SL.map(([k,n,r],j)=>{const m=ML[MP.p[j]];if(!m)return `<div class="card day slot"><h3>${n}</h3><p class="mut">ไม่มีเมนูที่ไม่มีสารที่คุณแพ้ในมื้อนี้ ลองเปลี่ยนสไตล์ หรือเพิ่มเมนูเองในบันทึกอาหาร</p></div>`;return `<div class="card day slot"><h3>${n}<span class="mut">เป้า ~${fmt(t*r)} kcal</span></h3><div class="it"><div class="l">${ficM(m[2],m[0])}<div>${m[0]}<div class="k">${fmt(m[1])} kcal · ${m[6].split('').map(c=>SRC[c]).join(' + ')}</div>${m[5]?`<span class="tip">${m[5]}</span>`:''}${m[7]?`<div class="k">มักมี: ${m[7].split(' ').map(k=>AN[k]).join(', ')}</div>`:''}</div></div></div><button class="btn sm ghost" data-sw="${j}">เปลี่ยนเมนูนี้</button></div>`}).join('');
 }
 const drawAlg=()=>{$('alg').innerHTML=ALG.map(([k,n])=>`<button type="button" data-a="${k}" aria-pressed="${S.allergy.includes(k)}">${n}</button>`).join('');
   $('mwarn').innerHTML=S.allergy.length?`<b>คุณแพ้:</b> ${S.allergy.map(k=>AN[k]).join(', ')} — เมนูแนะนำตัดเมนูที่สูตรทั่วไปมักมีสิ่งนี้ออกแล้ว แต่แต่ละร้านใส่ไม่เหมือนกัน และอาจปนเปื้อนจากอุปกรณ์ครัว <b>ถ้าแพ้รุนแรงต้องถามร้านทุกครั้ง</b> และพกยาตามที่แพทย์สั่ง`:'ยังไม่ได้ตั้งค่าแพ้อาหาร ตั้งได้ที่แท็บแผนลดน้ำหนัก'};
@@ -1063,10 +1084,13 @@ const drawPick=()=>{$('cpick').innerHTML=Object.keys(FI).map(k=>`<button type="b
 $('cpick').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cpick=b.dataset.c;drawPick()});
 document.querySelectorAll('.tab').forEach(b=>b.insertAdjacentHTML('afterbegin',ui(b.dataset.i)));
 
-document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details[data-mv]'))return;const b=d.querySelector('.dv');if(d.open&&b&&!b.innerHTML)b.innerHTML=mfig(d.dataset.mv,1).replace('fg md','fg md big')},true);
-document.addEventListener('click',e=>{const f=e.target.closest('.mv > .fg.md');if(!f)return;const d=f.parentElement.querySelector('details[data-mv]');if(d)d.open=!d.open});
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details[data-mv]'))return;const b=d.querySelector('.dv');if(d.open&&b&&!b.innerHTML&&!d.closest('.mv'))b.innerHTML=mfig(d.dataset.mv,1).replace('fg md','fg md big')},true);
+document.addEventListener('click',e=>{const f=e.target.closest('.mv > .fg.md');if(!f)return;const id=f.parentElement.querySelector('details[data-mv]')?.dataset.mv;if(id&&MVV.has(id)&&!f.querySelector('video')){f.innerHTML=`<video src="mv/${id}.mp4" poster="mv/${id}.jpg" autoplay muted loop playsinline></video>`}else{const v=f.querySelector('video');if(v)v.paused?v.play():v.pause()}});
 drawPick();drawAlg();drawIngSel();renderFoodList();renderAll();
 $('reob').onclick=openOb;if(FIRST)openOb();
+$('qwb').onclick=()=>{const w=+$('qw').value;if(!(w>20&&w<400)){$('qwm').textContent='ใส่น้ำหนักเป็นกิโลกรัม เช่น 71.4';return}const d=today();S.wlog=S.wlog.filter(x=>x.d!==d);S.wlog.push({d,w});$('w').value=[...S.wlog].sort((a,b)=>b.d.localeCompare(a.d))[0].w;$('qw').value='';save();renderAll();qwInfo()};
+function qwInfo(){const l=[...(S.wlog||[])].sort((a,b)=>b.d.localeCompare(a.d))[0];$('qwm').textContent=l?(l.d===today()?`บันทึกวันนี้แล้ว ${l.w} กก. · ชั่งซ้ำได้ ระบบจะแทนค่าเดิม`:`ชั่งล่าสุด ${l.w} กก. (${l.d}) · ชั่งตอนเช้าหลังเข้าห้องน้ำ`):'ชั่งตอนเช้าหลังเข้าห้องน้ำ ก่อนกินอะไร แล้วจุดจะขึ้นบนกราฟ'}
+qwInfo();
 }
 </script>
 </body>
