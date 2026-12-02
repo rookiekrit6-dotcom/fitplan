@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ฟิตเอง ลดเอง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: เพื่อนโค้ชที่ตรงไปตรงมา อบอุ่น ไม่ขายของ
+   IDEA: สายวัด/กราฟน้ำหนักบนกระดานโค้ช — เส้นทางจากวันนี้ถึงเป้า
+   PICTURE: กราฟเส้นน้ำหนักที่คาดการณ์ ใหญ่ ข้างตัวเลขแคลอรี่สด
+   COLOUR: ปะการังส้มแดง #f2542d นำ, ถ่านเข้ม #1f2421 รอง, เหลือง #ffd23f เน้น
+   TYPE: Prompt หัวข้อ + Sarabun เนื้อความ; LAYOUT: แท็บ 4 หน้า, ฟอร์มซ้าย ผลขวา, มือถือเรียงลง */
+:root{color-scheme:light dark;--bg:light-dark(#fbf6f1,#161a18);--card:light-dark(#fff,#20252299);--ink:light-dark(#1f2421,#f3efe9);--mut:light-dark(#6a6560,#a9a39b);--line:light-dark(#e8dfd6,#333a36);--c:#f2542d;--c2:light-dark(#1f2421,#f3efe9);--y:#ffd23f;--ok:#2f9e6a;--bad:#d7263d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Sarabun,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big,.tab{font-family:Prompt,Sarabun,sans-serif}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:24px;margin:0 0 12px}h3{font-size:18px;margin:0 0 6px}
+header{background:var(--c);color:#fff;padding:22px max(5vw,16px) 0}
+header p{margin:6px 0 16px;opacity:.92}
+nav{display:flex;gap:4px;overflow-x:auto}
+.tab{flex:none;background:none;border:0;color:#fff;font-size:16px;padding:12px 18px;min-height:44px;border-radius:12px 12px 0 0;cursor:pointer;opacity:.8}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+.tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 60px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+input,select{width:100%;font:16px Sarabun,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:light-dark(#fff,#111513);color:var(--ink)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btn{font:600 16px Sarabun,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:0;background:var(--c);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.st b{display:block;font:700 clamp(24px,3.4vw,32px)/1.1 Prompt,sans-serif;white-space:nowrap}
+.st span{font-size:13px;color:var(--mut)}
+.st.hi{background:var(--c);color:#fff;border-color:var(--c)}.st.hi span{color:#fff;opacity:.9}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.note{padding:12px 14px;border-radius:12px;margin:12px 0;font-size:15px}
+.note.warn{background:light-dark(#fff3cd,#3a3214);border:1px solid var(--y)}
+.note.good{background:light-dark(#e3f5ec,#15301f);border:1px solid var(--ok)}
+.mut{color:var(--mut);font-size:14px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.day h3{display:flex;justify-content:space-between;gap:8px}
+.mv{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.mv input{width:22px;min-height:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--c)}
+.mv .t{font-weight:600}.mv details{font-size:14px;color:var(--mut)}
+.tag{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--y);color:#1f2421;white-space:nowrap}
+.bar{height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--c);border-radius:99px}
+.list{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.it .k{color:var(--mut);font-size:14px}
+.it>.btn,.it>div>.btn{flex:none;white-space:nowrap}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.lib .card{padding:14px}.lib ol{margin:6px 0 0;padding-left:20px;font-size:15px}
+.ui{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-5px}
+.ui .f{fill:currentColor;stroke:none}
+.tab .ui{margin-right:6px}
+.st .ui{width:26px;height:26px;margin-bottom:4px;color:var(--c)}.st.hi .ui{color:#fff}
+.fi,.fg{display:block}
+.fi{width:46px;height:46px;flex:none;border-radius:12px;background:light-dark(#fdeae3,#3a2620);padding:3px}
+.fi svg,.fg svg{width:100%;height:100%;fill:none;stroke:light-dark(#3b2a22,#f3e6dc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fi .f{fill:#f2542d}.fi .y{fill:#ffd23f}.fi .w{fill:light-dark(#fff,#f4efe8)}.fi .g{fill:#5bb35b}.fi .k{fill:light-dark(#3b2a22,#f3e6dc);stroke:none}
+.it .l{display:flex;gap:12px;align-items:center}
+.fg{width:64px;height:64px;flex:none;border-radius:14px;background:light-dark(#fff4d6,#33301f);padding:4px}
+.fg svg{stroke:light-dark(#1f2421,#f3efe9);stroke-width:3.6}.fg .hd{fill:#f2542d;stroke:none}.fg .gr{stroke:light-dark(#d9cbb8,#55503d);stroke-width:2}.fg .pr{stroke:#f2542d;stroke-width:2}
+.lib .fg{width:100%;height:150px;margin-bottom:10px;padding:10px}
+.mv .fg{width:58px;height:58px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-top:6px}
+.picks button{border:2px solid transparent;border-radius:14px;background:none;padding:0;cursor:pointer}
+.picks button[aria-pressed=true]{border-color:var(--c)}
+textarea{width:100%;min-height:90px;font:14px/1.4 monospace;padding:10px;border:1px solid var(--line);border-radius:10px;background:light-dark(#fff,#111513);color:var(--ink)}
+.bar2{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.bar2>div{flex:1 1 180px}
+.slot .it{border:0;padding:8px 0}
+.phc{position:relative;aspect-ratio:3/4;max-width:420px;margin:14px auto 0;border-radius:14px;overflow:hidden;background:var(--line)}
+.phc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.phc .top{clip-path:inset(0 50% 0 0)}
+.phc .lb{position:absolute;top:8px;padding:2px 10px;border-radius:99px;background:#000a;color:#fff;font-size:13px}
+#shr img{width:100%;max-width:420px;border-radius:14px;display:block}
+.picks .phb{aspect-ratio:3/4;padding:0;overflow:hidden;border-radius:10px}.picks .phb img{width:100%;height:100%;object-fit:cover;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:15px Sarabun,sans-serif;min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;text-align:left}
+.chips button[aria-pressed=true]{background:#d7263d;border-color:#d7263d;color:#fff}
+.tip.warn{background:light-dark(#fde2e4,#3a1a1e);color:light-dark(#a1162a,#ffb3bd)}
+.src li{margin:6px 0}
+.tip{display:inline-block;font-size:13px;margin-top:4px;padding:2px 10px;border-radius:99px;background:light-dark(#e3f5ec,#15301f);color:light-dark(#1d6b45,#9fe0bd)}
+.glass{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.glass button{width:44px;height:52px;border:0;background:none;padding:0;cursor:pointer;color:var(--line)}
+.glass button.on{color:#3a9bdc}.glass .ui{width:40px;height:48px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bd{text-align:center;padding:14px 10px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.bd .md{width:62px;height:62px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;background:var(--y);color:#1f2421}
+.bd .md .ui{width:30px;height:30px}
+.bd.off{opacity:.38}.bd.off .md{background:var(--line)}
+.bd b{display:block;font-family:Prompt,sans-serif}.bd span{font-size:13px;color:var(--mut)}
+.tm{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.tm[hidden]{display:none}
+.tmb{width:100%;max-width:440px;text-align:center}
+.tmb .fg{width:min(220px,60vw);height:min(220px,60vw);margin:10px auto}
+.tmt{font:700 clamp(64px,22vw,96px)/1 Prompt,sans-serif;font-variant-numeric:tabular-nums}
+.ph{display:inline-block;padding:4px 14px;border-radius:99px;background:var(--c);color:#fff;font-weight:600}
+.ph.rest{background:#3a9bdc}
+.tmbtn{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.btn .ui{margin-right:6px}
+footer{max-width:1240px;margin:auto;padding:0 max(4vw,16px) 40px;font-size:13px;color:var(--mut)}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .5s}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ฟิตเอง ลดเอง</h1>
+  <p>ตั้งเป้าเอง คำนวณแคลอรี่เอง จัดตารางออกกำลังกายเอง ฟรีตลอด ไม่มีทดลองใช้ 7 วัน</p>
+  <nav role="tablist">
+    <button class="tab" data-v="plan" data-i="target" aria-selected="true">แผนลดน้ำหนัก</button>
+    <button class="tab" data-v="ex" data-i="dumb">ตารางออกกำลังกาย</button>
+    <button class="tab" data-v="food" data-i="bowl">บันทึกอาหาร</button>
+    <button class="tab" data-v="menu" data-i="chef">เมนูแนะนำ</button>
+    <button class="tab" data-v="cook" data-i="fork">สูตรทำเอง</button>
+    <button class="tab" data-v="log" data-i="scale">ความคืบหน้า</button>
+    <button class="tab" data-v="lib" data-i="book">คลังท่า</button>
+    <button class="tab" data-v="src" data-i="check">แหล่งอ้างอิง</button>
+  </nav>
+</header>
+<main>
+<section class="view on" id="plan">
+  <div class="grid">
+    <div class="card">
+      <h2>ข้อมูลของคุณ</h2>
+      <div class="row2"><div><label for="sex">เพศ</label><select id="sex"><option value="m">ชาย</option><option value="f">หญิง</option></select></div>
+      <div><label for="age">อายุ (ปี)</label><input id="age" type="number" inputmode="numeric" value="30"></div></div>
+      <div class="row2"><div><label for="h">ส่วนสูง (ซม.)</label><input id="h" type="number" value="170"></div>
+      <div><label for="w">น้ำหนักตอนนี้ (กก.)</label><input id="w" type="number" step="0.1" value="80"></div></div>
+      <div class="row2"><div><label for="goal">น้ำหนักเป้าหมาย</label><input id="goal" type="number" step="0.1" value="72"></div>
+      <div><label for="days">ทำกี่วัน</label><input id="days" type="number" value="90"></div></div>
+      <label for="act">ชีวิตประจำวัน (ไม่นับออกกำลังกาย)</label>
+      <select id="act"><option value="1.2">นั่งทำงานเป็นหลัก (×1.2)</option><option value="1.375">ยืน/เดินบ่อย (×1.375)</option><option value="1.55">งานใช้แรงทั้งวัน (×1.55)</option></select>
+      <label for="start">เริ่มวันที่</label><input id="start" type="date">
+      <label>แพ้อาหาร (เมนูแนะนำจะไม่สุ่มเมนูที่มักมีสิ่งนี้)</label><div class="chips" id="alg"></div>
+    </div>
+    <div>
+      <div class="stats" id="pstats"></div>
+      <div class="card"><h3>เส้นทางน้ำหนัก</h3><div class="mut">เส้นประ = ตามแผน · จุด = ที่ชั่งจริง</div><div class="fig" id="chart"><svg></svg></div></div>
+      <div id="pnote"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="ex">
+  <div class="card" style="margin-bottom:16px">
+    <div class="row2" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+      <div><label for="lvl">ระดับ</label><select id="lvl"><option value="1">มือใหม่</option><option value="2">ปานกลาง</option><option value="3">หนัก</option></select></div>
+      <div><label for="dpw">ออกกี่วัน/สัปดาห์</label><select id="dpw"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
+      <div><label for="min">นาทีต่อครั้ง</label><select id="min"><option>20</option><option selected>30</option><option>45</option><option>60</option></select></div>
+    </div>
+    <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;margin-top:14px"><input type="checkbox" id="prog" style="width:22px;min-height:22px;height:22px;accent-color:var(--c)"> เพิ่มความหนักเองทุก 2 สัปดาห์ (เพิ่มรอบและเวลาทำท่า แต่ไม่เกินขีดของระดับที่เลือก)</label>
+    <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;margin-top:14px"><input type="checkbox" id="soft" style="width:22px;min-height:22px;height:22px;accent-color:var(--c)"> โหมดถนอมเข่า ไม่กระโดด เสียงเบา (เหมาะกับน้ำหนักเยอะ เข่าไม่ดี หรืออยู่คอนโด)</label>
+    <p class="mut" id="exsum"></p>
+  </div>
+  <div class="days" id="week"></div>
+</section>
+
+<section class="view" id="food">
+  <div class="grid">
+    <div class="card">
+      <h2>เพิ่มอาหาร</h2>
+      <label for="fd">วันที่</label><input id="fd" type="date">
+      <label for="fq">ค้นหาเมนู</label><input id="fq" placeholder="เช่น กะเพรา ก๋วยเตี๋ยว นม">
+      <div class="list" id="flist" style="margin-top:8px"></div>
+      <details style="margin-top:12px"><summary>เพิ่มเมนูเอง</summary>
+        <label for="cn">ชื่อเมนู</label><input id="cn">
+        <label for="ck">แคลอรี่ต่อที่</label><input id="ck" type="number">
+        <label>เลือกไอคอน</label><div class="picks" id="cpick"></div>
+        <button class="btn sm" id="cadd" style="margin-top:8px">บันทึกเมนู</button>
+      </details>
+    </div>
+    <div>
+      <div class="stats" id="fstats"></div>
+      <div class="card"><h3>กินวันนี้</h3><div class="bar"><i id="fbar"></i></div><div id="eaten"></div></div>
+      <div class="card" style="margin-top:14px"><h3>น้ำดื่มวันนี้</h3><div class="glass" id="water"></div><div class="mut" id="wsum"></div></div>
+      <p class="mut">แคลอรี่เป็นค่าประมาณต่อ 1 ที่/จานทั่วไป ร้านจริงอาจต่างได้ ±20%</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="log">
+  <div class="grid">
+    <div class="card">
+      <h2>ชั่งน้ำหนัก</h2>
+      <label for="ld">วันที่</label><input id="ld" type="date">
+      <label for="lw">น้ำหนัก (กก.)</label><input id="lw" type="number" step="0.1">
+      <button class="btn" id="ladd" style="margin-top:12px;width:100%">บันทึก</button>
+      <p class="mut">ชั่งตอนเช้าหลังเข้าห้องน้ำ ก่อนกินอะไร น้ำหนักขึ้นลงวันละ 0.5–1 กก. เป็นเรื่องปกติ ดูแนวโน้มรายสัปดาห์</p>
+    </div>
+    <div class="card"><h3>ประวัติ</h3><div id="wl"></div></div>
+  </div>
+  <div class="grid" style="margin-top:22px">
+    <div class="card"><h2>วัดสัดส่วน (ซม.)</h2>
+      <label for="md">วันที่</label><input id="md" type="date">
+      <div class="row2"><div><label for="mwa">รอบเอว (ระดับสะดือ)</label><input id="mwa" type="number" step="0.5"></div><div><label for="mhi">รอบสะโพก</label><input id="mhi" type="number" step="0.5"></div></div>
+      <label for="mch">รอบอก</label><input id="mch" type="number" step="0.5">
+      <button class="btn" id="madd" style="margin-top:12px;width:100%">บันทึกสัดส่วน</button>
+      <p class="mut">วัดรอบเอวกึ่งกลางระหว่างซี่โครงล่างกับกระดูกสะโพก หายใจออกปกติ ไม่แขม่วท้อง วัดตำแหน่งเดิมทุกครั้ง</p></div>
+    <div class="card"><h3>รอบเอวเทียบส่วนสูง</h3><div id="whtr"></div><div id="ml"></div></div>
+  </div>
+  <h2 style="margin-top:30px">สรุป 7 วันล่าสุด</h2>
+  <div class="stats" id="wk7"></div><p id="wk7n"></p>
+  <h2 style="margin-top:30px">รูปก่อน / หลัง</h2>
+  <div class="card"><p class="mut">รูปเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ถูกส่งไปที่ไหน และไม่รวมในรหัสสำรองข้อมูล (เก็บได้สูงสุด 8 รูป) ถ่ายท่าเดิม แสงเดิม ที่เดิม จะเทียบได้ชัด</p>
+    <label class="btn ghost" style="display:inline-flex;align-items:center">เพิ่มรูป<input type="file" id="ph" accept="image/*" hidden></label>
+    <div id="phl" class="picks" style="grid-template-columns:repeat(auto-fill,minmax(80px,1fr));margin-top:12px"></div>
+    <div id="cmp"></div></div>
+  <h2 style="margin-top:30px">การ์ดแชร์ความคืบหน้า</h2>
+  <div class="card"><div id="shr"></div><p class="mut">กดค้างที่รูปเพื่อบันทึก แล้วโพสต์ลง Facebook หรือ TikTok ได้เลย</p><div class="tmbtn" style="justify-content:flex-start"><button class="btn sm ghost" id="shc">คัดลอกข้อความ</button></div><p class="mut" id="shm"></p></div>
+  <h2 style="margin-top:30px">เหรียญรางวัล</h2>
+  <div class="badges" id="badges"></div>
+  <details class="card" style="margin-top:30px"><summary><b>สำรอง / ย้ายข้อมูลไปเครื่องอื่น</b></summary>
+    <p class="mut">ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น กด "สร้างรหัส" แล้วคัดลอกไปเก็บไว้ (เช่น ส่งไลน์หาตัวเอง) ถ้าเปลี่ยนเครื่องให้วางรหัสแล้วกด "กู้คืน"</p>
+    <textarea id="bkt" placeholder="รหัสข้อมูลจะอยู่ตรงนี้ หรือวางรหัสเพื่อกู้คืน"></textarea>
+    <div class="tmbtn" style="justify-content:flex-start"><button class="btn sm" id="bk">สร้างรหัส</button><button class="btn sm ghost" id="bkc">คัดลอก</button><button class="btn sm ghost" id="bkr">กู้คืนจากรหัส</button></div>
+    <p class="mut" id="bkm"></p>
+  </details>
+</section>
+
+<section class="view" id="menu">
+  <div class="card" style="margin-bottom:16px">
+    <div class="bar2">
+      <div><label for="mstyle">สไตล์การกิน</label><select id="mstyle"><option value="">ทุกแบบ</option><option value="buy">ซื้อกิน / ร้านตามสั่ง</option><option value="cook">ทำกินเอง</option><option value="hp">โปรตีนสูง</option><option value="veg">มังสวิรัติ (กินไข่ นมได้)</option></select></div>
+      <button class="btn ghost" id="mgen">สุ่มเมนูใหม่ทั้งวัน</button>
+      <button class="btn" id="msave">บันทึกทั้งวันลงบันทึกอาหาร</button>
+    </div>
+    <p class="mut" id="msum"></p>
+    <div class="note warn" id="mwarn" style="font-size:14px"></div>
+  </div>
+  <div class="days" id="mday"></div>
+  <h2 style="margin-top:30px">อยากกิน… ลองเปลี่ยนเป็นอันนี้</h2>
+  <div class="lib" id="swaps"></div>
+</section>
+
+<section class="view" id="cook">
+  <div class="grid">
+    <div class="card">
+      <h2>คำนวณสูตรทำเอง</h2>
+      <label for="cq">เพิ่มวัตถุดิบ</label><select id="cq"></select>
+      <div class="row2"><div><label for="ca" id="cal">ปริมาณ</label><input id="ca" type="number" inputmode="decimal" step="any"></div><div style="align-self:end"><button class="btn" id="cadd2" style="width:100%">เพิ่มลงสูตร</button></div></div>
+      <details style="margin-top:14px"><summary><b>เพิ่มวัตถุดิบจากฉลากโภชนาการ</b></summary>
+        <p class="mut">ดูกรอบ "ข้อมูลโภชนาการ" บนซอง ขวด หรือกล่อง ใส่ค่าต่อ 1 หน่วยบริโภค วิธีนี้แม่นที่สุดสำหรับของที่มีฉลาก</p>
+        <label for="ln">ชื่อ</label><input id="ln" placeholder="เช่น น้ำปลายี่ห้อ ก">
+        <div class="row2"><div><label for="lg">1 หน่วยบริโภค (กรัมหรือมล.)</label><input id="lg" type="number" step="any"></div><div><label for="lk">พลังงาน (kcal)</label><input id="lk" type="number" step="any"></div></div>
+        <div class="row2"><div><label for="lp">โปรตีน (ก.)</label><input id="lp" type="number" step="any"></div><div><label for="lf">ไขมัน (ก.)</label><input id="lf" type="number" step="any"></div></div>
+        <div class="row2"><div><label for="lc">คาร์โบไฮเดรต (ก.)</label><input id="lc" type="number" step="any"></div><div><label for="ls">โซเดียม (มก.)</label><input id="ls" type="number" step="any"></div></div>
+        <button class="btn sm" id="ladd2" style="margin-top:10px">บันทึกวัตถุดิบนี้</button><p class="mut" id="lmsg"></p>
+      </details>
+    </div>
+    <div>
+      <div class="stats" id="cstats"></div>
+      <div class="card"><h3>วัตถุดิบในสูตร</h3><div id="crows"></div>
+        <div class="row2" style="margin-top:12px"><div><label for="cname">ชื่อเมนู</label><input id="cname" placeholder="เช่น อกไก่ผัดกะเพราของฉัน"></div><div><label for="csv">แบ่งกินกี่ที่</label><input id="csv" type="number" value="1" min="1"></div></div>
+        <div class="tmbtn" style="justify-content:flex-start"><button class="btn" id="csave">บันทึกเป็นเมนูของฉัน</button><button class="btn ghost" id="cclr">ล้างสูตร</button></div><p class="mut" id="cmsg"></p>
+      </div>
+      <p class="mut">วัตถุดิบในรายการมีเฉพาะค่าที่ตรวจกับแหล่งแล้ว และผ่านการเช็กว่าโปรตีน ไขมัน และคาร์บรวมกันได้ใกล้กับพลังงานที่ระบุ ตอนนี้ยังมีไม่มาก จะทยอยเพิ่ม ของที่ยังไม่มีให้ใส่จากฉลากได้ เครื่องปรุงอย่างน้ำปลาหรือซีอิ๊วมีแคลอรี่น้อย แต่โซเดียมสูงมาก</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="src"><div class="card src" style="max-width:860px">
+  <h2>ตัวเลขในเว็บนี้มาจากไหน</h2>
+  <p class="mut">ทุกตัวเลขเป็นค่าประมาณจากแหล่งทางการด้านล่าง ร้านแต่ละร้านใส่น้ำมัน น้ำตาล และขนาดจานไม่เท่ากัน ร่างกายแต่ละคนเผาผลาญไม่เท่ากัน ใช้เป็นแนวทาง ไม่ใช่คำวินิจฉัยทางการแพทย์</p>
+  <h3>อาหาร</h3><ul>
+  <li><b>กรมอนามัย 2551</b> — รายงาน "ปริมาณสารอาหารในอาหารจานเดียวที่จำหน่ายในกระทรวงสาธารณสุข" กลุ่มวิเคราะห์คุณค่าทางโภชนาการ สำนักโภชนาการ กรมอนามัย (ชั่งน้ำหนักและวิเคราะห์จริงต่อจาน น้ำหนักจานแสดงในวงเล็บ) <a href="https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/m_document/32006/14552/file_download/b1e88d991fb8a07533dfcbe1467774a6.pdf">เปิดเอกสาร</a></li>
+  <li><b>อาหารแลกเปลี่ยน ศิริราช</b> — "รายการอาหารแลกเปลี่ยน" ศูนย์เบาหวานศิริราช คณะแพทยศาสตร์ศิริราชพยาบาล ม.มหิดล (ข้าว-แป้ง 1 ส่วน 80 kcal, ผลไม้ 1 ส่วน 60 kcal, นม 240 มล. 150/120/80 kcal, น้ำมัน 1 ช้อนชา 45 kcal, เนื้อสัตว์ไขมันต่ำมาก 30 ก. 35 kcal) <a href="https://www.si.mahidol.ac.th/th/division/HpH/admin/download_files/177_49_194Qe4S.pdf">เปิดเอกสาร</a></li>
+  <li><b>INMU ม.มหิดล</b> — ตารางคุณค่าทางโภชนาการอาหารไทย สถาบันโภชนาการ ม.มหิดล (ไข่ไก่ต้ม 141 kcal ต่อ 100 ก.)</li>
+  <li>เมนูยอดนิยมบางอย่าง เช่น ชานมไข่มุก ส้มตำ หมูกระทะ <b>ไม่ได้ใส่ไว้</b> เพราะแต่ละแหล่งให้ตัวเลขต่างกันมาก (เช่น ส้มตำมีตั้งแต่ราว 35 ถึง 250 kcal ต่อจาน) ถ้ากินให้ดูฉลากหรือเพิ่มเมนูเอง</li><li><b>วัตถุดิบในสูตรทำเอง</b> — USDA FoodData Central (SR Legacy มีรหัส FDC กำกับ), ตาราง INMU ม.มหิดล และรายการอาหารแลกเปลี่ยน ศิริราช ทุกรายการผ่านการเช็กว่าโปรตีน×4 + ไขมัน×9 + คาร์บ×4 ใกล้กับพลังงานที่ระบุ รายการที่ไม่ผ่าน (เช่น หมูสันในในบางแหล่ง) ไม่ได้ใส่ไว้ <a href="https://fdc.nal.usda.gov/">fdc.nal.usda.gov</a></li></ul>
+  <h3>ออกกำลังกาย</h3><ul>
+  <li><b>2024 Adult Compendium of Physical Activities</b> (Herrmann และคณะ, Journal of Sport and Health Science, 2024) ใช้ค่า MET ตามรหัสที่แสดงในคลังท่า ท่าที่ไม่มีในตารางโดยตรง (ย่ำเท้า ก้าวแตะข้าง ชกลม นั่งพิงกำแพง) ใช้รหัสที่ใกล้เคียงที่สุด และเลือกค่าต่ำไว้ก่อน <a href="https://pacompendium.com/">pacompendium.com</a></li>
+  <li>แคลอรี่ที่เผา = MET × 3.5 × น้ำหนักตัว (กก.) ÷ 200 ต่อนาที ในตารางคิดเวลาพักระหว่างท่าแล้ว (คูณ 0.75) สำหรับคนน้ำหนักมาก สูตรนี้อาจคำนวณได้สูงกว่าจริงเล็กน้อย</li></ul>
+  <h3>การคำนวณแผน</h3><ul>
+  <li>พลังงานพื้นฐาน (BMR) ใช้สูตร <b>Mifflin-St Jeor</b> (1990) คูณตัวคูณกิจกรรมประจำวัน 1.2 / 1.375 / 1.55</li>
+  <li>เกณฑ์ปลอดภัยตาม <b>NHLBI สหรัฐฯ</b>: ลดสัปดาห์ละ 0.5–1 กก. (ขาดแคลอรี่ 500–1,000 kcal/วัน) แผนการกินส่วนใหญ่สำหรับผู้หญิงอยู่ที่ 1,200–1,500 kcal และผู้ชาย 1,500–1,800 kcal/วัน เว็บนี้จึงไม่ให้ต่ำกว่า 1,200 / 1,500 kcal <a href="https://www.nhlbi.nih.gov/health/educational/lose_wt/eat/calories">อ่านเพิ่ม</a></li></ul>
+  <li>ค่าเผาผลาญจริง ใช้หลักสมดุลพลังงาน: แคลอรี่ที่กินเฉลี่ย − (ความชันของน้ำหนักต่อวัน × 7,700) ต้องชั่งอย่างน้อย 4 ครั้งในช่วง 14 วันขึ้นไป และบันทึกอาหารอย่างน้อย 80% ของวัน</li>
+  <li>โปรตีนขั้นต่ำ 0.8 ก. ต่อน้ำหนักตัว 1 กก. ต่อวัน คือค่าแนะนำสำหรับผู้ใหญ่ทั่วไป (RDA) ช่วงลดน้ำหนักและออกกำลังกายอาจต้องการมากกว่านี้ ผู้ป่วยโรคไตต้องให้แพทย์กำหนด</li>
+  <li>น้ำดื่ม ตาม <b>EFSA (European Food Safety Authority) 2010</b>: ผู้ใหญ่ควรได้น้ำจากเครื่องดื่มวันละ 2.0 ลิตร (ชาย) และ 1.6 ลิตร (หญิง) หรือ 80% ของน้ำทั้งหมดต่อวัน ส่วนที่เหลือได้จากอาหาร <a href="https://www.efsa.europa.eu/en/efsajournal/pub/1459">อ่านเพิ่ม</a></li>
+  <li>รอบเอวต่อส่วนสูง ตาม <b>NICE สหราชอาณาจักร (NG246)</b>: ควรรักษารอบเอวให้น้อยกว่าครึ่งหนึ่งของส่วนสูง (ต่ำกว่า 0.5) ใช้กับผู้ใหญ่ที่ BMI ต่ำกว่า 35 <a href="https://www.nice.org.uk/guidance/NG246/chapter/identifying-and-assessing-overweight-obesity-and-central-adiposity">อ่านเพิ่ม</a></li></ul>
+  <h3>แพ้อาหาร</h3><ul>
+  <li>ป้าย "มักมี" อ้างอิงจากสูตรทั่วไปของแต่ละเมนู เช่น อาหารไทยคาวเกือบทุกอย่างมีน้ำปลา ผัดส่วนใหญ่มีซอสหอยนางรม ซีอิ๊วมีทั้งถั่วเหลืองและแป้งสาลี เว็บนี้ตัดเมนูแบบเผื่อไว้ก่อน แต่ <b>ไม่สามารถรับประกันได้ 100%</b> ถ้าแพ้รุนแรงต้องถามร้านทุกครั้ง</li></ul>
+  <h3>ใครไม่ควรใช้แผนนี้เอง</h3>
+  <p>หญิงตั้งครรภ์หรือให้นมบุตร ผู้ที่อายุต่ำกว่า 18 ปี ผู้ป่วยเบาหวานที่ใช้ยาหรืออินซูลิน โรคไต โรคหัวใจ หรือมีประวัติความผิดปกติด้านการกิน ควรให้แพทย์หรือนักกำหนดอาหารวางแผนให้ ถ้าเจ็บหน้าอก หน้ามืด หรือหายใจไม่ทันขณะออกกำลังกาย ให้หยุดทันทีและพบแพทย์</p>
+</div></section>
+
+<section class="view" id="lib"><div class="lib" id="libx"></div></section>
+</main>
+<div class="tm" id="tm" hidden role="dialog" aria-label="จับเวลาออกกำลังกาย"><div class="tmb">
+  <span class="ph" id="tmph"></span>
+  <div id="tmfig"></div>
+  <h2 id="tmname"></h2>
+  <div class="tmt" id="tmt"></div>
+  <div class="bar"><i id="tmbar"></i></div>
+  <div class="mut" id="tmnext"></div>
+  <div class="tmbtn"><button class="btn" id="tmp">หยุดพัก</button><button class="btn ghost" id="tms">ข้ามท่า</button><button class="btn ghost" id="tmx">เลิก</button></div>
+</div></div>
+<footer>ตัวเลขทั้งหมดเป็นค่าประมาณจากแหล่งทางการ ดูรายละเอียดในแท็บแหล่งอ้างอิง ไม่ใช่คำแนะนำทางการแพทย์ หากมีโรคประจำตัว ตั้งครรภ์ หรือเจ็บขณะออกกำลังกาย ควรปรึกษาแพทย์ ข้อมูลเก็บในเครื่องของคุณเท่านั้น</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const fmt=n=>Math.round(n).toLocaleString('th-TH');
+let S={p:{},ex:{},foods:{},custom:[],wlog:[],done:{}};
+try{const x=JSON.parse(localStorage.getItem('fitplan')||'null');if(x)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem('fitplan',JSON.stringify(S))}catch(e){}};
+
+// ท่าออกกำลังกาย: [id, ชื่อ, ประเภท, MET, จังหวะ, ขั้นตอน]
+const MV=[
+['walk','เดินเร็ว','คาร์ดิโอ',4.8,'เดินให้เหนื่อยพอคุยได้แต่ร้องเพลงไม่ได้',['ยืดตัวตรง แกว่งแขนตามจังหวะ','ก้าวยาวกว่าปกติ ส้นเท้าลงก่อน','หายใจสม่ำเสมอ']],
+['march','ย่ำเท้ายกเข่าสูง','คาร์ดิโอ',4.8,'ทำ 40 วิ พัก 20 วิ',['ยืนตรง ยกเข่าขึ้นสูงระดับสะโพก','สลับซ้ายขวาเร็ว ๆ แกว่งแขน','มือใหม่ย่ำช้าได้']],
+['jj','กระโดดตบ','คาร์ดิโอ',7.5,'ทำ 30–40 วิ',['ยืนเท้าชิด มือแนบตัว','กระโดดแยกขา พร้อมยกแขนเหนือหัว','กระโดดกลับท่าเดิม ลงปลายเท้าเบา ๆ']],
+['mc','ไต่เขา (Mountain Climber)','คาร์ดิโอ',7.5,'ทำ 30 วิ',['ท่าวิดพื้น แขนตรง','ดึงเข่าเข้าหาอกสลับซ้ายขวา','หลังตรง ไม่โก่งก้น']],
+['burpee','เบอร์พี','คาร์ดิโอ',7.5,'ทำ 8–12 ครั้ง',['ยืน ย่อตัวมือแตะพื้น','ถีบขาไปข้างหลังเป็นท่าแพลงก์','ดึงขากลับแล้วกระโดดขึ้น']],
+['rope','กระโดดเชือก (หรือทำท่าไม่มีเชือก)','คาร์ดิโอ',8.3,'ทำ 45 วิ',['ข้อศอกชิดลำตัว หมุนด้วยข้อมือ','กระโดดต่ำ ลงปลายเท้า','เหนื่อยให้พักเป็นช่วง']],
+['squat','สควอท','กล้ามเนื้อ',3.0,'12–15 ครั้ง',['ยืนเท้ากว้างเท่าไหล่','ดันก้นไปข้างหลังเหมือนนั่งเก้าอี้','เข่าไม่เลยปลายเท้า ลุกขึ้นบีบก้น']],
+['lunge','ลันจ์','กล้ามเนื้อ',3.0,'10 ครั้ง/ข้าง',['ก้าวขาไปข้างหน้าหนึ่งก้าวยาว','ย่อลงจนเข่าทั้งสองงอราว 90°','ดันกลับ สลับข้าง']],
+['push','วิดพื้น (คุกเข่าได้)','กล้ามเนื้อ',3.0,'8–12 ครั้ง',['มือกว้างกว่าไหล่เล็กน้อย','ลำตัวตรงจากหัวถึงเข่า/เท้า','ลงช้า ดันขึ้นเร็ว']],
+['plank','แพลงก์','แกนกลาง',2.8,'ค้าง 20–45 วิ',['ศอกอยู่ใต้ไหล่','เกร็งท้อง ลำตัวตรง','หายใจปกติ อย่ากลั้น']],
+['bridge','ยกสะโพก (Glute Bridge)','กล้ามเนื้อ',2.8,'15 ครั้ง',['นอนหงาย ชันเข่า','ยกสะโพกขึ้นจนตัวตรง บีบก้น','ค้าง 1 วิ แล้วลดลงช้า ๆ']],
+['crunch','ครันช์','แกนกลาง',2.8,'15 ครั้ง',['นอนหงาย ชันเข่า มือแตะขมับ','ยกไหล่พ้นพื้นด้วยแรงท้อง','อย่าดึงคอ']],
+['legraise','ยกขา','แกนกลาง',2.8,'10–12 ครั้ง',['นอนหงาย มือวางใต้ก้น','ยกขาตรงขึ้นจนตั้งฉาก','ลดลงช้า ๆ หลังติดพื้น']],
+['superman','ซูเปอร์แมน','กล้ามเนื้อ',2.8,'12 ครั้ง',['นอนคว่ำ เหยียดแขนไปข้างหน้า','ยกแขนและขาพ้นพื้นพร้อมกัน','ค้าง 2 วิ แล้ววางลง']],
+['wallsit','นั่งพิงกำแพง','กล้ามเนื้อ',3.0,'ค้าง 30–45 วิ',['หลังพิงกำแพง','ย่อจนต้นขาขนานพื้น','ค้างไว้ หายใจปกติ']],
+['chair','ลุกนั่งเก้าอี้','กล้ามเนื้อ',2.8,'12 ครั้ง',['นั่งขอบเก้าอี้ เท้าวางเต็มพื้น','โน้มตัวเล็กน้อยแล้วลุกขึ้นยืนตรง','ค่อย ๆ นั่งลงช้า ๆ ไม่ทิ้งตัว']],
+['box','ชกลม','คาร์ดิโอ',4.8,'ทำ 40 วิ',['ยืนย่อเข่าเล็กน้อย การ์ดมือป้องหน้า','ชกตรงสลับซ้ายขวา','บิดสะโพกตามหมัด หายใจออกตอนชก']],
+['step','ก้าวแตะข้าง','คาร์ดิโอ',4.8,'ทำ 45 วิ',['ก้าวเท้าไปด้านข้าง แล้วนำเท้าอีกข้างมาแตะ','สลับซ้ายขวาเป็นจังหวะ','แกว่งแขนตามได้ ไม่ต้องกระโดด']],
+['s_quad','ยืดต้นขาด้านหน้า','ยืดเหยียด',2.3,'ค้างข้างละ 30 วิ',['ยืนจับผนัง','จับข้อเท้าดึงส้นเท้าเข้าหาก้น','เข่าชี้พื้น สลับข้าง']],
+['s_ham','ยืดต้นขาด้านหลัง','ยืดเหยียด',2.3,'ค้างข้างละ 30 วิ',['นั่งเหยียดขาข้างหนึ่ง','โน้มตัวจากสะโพกไปหาปลายเท้า','ไม่ต้องแตะถึง แค่ตึงพอดี']],
+['s_calf','ยืดน่อง','ยืดเหยียด',2.3,'ค้างข้างละ 30 วิ',['ดันผนัง ขาหลังเหยียดตรง','ส้นเท้าหลังติดพื้น','โน้มตัวไปข้างหน้า']],
+['s_cat','ท่าแมว-วัว','ยืดเหยียด',2.3,'10 รอบ',['คลานสี่ขา','หายใจเข้า แอ่นหลัง เงยหน้า','หายใจออก โก่งหลัง ก้มหน้า']],
+['s_child','ท่าเด็ก (Child\'s Pose)','ยืดเหยียด',2.3,'ค้าง 45 วิ',['คุกเข่า นั่งบนส้นเท้า','ก้มตัวไปข้างหน้า เหยียดแขน','หายใจลึก ๆ คลายหลัง']],
+['s_cobra','ท่างูเห่า','ยืดเหยียด',2.3,'ค้าง 20 วิ x2',['นอนคว่ำ มือวางข้างอก','ดันอกขึ้น สะโพกติดพื้น','ไหล่ห่างจากหู']],
+['s_shoulder','ยืดไหล่และอก','ยืดเหยียด',2.3,'ค้างข้างละ 20 วิ',['ดึงแขนข้างหนึ่งพาดผ่านอก','ต่อด้วยประสานมือหลังเอว ยกขึ้นเบา ๆ','อกเปิด หายใจลึก']],
+['s_twist','บิดลำตัวนอนหงาย','ยืดเหยียด',2.3,'ค้างข้างละ 30 วิ',['นอนหงาย ชันเข่า','ล้มเข่าไปข้างหนึ่ง หันหน้าอีกข้าง','ไหล่ติดพื้น สลับข้าง']]];
+const M=Object.fromEntries(MV.map(m=>[m[0],m]));
+const MC={walk:'17200',march:'02005',jj:'02020',mc:'02020',burpee:'02020',rope:'15552',squat:'02056',lunge:'02056',push:'02056',plank:'02024',bridge:'02024',crunch:'02024',legraise:'02024',superman:'02024',wallsit:'02056',chair:'02340',box:'02005',step:'02005'};const MCs=id=>MC[id]||'02101';
+const HARD=new Set(['jj','burpee','rope','lunge','mc']);
+
+// อาหาร: [ชื่อ, kcal, หน่วย, ไอคอน, แหล่ง, สารก่อภูมิแพ้ที่มักมีในสูตรทั่วไป]
+// แหล่ง A = กรมอนามัย 2551 (ชั่ง/วิเคราะห์จริงต่อจาน), X = รายการอาหารแลกเปลี่ยน ศูนย์เบาหวานศิริราช, I = ตารางคุณค่าอาหารไทย INMU ม.มหิดล
+// สารก่อภูมิแพ้: s=สัตว์มีเปลือก(กุ้ง ปู หอย หมึก กะปิ ซอสหอยนางรม) f=ปลา(รวมน้ำปลา) p=ถั่วลิสง n=ถั่วเปลือกแข็ง m=นม e=ไข่ w=แป้งสาลี y=ถั่วเหลือง(รวมซีอิ๊ว เต้าหู้) z=งา
+const FD=[
+['ข้าวสวย',80,'1 ทัพพี','rice','X',''],['ข้าวเหนียวนึ่ง',80,'ครึ่งทัพพี','rice','X',''],['ข้าวต้มเปล่า',80,'2 ทัพพี','soup','X',''],['ขนมจีน (เส้น)',80,'1 ทัพพี','noodle','X',''],['เส้นใหญ่ลวก',80,'1 ทัพพี','noodle','X',''],['ขนมปังแผ่น',80,'1 แผ่น','bread','X','w m e y'],['ข้าวโพดต้ม',80,'ครึ่งฝักใหญ่','fruit','X',''],['มันเทศต้ม',80,'1 ทัพพี','fruit','X',''],
+['กล้วยน้ำว้า',60,'1 ผล','banana','X',''],['แอปเปิ้ล',60,'1 ผลเล็ก','fruit','X',''],['ส้ม',60,'1 ผลใหญ่','fruit','X',''],
+['นมจืดไขมันเต็ม',150,'240 มล.','milk','X','m'],['นมพร่องมันเนย',120,'240 มล.','milk','X','m'],['นมขาดมันเนย',80,'240 มล.','milk','X','m'],
+['เนื้อปลาสุก (ไม่ทอด)',35,'30 ก. (2 ช้อนกินข้าว)','fish','X','f'],['กุ้งสุก (ไม่ทอด)',35,'30 ก.','fish','X','s'],['ไข่ไก่ต้ม',141,'100 ก.','egg','I','e'],
+['น้ำมันพืช',45,'1 ช้อนชา','plate','X',''],['กะทิ',45,'1 ช้อนโต๊ะ','soup','X',''],['ถั่วลิสง',45,'10 เมล็ด','fruit','X','p'],
+['ข้าวราดผัดกะเพราไก่',469,'จาน (270 ก.)','plate','A','f s y w'],['ข้าวผัดหมู',581,'จาน (315 ก.)','plate','A','f s y w e'],['ข้าวราดผัดคะน้าหมูกรอบ',546,'จาน (331 ก.)','plate','A','f s y w'],['ข้าวราดหมูทอดกระเทียม',441,'จาน (228 ก.)','plate','A','f y w'],['ข้าวราดผัดผักรวม',332,'จาน (282 ก.)','salad','A','f s y w'],['ข้าวราดผัดเผ็ดไก่กับหน่อไม้ดอง',402,'จาน (268 ก.)','plate','A','f s y'],['ข้าวราดผัดเต้าหู้ไข่ทรงเครื่อง',372,'จาน (355 ก.)','egg','A','y e f s w'],
+['ข้าวมันไก่',619,'จาน (259 ก.)','plate','A','y w'],['ข้าวหมูแดง + น้ำราด',521,'จาน (352 ก.)','plate','A','y w z f'],['ข้าวหมกไก่ + อาจาด',551,'จาน (348 ก.)','plate','A','m'],['ข้าวคลุกกะปิ + ผักแนม',565,'จาน (325 ก.)','plate','A','s f e y'],
+['ข้าวราดไข่เจียวหมูสับ',808,'จาน (342 ก.)','egg','A','e f y w'],['ข้าวราดยำไข่ดาว',638,'จาน (366 ก.)','egg','A','e f'],['ข้าวราดยำมะเขือยาวกับไข่ต้ม',289,'จาน (316 ก.)','egg','A','e f s'],['ข้าวราดต้มหมูพะโล้กับไข่',535,'จาน (338 ก.)','egg','A','e y w f'],
+['ข้าวราดแกงเขียวหวานไก่',313,'จาน (278 ก.)','soup','A','f s'],['ข้าวราดแกงพะแนงหมู',393,'จาน (288 ก.)','soup','A','f s p'],['ข้าวราดแกงมัสมั่นไก่',487,'จาน (353 ก.)','soup','A','f s p'],['ข้าวราดแกงส้มผักรวม',315,'จาน (371 ก.)','soup','A','f s'],['ข้าวราดแกงเหลือง',339,'จาน (325 ก.)','soup','A','f s'],['ข้าวราดต้มจืดเต้าหู้หมูสับ',263,'จาน (473 ก.)','soup','A','y f w e'],['ข้าวกล้องราดต้มจับฉ่าย (เจ)',345,'จาน (355 ก.)','soup','A','y'],
+['ผัดไทกุ้งสด (ไม่รวมผักสด)',486,'จาน (281 ก.)','noodle','A','s f p e y'],['เส้นใหญ่ผัดซีอิ๊ว',633,'จาน (320 ก.)','noodle','A','y w e f s'],['เส้นใหญ่ราดหน้าหมู',506,'จาน (450 ก.)','noodle','A','y w f s'],['ก๋วยเตี๋ยวคั่วไก่',495,'จาน (250 ก.)','noodle','A','e s f y w'],['ก๋วยเตี๋ยวเส้นเล็กแห้งหมู',717,'จาน (265 ก.)','noodle','A','f y w p'],['บะหมี่แห้งหมู',463,'จาน (244 ก.)','noodle','A','w e f y'],
+['ก๋วยเตี๋ยวเส้นเล็กน้ำ หมูเรียง',401,'ชาม (507 ก.)','noodle','A','f y w'],['ก๋วยเตี๋ยวเส้นเล็กหมู ต้มยำ',513,'ชาม (438 ก.)','noodle','A','f y w p'],['ก๋วยเตี๋ยวเส้นหมี่ลูกชิ้น น้ำใส',244,'ชาม (571 ก.)','noodle','A','f y w'],['ก๋วยเตี๋ยวเส้นใหญ่ เย็นตาโฟ',381,'ชาม (518 ก.)','noodle','A','s f y w'],['บะหมี่เกี๊ยวหมูแดง',332,'ชาม (485 ก.)','noodle','A','w e f y z'],['เกาเหลาหมู',163,'ชาม (506 ก.)','soup','A','f y w'],['ก๋วยจั๊บน้ำข้น',368,'ชาม (553 ก.)','soup','A','f e y w'],['กระเพาะปลาเส้นหมี่',246,'ชาม (412 ก.)','soup','A','f e y w'],['ต้มเลือดหมู',216,'ชาม (600 ก.)','soup','A','f y w'],['แกงเลียง',119,'ชาม (392 ก.)','soup','A','s f'],
+['สุกี้รวมมิตร น้ำ',207,'ชาม (530 ก.)','soup','A','s f e y w z'],['สุกี้ไก่ น้ำ',253,'ชาม (540 ก.)','soup','A','f e y w z'],['สุกี้รวมมิตร แห้ง',399,'จาน (384 ก.)','noodle','A','s f e y w z'],
+['ขนมจีนน้ำยากะทิ',346,'จาน (342 ก.)','noodle','A','f s'],['ขนมจีนแกงเขียวหวาน',416,'จาน (370 ก.)','noodle','A','f s'],['ขนมจีนน้ำเงี้ยว',308,'จาน (480 ก.)','noodle','A','f y'],
+['น้ำพริกปลาทู + ผักลวก + ผักสด',106,'ชุด (329 ก.)','fish','A','f s'],['น้ำพริกกะปิ + ปลาทูทอด + ชะอมชุบไข่',386,'ชุด (331 ก.)','fish','A','f s e'],['ปลาทู 3 รส',203,'จาน (136 ก.)','fish','A','f'],['หอยทอด',812,'จาน (261 ก.)','egg','A','s e w y f']];
+const SRC={A:'กรมอนามัย 2551',X:'อาหารแลกเปลี่ยน ศิริราช',I:'INMU ม.มหิดล',U:'ใส่เอง'};
+const ALG=[['s','กุ้ง ปู หอย หมึก (รวมกะปิ ซอสหอยนางรม)'],['f','ปลา (รวมน้ำปลา)'],['p','ถั่วลิสง'],['n','ถั่วเปลือกแข็ง (อัลมอนด์ มะม่วงหิมพานต์)'],['m','นมวัว'],['e','ไข่'],['w','แป้งสาลี / กลูเตน'],['y','ถั่วเหลือง (รวมซีอิ๊ว เต้าหู้)'],['z','งา']];
+const AN=Object.fromEntries(ALG.map(([k,n])=>[k,n.split(' (')[0]]));
+S.allergy=S.allergy||[];
+const bad=a=>(a||'').split(' ').filter(k=>k&&S.allergy.includes(k));
+
+// ไอคอนอาหาร (viewBox 40)
+const FI={
+rice:'<ellipse cx="20" cy="29" rx="16" ry="4.5"/><path class="w" d="M8 28c0-8 5-14 12-14s12 6 12 14z"/><path d="M15 20h1M21 18h1M25 22h1"/>',
+plate:'<ellipse cx="20" cy="29" rx="16" ry="4.5"/><path class="w" d="M7 28c1-6 5-10 9-10 2-3 9-3 11 0 4 1 6 5 6 10z"/><circle class="f" cx="15" cy="24" r="2.5"/><circle class="g" cx="22" cy="22" r="2.5"/><circle class="y" cx="27" cy="25" r="3.5"/>',
+noodle:'<path d="M23 16L35 4M27 17L37 8"/><path class="f" d="M4 19h32c0 9-7 15-16 15S4 28 4 19z"/><path d="M9 19c2-4 4 3 6 0s4 3 6 0 4 3 6 0 4 3 5 0"/>',
+soup:'<path d="M14 13c-2-3 2-4 0-7M20 13c-2-3 2-4 0-7M26 13c-2-3 2-4 0-7"/><path class="f" d="M4 17h32c0 10-7 16-16 16S4 27 4 17z"/><path d="M4 17h32"/>',
+grill:'<path d="M6 35L34 5"/><circle class="f" cx="13" cy="27" r="5"/><circle class="y" cx="20" cy="20" r="5"/><circle class="f" cx="27" cy="13" r="5"/>',
+egg:'<path class="w" d="M7 21c0-8 6-12 12-12 5-1 14 2 14 10s-6 12-13 12C12 31 7 27 7 21z"/><circle class="y" cx="20" cy="20" r="5.5"/>',
+fruit:'<path d="M20 12c0-3 1-5 3-7"/><path class="g" d="M22 10c3-4 9-4 10-1-3 3-8 3-10 1z"/><circle class="f" cx="20" cy="23" r="12"/>',
+banana:'<path class="y" d="M6 12c2 13 14 20 28 14-1-2-3-3-5-3-10 2-16-3-19-12z"/><path d="M6 12l-2-3"/>',
+melon:'<path class="g" d="M4 12h32a16 16 0 0 1-32 0z"/><path class="f" d="M7 12h26a13 13 0 0 1-26 0z"/><path class="k" d="M14 17h2v2h-2zM20 20h2v2h-2zM25 16h2v2h-2z"/>',
+drink:'<path d="M22 11l5-9"/><path d="M8 11h24"/><path class="y" d="M11 11h18l-2 24H13z"/><circle class="k" cx="16" cy="30" r="1.8"/><circle class="k" cx="21" cy="31" r="1.8"/><circle class="k" cx="24" cy="28" r="1.8"/>',
+coffee:'<path d="M14 9c-2-2 2-3 0-6M21 9c-2-2 2-3 0-6"/><path class="f" d="M7 13h21v12a9 9 0 0 1-9 9h-3a9 9 0 0 1-9-9z"/><path d="M28 16h3a4.5 4.5 0 0 1 0 9h-3"/>',
+can:'<rect class="f" x="11" y="5" width="18" height="30" rx="3"/><path d="M11 11h18M11 29h18"/><path class="w" d="M15 16h10v8H15z"/>',
+beer:'<path class="y" d="M9 12h18v23H9z"/><path class="w" d="M8 13c-1-5 4-7 7-4 1-4 7-4 8 0 3-2 7 0 5 4z"/><path d="M27 17h4v12h-4M14 19v11M20 19v11"/>',
+chicken:'<path class="y" d="M26 5c7 2 9 11 4 16s-12 5-15 1C13 15 20 3 26 5z"/><path d="M16 22L9 29"/><circle class="w" cx="7" cy="28" r="3"/><circle class="w" cx="10" cy="32" r="3"/>',
+fish:'<path class="f" d="M4 20c6-9 19-10 25 0-6 9-19 9-25 0z"/><path class="y" d="M29 20l7-7v14z"/><circle class="k" cx="11" cy="18.5" r="1.8"/>',
+salad:'<path class="g" d="M9 18c-1-6 5-9 9-6 2-4 9-3 9 2 4-1 7 2 5 4z"/><circle class="f" cx="16" cy="15" r="2.5"/><path class="w" d="M4 18h32c0 9-7 15-16 15S4 27 4 18z"/>',
+bread:'<path class="y" d="M7 15c0-6 6-9 13-9s13 3 13 9c0 2-2 3-3 3v15H10V18c-1 0-3-1-3-3z"/><path d="M14 13h1M20 11h1M25 14h1"/>',
+fries:'<path class="y" d="M12 18l-2-12h3l2 12M17 18l-1-14h3v14M22 18l1-13h3l-2 13M26 18l3-10h3l-3 10"/><path class="f" d="M8 17h24l-3 18H11z"/>',
+pot:'<path d="M14 9c-2-2 2-3 0-6M20 9c-2-2 2-3 0-6M26 9c-2-2 2-3 0-6"/><path d="M3 20h4M33 20h4"/><path class="f" d="M7 16h26v10a9 9 0 0 1-9 9h-8a9 9 0 0 1-9-9z"/><path class="y" d="M10 16c1-2 4-3 6-1 2-2 6-2 8 0 2-2 5-1 6 1z"/>',
+milk:'<path class="w" d="M12 13l4-7h8l4 7v22H12z"/><path class="f" d="M12 19h16v9H12z"/><path d="M12 13h16"/>'};
+const FN={rice:'ข้าว',plate:'จานข้าว',noodle:'เส้น',soup:'แกง/ซุป',grill:'ปิ้งย่าง',egg:'ไข่',fruit:'ผลไม้',banana:'กล้วย',melon:'แตงโม',drink:'ชา/นม',coffee:'กาแฟ',can:'น้ำอัดลม',beer:'เบียร์',chicken:'ไก่',fish:'ปลา',salad:'ผัก/ยำ',bread:'ขนม/แป้ง',fries:'ของทอด',pot:'หม้อ/กระทะ',milk:'นม'};
+const fic=c=>`<span class="fi" aria-hidden="true"><svg viewBox="0 0 40 40">${FI[c]||FI.plate}</svg></span>`;
+
+// ไอคอน UI (viewBox 24)
+const UI={target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle class="f" cx="12" cy="12" r="1.8"/>',
+dumb:'<path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/>',
+bowl:'<path d="M3 11h18a9 7 0 0 1-18 0z"/><path d="M9 8c-1-2 1-3 0-5M14 8c-1-2 1-3 0-5"/>',
+scale:'<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 11a4 4 0 0 1 8 0z"/><path d="M12 11l2-2"/>',
+book:'<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20V5M19 18v3H6a2 2 0 0 1-2-1"/>',
+flame:'<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 3 3 3 0-3-1-5 0-7z"/>',
+fork:'<path d="M7 3v7a2 2 0 0 0 4 0V3M9 12v9M16 3c-2 2-2 8 0 9v9"/>',
+down:'<path d="M3 6l7 7 4-4 7 7M15 16h6v-6"/>',
+gap:'<path d="M12 3v18M5 10l7-7 7 7"/><path d="M5 21h14"/>',
+body:'<circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M7 11h10M12 15l-3 6M12 15l3 6"/>',
+run:'<circle cx="14" cy="4.5" r="2.2"/><path d="M8 21l3-6 3 2 1 4M11 15l1-6 4 3h3M12 9L8 10l-2 3"/>',
+check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+play:'<path class="f" d="M8 5v14l11-7z"/>',
+chef:'<path d="M7 14a4 4 0 1 1 1-7.8 4.5 4.5 0 0 1 8 0A4 4 0 1 1 17 14v6H7z"/><path d="M7 17h10"/>',
+glass:'<path d="M6 3h12l-2 18H8z"/><path class="f" d="M7.4 9h9.2l-1.3 11.5H8.7z"/>',
+medal:'<circle cx="12" cy="15" r="6"/><path d="M8 3l4 6 4-6M12 12.5v5"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
+const ui=n=>`<svg class="ui" viewBox="0 0 24 24" aria-hidden="true">${UI[n]}</svg>`;
+
+// รูปท่า (viewBox 64): [หัว x,y, เส้นตัว..., ส่วนเสริม]
+const PO={
+walk:[32,9,['32 15 32 34','32 20 24 30','32 20 40 28','32 34 24 56','32 34 38 45 42 56']],
+march:[32,9,['32 15 32 34','32 20 22 27','32 20 42 13','32 34 32 56','32 34 43 36 43 47']],
+jj:[32,10,['32 16 32 34','32 20 19 6','32 20 45 6','32 34 19 56','32 34 45 56']],
+mc:[11,27,['15 30 40 40','18 31 18 56','40 40 58 56','40 40 28 43 30 56']],
+burpee:[32,8,['32 14 32 32','32 17 23 3','32 17 41 3','32 32 26 42 27 51','32 32 38 42 37 51'],'<path class="pr" d="M18 58h28M32 56v-2"/>'],
+rope:[32,10,['32 16 32 35','32 21 22 31','32 21 42 31','32 35 29 54','32 35 35 54'],'<path class="pr" d="M22 31Q32 66 42 31M22 31Q32 -6 42 31"/>'],
+squat:[36,16,['35 22 26 38','33 26 52 27','26 38 42 42 40 57','26 38 38 46 36 57']],
+lunge:[30,9,['30 15 30 34','30 20 30 32','30 34 45 40 45 57','30 34 21 52 10 55']],
+push:[11,33,['15 36 46 46','20 37 20 57','46 46 60 56']],
+plank:[9,38,['13 41 46 47','15 42 15 56 26 56','46 47 60 56']],
+bridge:[7,51,['11 52 33 38','33 38 46 44 48 56','12 55 28 57']],
+crunch:[16,38,['19 42 34 56','34 56 46 41 56 56','17 41 13 35']],
+legraise:[7,52,['11 54 34 54','34 54 36 20','12 57 24 57']],
+superman:[13,44,['17 48 40 51','17 47 3 38','40 51 59 42']],
+wallsit:[21,15,['19 21 19 40','19 40 39 40 39 58','19 25 34 32'],'<path class="gr" d="M13 2v58"/>'],
+chair:[33,14,['33 20 30 37','32 24 48 27','30 37 44 39 44 57'],'<path class="gr" d="M18 40h17M20 40v18M33 40v18M18 40V22"/>'],
+box:[30,10,['30 16 30 35','30 20 44 18 53 19','30 22 37 27 41 22','30 35 24 57','30 35 38 57']],
+step:[32,9,['32 15 32 34','32 20 20 14','32 20 44 14','32 34 32 57','32 34 45 51 52 56']],
+s_quad:[32,8,['32 14 32 34','32 34 32 57','32 34 32 46 21 31','32 18 23 31','32 18 45 12']],
+s_ham:[31,32,['15 55 28 37','15 56 60 56','27 39 52 52']],
+s_calf:[40,11,['40 17 30 37','40 21 55 19','30 37 41 47 41 57','30 37 11 57'],'<path class="gr" d="M57 4v56"/>'],
+s_cat:[52,29,['M18 37Q32 16 47 34','47 34 47 57','18 37 18 56 7 56']],
+s_child:[42,50,['M14 47Q24 33 37 48','38 51 59 56','14 47 14 57 30 57']],
+s_cobra:[13,21,['M17 27Q22 48 45 54','21 35 21 56','45 54 61 56']],
+s_shoulder:[32,8,['32 14 32 35','32 35 26 57','32 35 38 57','32 20 47 21','32 20 40 27 45 22']],
+s_twist:[7,44,['11 45 35 45','14 45 14 31','14 45 2 52','35 45 45 33 52 45']]};
+const fig=id=>{const p=PO[id];if(!p)return'';const ln=p[2].map(d=>d[0]==='M'?`<path d="${d}"/>`:`<polyline points="${d}"/>`).join('');return `<span class="fg" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="gr" d="M2 59h60"/>${p[3]||''}${ln}<circle class="hd" cx="${p[0]}" cy="${p[1]}" r="5.5"/></svg></span>`};
+
+// ---------- แผน ----------
+const PF=['sex','age','h','w','goal','days','act','start'];
+const LIM={age:[18,100],h:[120,230],w:[30,300],goal:[30,300],days:[7,1095]};
+const NAMES={age:'อายุ',h:'ส่วนสูง',w:'น้ำหนัก',goal:'น้ำหนักเป้าหมาย',days:'จำนวนวัน'};
+let BADIN=[];
+const P=()=>{const p={};BADIN=[];for(const k of PF){const v=$(k).value;if(['sex','start'].includes(k)){p[k]=v||S.p[k]||(k==='sex'?'m':today());continue}
+  let n=+v;const L=LIM[k];if(L&&(v===''||!isFinite(n)||n<L[0]||n>L[1])){BADIN.push(k);n=S.p[k]!==undefined&&isFinite(+S.p[k])&&+S.p[k]>=L[0]&&+S.p[k]<=L[1]?+S.p[k]:({age:30,h:170,w:70,goal:65,days:90})[k]}p[k]=k==='act'?(+v||1.2):n}return p};
+function calc(){
+  const p=P();p.useReal=S.p.useReal;S.p=p;
+  const bmr=10*p.w+6.25*p.h-5*p.age+(p.sex==='m'?5:-161);
+  const R=S.p.useReal&&S.real?S.real:null;
+  const tdee=R?R:bmr*p.act, exAvg=R?0:exKcalWeek()/7;
+  const el=Math.floor((new Date(today()+'T00:00')-new Date((p.start||today())+'T00:00'))/864e5);
+  const lose=Math.max(0,p.w-p.goal), days=Math.max(1,p.days-Math.max(0,el));
+  const def=lose*7700/days, maxDef=Math.min(1000,p.w*11), floor=p.sex==='m'?1500:1200;
+  let eat=tdee+exAvg-def;
+  const bmi=p.w/((p.h/100)**2), gbmi=p.goal/((p.h/100)**2);
+  return {p,bmr,tdee,exAvg,lose,days,el,def,maxDef,floor,eat,bmi,gbmi,R,perWeek:def*7/7700};
+}
+function renderPlan(){
+  const c=calc();save();
+  const safe=c.def<=c.maxDef&&c.eat>=c.floor;
+  const realDays=Math.ceil(Math.max(c.lose*7700/c.maxDef, c.lose*7700/Math.max(1,c.tdee+c.exAvg-c.floor)));
+  $('pstats').innerHTML=[
+    ['hi',fmt(Math.max(c.eat,c.floor)),'กินได้วันละ (kcal)','fork'],
+    ['',fmt(c.tdee),'เผาผลาญต่อวันปกติ','flame'],
+    ['',fmt(c.exAvg),'เผาจากออกกำลังกาย/วัน (เฉลี่ย)','run'],
+    ['',fmt(c.def),'ต้องขาดแคลอรี่/วัน','gap'],
+    ['',c.perWeek.toFixed(2)+' กก.','ลดต่อสัปดาห์','down'],
+    ['',c.bmi.toFixed(1)+' → '+c.gbmi.toFixed(1),'BMI ตอนนี้ → เป้า','body'],
+    ['',Math.round(c.p.w*0.8)+' ก.','โปรตีนขั้นต่ำต่อวัน (0.8 ก./กก.)','check'],
+    ['',c.days+' วัน','เหลือถึงวันเป้าหมาย','cal']
+  ].map(([k,b,s,i])=>`<div class="st ${k}">${ui(i)}<b>${b}</b><span>${s}</span></div>`).join('');
+  let n='';
+  if(c.lose<=0) n=`<div class="note good">น้ำหนักเป้าหมายไม่ต่ำกว่าตอนนี้ กินประมาณ ${fmt(c.tdee+c.exAvg)} kcal/วัน เพื่อรักษาน้ำหนัก</div>`;
+  else if(!safe) n=`<div class="note warn"><b>เร็วเกินไป</b> ลดได้ปลอดภัยไม่เกิน 1% ของน้ำหนักตัว และไม่เกินราว 1 กก.ต่อสัปดาห์ (ขาดแคลอรี่ไม่เกิน 1,000 kcal/วัน) และไม่ควรกินต่ำกว่า ${fmt(c.floor)} kcal/วัน ลองตั้งเป็น <b>${realDays} วัน</b> หรือเพิ่มวัน/นาทีออกกำลังกาย <button class="btn sm" id="fix">ใช้ ${realDays} วัน</button></div>`;
+  else n=`<div class="note good">แผนนี้อยู่ในเกณฑ์ปลอดภัย เหลือลดอีก ${c.lose.toFixed(1)} กก. ใน ${c.days} วัน (ถึงเป้าประมาณ ${endDate(c.el>0?c.el+c.days:c.days)}) ${c.el>0?'· เป้าแคลอรี่คำนวณใหม่จากน้ำหนักล่าสุดและวันที่เหลือแล้ว':''}</div>`;
+  if(c.gbmi<18.5&&c.lose>0) n+=`<div class="note warn">น้ำหนักเป้าหมายทำให้ BMI ต่ำกว่า 18.5 (ผอมเกินเกณฑ์) แนะนำตั้งเป้าที่สูงกว่านี้</div>`;
+  n+=`<p class="mut">แบ่งการขาดแคลอรี่: ลดจากอาหาร ${fmt(Math.max(0,c.tdee-Math.max(c.eat,c.floor)))} kcal + เผาจากออกกำลังกาย ${fmt(c.exAvg)} kcal ต่อวัน · คิดจาก 1 กก. ≈ 7,700 kcal ซึ่งเป็นค่าประมาณ น้ำหนักจริงมักลดช้ากว่ากราฟ โดยเฉพาะหลังเดือนแรก ให้ดูน้ำหนักที่ชั่งจริงเป็นหลัก</p>`;
+  if(BADIN.length)n=`<div class="note warn"><b>กรอกข้อมูลให้ถูกต้อง:</b> ${BADIN.map(k=>`${NAMES[k]} (${LIM[k][0]}–${LIM[k][1]})`).join(', ')} · ตัวเลขด้านบนยังใช้ค่าก่อนหน้าอยู่${BADIN.includes('age')&&+$('age').value>0&&+$('age').value<18?' · <b>อายุต่ำกว่า 18 ปี ไม่ควรลดน้ำหนักด้วยแผนนี้เอง ควรให้แพทย์หรือนักกำหนดอาหารดูแล</b>':''}</div>`+n;
+  $('pnote').innerHTML=n+realCard()+plateau();
+  const f=$('fix');if(f)f.onclick=()=>{$('days').value=realDays+Math.max(0,c.el);renderAll()};
+  drawChart();
+}
+const endDate=d=>{const t=new Date(($('start').value||today())+'T00:00');t.setDate(t.getDate()+d);return t.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})};
+const svg=$('chart').querySelector('svg');
+function drawChart(){
+  const c=calc(),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const st=new Date(($('start').value||today())+'T00:00');
+  const pts=S.wlog.map(x=>({d:(new Date(x.d+'T00:00')-st)/864e5,w:x.w})).filter(x=>x.d>=0);
+  const maxD=Math.max(c.days,...pts.map(x=>x.d),1);
+  const ws=[c.p.w,c.p.goal,...pts.map(x=>x.w)],lo=Math.min(...ws)-1,hi=Math.max(...ws)+1;
+  const L=W<520?34:44,R=14,T=16,B=30,X=d=>L+d/maxD*(W-L-R),Y=w=>T+(hi-w)/(hi-lo)*(H-T-B);
+  let s='';const steps=W<520?3:5;
+  for(let i=0;i<=steps;i++){const w=lo+(hi-lo)*i/steps;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(w)}" y2="${Y(w)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(w)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${w.toFixed(0)}</text>`}
+  for(let i=0;i<=steps;i++){const d=Math.round(maxD*i/steps);s+=`<text x="${X(d)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mut)">วัน ${d}</text>`}
+  s+=`<path d="M${X(0)} ${Y(c.p.w)} L${X(c.days)} ${Y(c.p.goal)} L${X(c.days)} ${H-B} L${X(0)} ${H-B}Z" fill="#f2542d" opacity=".1"/>`;
+  s+=`<line x1="${X(0)}" y1="${Y(c.p.w)}" x2="${X(c.days)}" y2="${Y(c.p.goal)}" stroke="#f2542d" stroke-width="3" stroke-dasharray="8 6"/>`;
+  s+=`<circle cx="${X(c.days)}" cy="${Y(c.p.goal)}" r="7" fill="#ffd23f" stroke="#1f2421" stroke-width="2"/>`;
+  if(pts.length>1)s+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${pts.map(x=>X(x.d)+','+Y(x.w)).join(' ')}"/>`;
+  s+=pts.map(x=>`<circle cx="${X(x.d)}" cy="${Y(x.w)}" r="4.5" fill="var(--ink)"/>`).join('');
+  svg.innerHTML=s;
+}
+const ro=new ResizeObserver(drawChart);ro.observe(svg);
+
+// ---------- เผาผลาญจริง (สมดุลพลังงาน) ----------
+function linreg(P){const n=P.length,mx=P.reduce((a,p)=>a+p.x,0)/n,my=P.reduce((a,p)=>a+p.y,0)/n;let a=0,b=0;P.forEach(p=>{a+=(p.x-mx)*(p.y-my);b+=(p.x-mx)**2});return b?a/b:0}
+const dnum=d=>new Date(d+'T00:00')/864e5;
+function realEst(){
+  const t=dnum(today()),W=[...S.wlog].filter(x=>t-dnum(x.d)<=28).sort((a,b)=>a.d.localeCompare(b.d));
+  if(W.length<4)return {need:`ชั่งน้ำหนักอีก ${4-W.length} ครั้ง (ภายใน 4 สัปดาห์)`};
+  const d0=dnum(W[0].d),D=dnum(W[W.length-1].d)-d0;
+  if(D<14)return {need:`บันทึกต่อเนื่องอีก ${14-D} วัน`};
+  let L=[];for(let i=0;i<=D;i++){const k=new Date((d0+i)*864e5+12*36e5).toISOString().slice(0,10);if((S.foods[k]||[]).length)L.push(daySum(k))}
+  if(L.length<0.8*(D+1))return {need:`บันทึกอาหารให้ครบอย่างน้อย 80% ของวัน (ตอนนี้ ${L.length}/${D+1} วัน)`};
+  const avg=L.reduce((a,b)=>a+b,0)/L.length,sl=linreg(W.map(x=>({x:dnum(x.d)-d0,y:x.w})));
+  return {real:Math.round(avg-sl*7700),avg,sl,D,n:L.length};
+}
+function realCard(){
+  const r=realEst();S.real=r.real||S.real||0;
+  if(!r.real)return `<div class="card" style="margin-top:12px"><h3>${ui('flame')} ร่างกายคุณเผาผลาญจริงวันละเท่าไร</h3><p class="mut">เว็บจะคำนวณจากอาหารที่บันทึกและน้ำหนักที่ชั่งจริง ซึ่งแม่นกว่าสูตร ต้องการ: ${r.need}</p></div>`;
+  const c=bmrNow();
+  return `<div class="card" style="margin-top:12px"><h3>${ui('flame')} ร่างกายคุณเผาผลาญจริงประมาณ ${fmt(r.real)} kcal/วัน</h3>
+  <p class="mut">จาก ${r.n} วันที่บันทึกอาหาร (กินเฉลี่ย ${fmt(r.avg)} kcal) และแนวโน้มน้ำหนัก ${(r.sl*7>0?'+':'')+(r.sl*7).toFixed(2)} กก./สัปดาห์ · สูตรคำนวณได้ ${fmt(c)} kcal (ต่าง ${fmt(r.real-c)}) · ค่านี้แม่นเท่ากับที่บันทึกอาหารครบจริง</p>
+  <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="usereal" style="width:22px;min-height:22px;height:22px;accent-color:var(--c)" ${S.p.useReal?'checked':''}> ใช้ค่าเผาผลาญจริงนี้วางแผนแทนสูตร</label></div>`;
+}
+const bmrNow=()=>{const p=P();return (10*p.w+6.25*p.h-5*p.age+(p.sex==='m'?5:-161))*p.act+exKcalWeek()/7};
+function plateau(){
+  const t=dnum(today()),W=[...S.wlog].filter(x=>t-dnum(x.d)<=21).sort((a,b)=>a.d.localeCompare(b.d));
+  if(W.length<4||dnum(W[W.length-1].d)-dnum(W[0].d)<14)return'';
+  const p=P();if(W[W.length-1].w<=p.goal)return'';
+  const sl=linreg(W.map(x=>({x:dnum(x.d),y:x.w})))*7;if(sl<=-0.1)return'';
+  return `<div class="note warn"><b>น้ำหนักนิ่งมา 2–3 สัปดาห์</b> (แนวโน้ม ${(sl>0?'+':'')+sl.toFixed(2)} กก./สัปดาห์) เช็กทีละข้อ:
+  <ol style="margin:6px 0 0;padding-left:20px"><li>บันทึกอาหารครบไหม โดยเฉพาะเครื่องดื่มหวาน ของว่าง และน้ำมัน</li><li>ดูรอบเอวในแท็บความคืบหน้า ถ้ารอบเอวลดอยู่ แปลว่ายังไปถูกทาง</li><li>น้ำหนักแกว่งจากน้ำ เกลือ และรอบเดือนได้ ให้ดูแนวโน้มต่ออีก 1–2 สัปดาห์</li><li>ถ้ายังนิ่ง ลองติ๊ก "ใช้ค่าเผาผลาญจริง" ด้านบน หรือเพิ่มเวลาเดินวันละ 15–20 นาที</li><li>อย่าลดอาหารต่ำกว่าเกณฑ์ขั้นต่ำ ถ้าเหนื่อยผิดปกติหรือมีโรคประจำตัว ให้ปรึกษาแพทย์</li></ol></div>`;
+}
+$('pnote').addEventListener('change',e=>{if(e.target.id==='usereal'){S.p.useReal=e.target.checked;save();renderAll()}});
+
+// ---------- ออกกำลังกาย ----------
+const progStep=()=>{if(!$('prog').checked)return 0;const el=Math.floor((new Date(today()+'T00:00')-new Date(($('start').value||today())+'T00:00'))/864e5);return Math.max(0,Math.min(2,Math.floor(el/14)))};
+const pick=(arr,i,n)=>Array.from({length:n},(_,k)=>arr[(i*n+k)%arr.length]);
+function buildWeek(){
+  const lvl=+$('lvl').value,dpw=+$('dpw').value,min=+$('min').value;
+  const soft=$('soft').checked,ok=m=>!soft||!HARD.has(m[0]);
+  const cardio=MV.filter(m=>m[2]==='คาร์ดิโอ'&&(lvl>1||m[3]<9)&&ok(m)).map(m=>m[0]);
+  const str=MV.filter(m=>m[2]!=='คาร์ดิโอ'&&m[2]!=='ยืดเหยียด'&&ok(m)&&(soft||m[0]!=='chair')).map(m=>m[0]);
+  const st=MV.filter(m=>m[2]==='ยืดเหยียด').map(m=>m[0]);
+  const on={3:[0,2,4],4:[0,1,3,5],5:[0,1,2,4,5],6:[0,1,2,3,4,5]}[dpw];
+  const names=['จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์','อาทิตย์'];
+  const main=min-10,pst=progStep(),rounds=lvl+1+Math.min(pst,1);
+  return names.map((n,i)=>{
+    const k=on.indexOf(i);if(k<0)return{n,rest:true,list:pick(st,i,4)};
+    const focus=['ทั้งตัว','คาร์ดิโอ + แกนกลาง','ขา + สะโพก','ช่วงบน + แกนกลาง'][k%4];
+    const nc=k%4===1?4:2,ns=k%4===1?2:4;
+    return{n,focus,rounds,main,list:[...pick(cardio,k,nc),...pick(str,k,ns)],cool:pick(st,k,3)};
+  });
+}
+const kcal=(met,min)=>met*3.5*(+$('w').value||70)/200*min;
+function exKcalWeek(){
+  return buildWeek().filter(d=>!d.rest).reduce((a,d)=>{
+    const avg=d.list.reduce((s,id)=>s+M[id][3],0)/d.list.length;
+    return a+kcal(4.8,5)+kcal(avg*0.75,d.main)+kcal(2.3,5);
+  },0);
+}
+function renderEx(){
+  const wk=buildWeek(),t=today(),done=S.done[t]||[];
+  $('week').innerHTML=wk.map((d,di)=>{
+    const mv=id=>{const m=M[id];return `<div class="mv"><input type="checkbox" data-id="${d.n}:${id}" ${done.includes(d.n+':'+id)?'checked':''} aria-label="${m[1]}">${fig(id)}<div><div class="t">${m[1]} <span class="tag">${m[2]}</span></div><div class="mut">${m[4]}</div><details><summary>วิธีทำ</summary><ol>${m[5].map(x=>`<li>${x}</li>`).join('')}</ol></details></div></div>`};
+    if(d.rest)return `<div class="card day"><h3>${d.n}<span class="mut">วันพัก</span></h3><p class="mut">เดินเล่น 20–30 นาที + ยืดเบา ๆ</p>${d.list.map(mv).join('')}</div>`;
+    const avg=d.list.reduce((s,id)=>s+M[id][3],0)/d.list.length;
+    const k=kcal(4.8,5)+kcal(avg*.75,d.main)+kcal(2.3,5);
+    return `<div class="card day"><h3>${d.n}<span class="mut">~${fmt(k)} kcal</span></h3><div class="mut">เน้น${d.focus} · วอร์ม 5 นาที (ย่ำเท้า+หมุนแขน) · ทำวงจร ${d.rounds} รอบ ใน ${d.main} นาที พักระหว่างท่า 15–30 วิ</div><button class="btn sm" data-go="${di}" style="margin:10px 0">${ui('play')}เริ่มจับเวลา</button>${d.list.map(mv).join('')}<div class="mut" style="margin-top:8px">คูลดาวน์ 5 นาที</div>${d.cool.map(mv).join('')}</div>`;
+  }).join('');
+  const ps=progStep();
+  $('exsum').textContent=(ps?`ความหนักขั้นที่ ${ps}/2 (ทำท่านานขึ้น ${5*ps} วิ${ps?' และเพิ่ม 1 รอบ':''}) · `:'')+`เผาผลาญจากตารางนี้ราว ${fmt(exKcalWeek())} kcal/สัปดาห์ (คิดจากน้ำหนัก ${$('w').value} กก.) · ติ๊กท่าที่ทำแล้ววันนี้ได้`;
+}
+$('week').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;const t=today();const a=S.done[t]||(S.done[t]=[]);e.target.checked?a.push(id):a.splice(a.indexOf(id),1);save()});
+
+// ---------- อาหาร ----------
+const allFood=()=>[...S.custom,...FD];
+function renderFoodList(){
+  const q=$('fq').value.trim();
+  const list=allFood().filter(f=>!q||f[0].includes(q)).slice(0,60);
+  $('flist').innerHTML=list.length?list.map(f=>`<div class="it"><div class="l">${fic(f[3])}<div>${esc(f[0])}<div class="k">${fmt(f[1])} kcal / ${esc(f[2])} · ${SRC[f[4]]||'ใส่เอง'}</div>${bad(f[5]).length?`<span class="tip warn">มี${bad(f[5]).map(k=>AN[k]).join(', ')} ที่คุณแพ้</span>`:''}</div></div><button class="btn sm" data-f="${esc(f[0])}">+ เพิ่ม</button></div>`).join(''):'<div class="it mut">ไม่เจอเมนูนี้ เพิ่มเองได้ด้านล่าง</div>';
+}
+function renderEaten(){
+  const d=$('fd').value||today(),L=S.foods[d]||[];
+  const c=calc(),target=Math.max(c.eat,c.floor),sum=L.reduce((a,x)=>a+x.k*x.q,0);
+  const left=target-sum;
+  $('fstats').innerHTML=`<div class="st hi"><b>${fmt(left)}</b><span>${left>=0?'เหลือกินได้ (kcal)':'เกินเป้า (kcal)'}</span></div><div class="st"><b>${fmt(sum)}</b><span>กินไปแล้ว</span></div><div class="st"><b>${fmt(target)}</b><span>เป้าวันนี้</span></div>`;
+  $('fbar').style.width=Math.min(100,sum/target*100)+'%';$('fbar').style.background=left<0?'var(--bad)':'var(--c)';
+  $('eaten').innerHTML=L.length?L.map((x,i)=>`<div class="it"><div class="l">${fic(x.c||(allFood().find(f=>f[0]===x.n)||[])[3])}<div>${esc(x.n)}<div class="k">${fmt(x.k)} × ${x.q} = ${fmt(x.k*x.q)} kcal</div></div></div><div style="display:flex;gap:6px"><button class="btn sm ghost" data-q="${i}" data-dq="-0.5" aria-label="ลด">−</button><button class="btn sm ghost" data-q="${i}" data-dq="0.5" aria-label="เพิ่ม">+</button></div></div>`).join(''):'<p class="mut">ยังไม่ได้บันทึก กด "+ เพิ่ม" จากรายการเมนู</p>';
+}
+$('flist').addEventListener('click',e=>{const n=e.target.dataset.f;if(!n)return;const f=allFood().find(x=>x[0]===n);const d=$('fd').value||today();(S.foods[d]||(S.foods[d]=[])).push({n:f[0],k:f[1],q:1,c:f[3]});save();renderEaten()});
+$('eaten').addEventListener('click',e=>{const i=e.target.dataset.q;if(i===undefined)return;const d=$('fd').value||today(),L=S.foods[d];L[i].q=Math.round((L[i].q+ +e.target.dataset.dq)*2)/2;if(L[i].q<=0)L.splice(i,1);save();renderEaten()});
+$('cadd').onclick=()=>{const n=$('cn').value.trim(),k=+$('ck').value;if(!n||!k)return;S.custom.unshift([n,k,'ที่',cpick,'U','']);$('cn').value='';$('ck').value='';save();$('fq').value=n;renderFoodList()};
+$('fq').oninput=renderFoodList;$('fd').onchange=renderEaten;
+
+// ---------- ชั่งน้ำหนัก ----------
+function renderLog(){
+  const L=[...S.wlog].sort((a,b)=>b.d.localeCompare(a.d));
+  $('wl').innerHTML=L.length?L.map((x,i)=>{const prev=L[i+1];const df=prev?x.w-prev.w:0;return `<div class="it"><div>${new Date(x.d+'T00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})}<div class="k">${prev?(df<=0?'▼ ':'▲ ')+Math.abs(df).toFixed(1)+' กก.':'ครั้งแรก'}</div></div><div style="display:flex;gap:10px;align-items:center"><b>${x.w.toFixed(1)} กก.</b><button class="btn sm ghost" data-del="${x.d}" aria-label="ลบ">ลบ</button></div></div>`}).join(''):'<p class="mut">ยังไม่มีบันทึก</p>';
+}
+$('ladd').onclick=()=>{const d=$('ld').value||today(),w=+$('lw').value;if(!w)return;S.wlog=S.wlog.filter(x=>x.d!==d);S.wlog.push({d,w});$('w').value=[...S.wlog].sort((a,b)=>b.d.localeCompare(a.d))[0].w;save();renderAll()};
+$('wl').addEventListener('click',e=>{const d=e.target.dataset.del;if(!d)return;S.wlog=S.wlog.filter(x=>x.d!==d);save();renderAll()});
+
+// ---------- คลังท่า ----------
+$('libx').innerHTML=MV.map(m=>`<div class="card">${fig(m[0])}<h3>${m[1]}</h3><span class="tag">${m[2]}</span> <span class="mut">${m[4]} · MET ${m[3]} (Compendium ${MCs(m[0])})</span><ol>${m[5].map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join('');
+
+
+// ---------- เมนูแนะนำ ----------
+// [ชื่อ, kcal, ไอคอน, มื้อ(b/l/d/s), แท็ก, ทริค]
+// เมนูแนะนำ: ประกอบจากรายการที่มีแหล่งอ้างอิงเท่านั้น [ชื่อ, kcal, ไอคอน, มื้อ, แท็ก, คำแนะนำ, แหล่ง, สารก่อภูมิแพ้]
+const ML=[
+['ขนมปังแผ่น 2 แผ่น + นมพร่องมันเนย 240 มล.',280,'bread','b','buy veg','','X','w m e y'],
+['ข้าวต้มเปล่า 4 ทัพพี + เนื้อปลาสุก 60 ก.',230,'soup','bd','cook hp','','X','f'],
+['มันเทศต้ม 2 ทัพพี + นมพร่องมันเนย 240 มล.',280,'fruit','b','cook veg','','X','m'],
+['ข้าวโพดต้ม 1 ฝักใหญ่ + นมขาดมันเนย 240 มล.',240,'fruit','b','buy cook veg','','X','m'],
+['กล้วยน้ำว้า 2 ผล + นมพร่องมันเนย 240 มล.',240,'banana','b','buy veg','','X','m'],
+['ข้าวสวย 2 ทัพพี + ไข่ไก่ต้ม 100 ก.',301,'egg','bld','cook veg hp','','XI','e'],
+['ข้าวเหนียว 1 ทัพพี + เนื้อปลาสุก 60 ก.',230,'rice','b','cook hp','','X','f'],
+['ข้าวสวย 3 ทัพพี + ไข่ไก่ต้ม 100 ก.',381,'egg','ld','cook veg hp','','XI','e'],
+['ข้าวสวย 2 ทัพพี + นมพร่องมันเนย 240 มล.',280,'rice','ld','cook veg','','X','m'],
+['ข้าวราดผัดกะเพราไก่',469,'plate','ld','buy hp','บอกร้านน้ำมันน้อย','A','f s y w'],
+['ข้าวราดผัดผักรวม',332,'salad','ld','buy veg','','A','f s y w'],
+['ข้าวราดแกงเขียวหวานไก่',313,'soup','ld','buy','','A','f s'],
+['ข้าวราดแกงส้มผักรวม',315,'soup','ld','buy','','A','f s'],
+['ข้าวราดแกงเหลือง',339,'soup','ld','buy','','A','f s'],
+['ข้าวราดต้มจืดเต้าหู้หมูสับ',263,'soup','ld','buy cook hp','','A','y f w e'],
+['ข้าวราดยำมะเขือยาวกับไข่ต้ม',289,'egg','ld','buy veg','','A','e f s'],
+['ข้าวราดผัดเต้าหู้ไข่ทรงเครื่อง',372,'egg','ld','buy veg hp','','A','y e f s w'],
+['ข้าวกล้องราดต้มจับฉ่าย (เจ)',345,'soup','ld','buy veg','','A','y'],
+['ก๋วยเตี๋ยวเส้นเล็กน้ำ หมูเรียง',401,'noodle','ld','buy hp','ปรุงน้ำตาลน้อย','A','f y w'],
+['ก๋วยเตี๋ยวเส้นหมี่ลูกชิ้น น้ำใส',244,'noodle','ld','buy','','A','f y w'],
+['เกาเหลาหมู + ข้าวสวย 1 ทัพพี',243,'soup','ld','buy hp','','AX','f y w'],
+['สุกี้รวมมิตร น้ำ',207,'soup','ld','buy hp','น้ำจิ้มแยก จิ้มน้อย','A','s f e y w z'],
+['สุกี้ไก่ น้ำ',253,'soup','ld','buy hp','','A','f e y w z'],
+['ขนมจีนน้ำเงี้ยว',308,'noodle','ld','buy','','A','f y'],
+['น้ำพริกปลาทู + ผักลวก + ข้าวสวย 2 ทัพพี',266,'fish','ld','cook hp','','AX','f s'],
+['ปลาทู 3 รส + ข้าวสวย 2 ทัพพี',363,'fish','ld','cook buy hp','','AX','f'],
+['แกงเลียง + ข้าวสวย 2 ทัพพี',279,'soup','ld','cook veg','','AX','s f'],
+['ต้มเลือดหมู + ข้าวสวย 1 ทัพพี',296,'soup','ld','buy hp','','AX','f y w'],
+['เนื้อปลาสุก 90 ก. + ข้าวสวย 2 ทัพพี',265,'fish','ld','cook hp','นึ่งหรือต้ม ไม่ทอด','X','f'],
+['กุ้งสุก 90 ก. + ข้าวสวย 2 ทัพพี',265,'fish','ld','cook hp','ลวกหรือนึ่ง ไม่ทอด','X','s'],
+['กล้วยน้ำว้า 1 ผล',60,'banana','s','buy cook veg','','X',''],
+['แอปเปิ้ล 1 ผลเล็ก',60,'fruit','s','buy cook veg','','X',''],
+['ส้ม 1 ผลใหญ่',60,'fruit','s','buy cook veg','','X',''],
+['นมพร่องมันเนย 240 มล.',120,'milk','s','buy veg hp','','X','m'],
+['นมขาดมันเนย 240 มล.',80,'milk','s','buy veg hp','','X','m'],
+['ถั่วลิสง 20 เมล็ด',90,'fruit','s','buy veg','','X','p'],
+['ข้าวโพดต้ม ครึ่งฝักใหญ่',80,'fruit','s','buy veg','','X','']];
+const SL=[['b','อาหารเช้า',.25],['l','อาหารกลางวัน',.35],['d','อาหารเย็น',.3],['s','ของว่าง',.1]];
+const SW=[['เส้นใหญ่ผัดซีอิ๊ว',633,'noodle','ก๋วยเตี๋ยวเส้นหมี่ลูกชิ้น น้ำใส',244],['ข้าวราดไข่เจียวหมูสับ',808,'egg','ข้าวราดยำมะเขือยาวกับไข่ต้ม',289],['หอยทอด',812,'egg','สุกี้รวมมิตร น้ำ',207],['ก๋วยเตี๋ยวเส้นเล็กแห้งหมู',717,'noodle','ก๋วยเตี๋ยวเส้นเล็กน้ำ หมูเรียง',401],['ข้าวมันไก่',619,'plate','ข้าวราดแกงเขียวหวานไก่',313],['ข้าวผัดหมู',581,'plate','ข้าวราดผัดผักรวม',332],['สุกี้รวมมิตร แห้ง',399,'noodle','สุกี้รวมมิตร น้ำ',207],['นมจืดไขมันเต็ม 240 มล.',150,'milk','นมขาดมันเนย 240 มล.',80]];
+let MP=null;try{MP=S.menu||null}catch(e){}
+const pool=(slot,st)=>ML.map((m,i)=>i).filter(i=>ML[i][3].includes(slot)&&(!st||ML[i][4].includes(st))&&!bad(ML[i][7]).length);
+function pickSlot(slot,target,st,avoid,used=[]){
+  let p=pool(slot,st);if(!p.length)p=pool(slot,'');if(!p.length)return -1;
+  const all=p;p=p.filter(i=>i!==avoid&&!used.includes(i));if(!p.length)p=all.sort((a,b)=>Math.abs(ML[a][1]-target)-Math.abs(ML[b][1]-target)).slice(0,5);
+  return p[Math.floor(Math.random()*p.length)];
+}
+const mTarget=()=>{const c=calc();return Math.max(c.eat,c.floor)};
+function genMenu(){const t=mTarget(),st=$('mstyle').value;const u=[];MP={v:2,st,p:SL.map(([k,,r])=>{const i=pickSlot(k,t*r,st,-1,u);u.push(i);return i})};S.menu=MP;save();renderMenu()}
+function renderMenu(){
+  if(!MP||!MP.p||MP.v!==2||MP.p.some(i=>i>=0&&(!ML[i]||bad(ML[i][7]).length)))return genMenu();
+  $('mstyle').value=MP.st||'';
+  const t=mTarget(),tot=MP.p.reduce((a,i)=>a+(i>=0?ML[i][1]:0),0);
+  $('msum').textContent=`รวมทั้งวัน ${fmt(tot)} kcal จากเป้า ${fmt(t)} kcal · เหลือไว้ ${fmt(Math.max(0,t-tot))} kcal สำหรับเครื่องปรุงหรือของว่างเพิ่ม`;
+  $('mday').innerHTML=SL.map(([k,n,r],j)=>{const m=ML[MP.p[j]];if(!m)return `<div class="card day slot"><h3>${n}</h3><p class="mut">ไม่มีเมนูที่ไม่มีสารที่คุณแพ้ในมื้อนี้ ลองเปลี่ยนสไตล์ หรือเพิ่มเมนูเองในบันทึกอาหาร</p></div>`;return `<div class="card day slot"><h3>${n}<span class="mut">เป้า ~${fmt(t*r)} kcal</span></h3><div class="it"><div class="l">${fic(m[2])}<div>${m[0]}<div class="k">${fmt(m[1])} kcal · ${m[6].split('').map(c=>SRC[c]).join(' + ')}</div>${m[5]?`<span class="tip">${m[5]}</span>`:''}${m[7]?`<div class="k">มักมี: ${m[7].split(' ').map(k=>AN[k]).join(', ')}</div>`:''}</div></div></div><button class="btn sm ghost" data-sw="${j}">เปลี่ยนเมนูนี้</button></div>`}).join('');
+}
+const drawAlg=()=>{$('alg').innerHTML=ALG.map(([k,n])=>`<button type="button" data-a="${k}" aria-pressed="${S.allergy.includes(k)}">${n}</button>`).join('');
+  $('mwarn').innerHTML=S.allergy.length?`<b>คุณแพ้:</b> ${S.allergy.map(k=>AN[k]).join(', ')} — เมนูแนะนำตัดเมนูที่สูตรทั่วไปมักมีสิ่งนี้ออกแล้ว แต่แต่ละร้านใส่ไม่เหมือนกัน และอาจปนเปื้อนจากอุปกรณ์ครัว <b>ถ้าแพ้รุนแรงต้องถามร้านทุกครั้ง</b> และพกยาตามที่แพทย์สั่ง`:'ยังไม่ได้ตั้งค่าแพ้อาหาร ตั้งได้ที่แท็บแผนลดน้ำหนัก'};
+$('alg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.a,i=S.allergy.indexOf(k);i<0?S.allergy.push(k):S.allergy.splice(i,1);save();drawAlg();genMenu();renderFoodList()});
+$('mgen').onclick=genMenu;$('mstyle').onchange=genMenu;
+$('mday').addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b)return;const j=+b.dataset.sw;MP.p[j]=pickSlot(SL[j][0],mTarget()*SL[j][2],MP.st,MP.p[j],MP.p)??MP.p[j];S.menu=MP;save();renderMenu()});
+$('msave').onclick=()=>{const d=today();const L=S.foods[d]||(S.foods[d]=[]);MP.p.forEach(i=>{if(i>=0)L.push({n:ML[i][0],k:ML[i][1],q:1,c:ML[i][2]})});save();renderEaten();renderProgress();$('msave').textContent='บันทึกแล้ว ✓';setTimeout(()=>$('msave').textContent='บันทึกทั้งวันลงบันทึกอาหาร',2000)};
+$('swaps').innerHTML=SW.map(w=>`<div class="card"><div class="it" style="border:0;padding:0"><div class="l">${fic(w[2])}<div><b>อยากกิน ${w[0]}</b><div class="k">${fmt(w[1])} kcal</div></div></div></div><p style="margin:10px 0 4px">เปลี่ยนเป็น <b>${w[3]}</b></p><span class="tip">ประหยัด ~${fmt(w[1]-w[4])} kcal</span></div>`).join('');
+
+// ---------- น้ำ ----------
+S.water=S.water||{};
+const wGoal=()=>$('sex').value==='f'?7:8; // EFSA: น้ำจากเครื่องดื่ม ชาย 2.0 ลิตร หญิง 1.6 ลิตร/วัน
+function renderWater(){
+  const d=$('fd').value||today(),n=S.water[d]||0,g=wGoal();
+  $('water').innerHTML=Array.from({length:Math.max(g,n+1)},(_,i)=>`<button class="${i<n?'on':''}" data-g="${i}" aria-label="แก้วที่ ${i+1}">${ui('glass')}</button>`).join('');
+  $('wsum').textContent=`${n} / ${g} แก้ว (แก้วละ 250 มล.) ${n>=g?'· ครบแล้ว':''} · เป้าตาม EFSA: ${$('sex').value==='f'?'หญิง 1.6':'ชาย 2.0'} ลิตรต่อวันจากเครื่องดื่ม อากาศร้อนหรือออกกำลังกายต้องดื่มเพิ่ม ผู้ป่วยโรคไตหรือหัวใจให้ทำตามแพทย์ · แตะแก้วเพื่อนับ แตะแก้วล่าสุดซ้ำเพื่อลด`;
+}
+$('water').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const d=$('fd').value||today(),i=+b.dataset.g,n=S.water[d]||0;S.water[d]=i+1===n?i:i+1;save();renderWater();renderProgress()});
+$('fd').addEventListener('change',renderWater);
+
+// ---------- ความคืบหน้า ----------
+const dayStr=o=>{const d=new Date(today()+'T00:00');d.setDate(d.getDate()-o);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const daySum=d=>(S.foods[d]||[]).reduce((a,x)=>a+x.k*x.q,0);
+function stats(){
+  const t=mTarget(),g=wGoal(),ex=d=>(S.done[d]||[]).length>0;
+  let streak=0;for(let o=ex(today())?0:1;ex(dayStr(o));o++)streak++;
+  const exDays=Object.keys(S.done).filter(ex).length;
+  const foodOk=Object.keys(S.foods).filter(d=>S.foods[d].length&&daySum(d)<=t).length;
+  const waterDays=Object.keys(S.water).filter(d=>S.water[d]>=g).length;
+  const W=[...S.wlog].sort((a,b)=>a.d.localeCompare(b.d));
+  const lost=W.length>1?Math.max(0,W[0].w-W[W.length-1].w):0;
+  return {t,g,ex,streak,exDays,foodOk,waterDays,weighs:W.length,lost,W};
+}
+const BD=[['run','ก้าวแรก','ออกกำลังกายครั้งแรก',s=>s.exDays>=1],['flame','ไฟติด','ออกกำลังกายติดกัน 3 วัน',s=>s.streak>=3],['dumb','สายเหล็ก','ออกกำลังกายติดกัน 7 วัน',s=>s.streak>=7],['check','นักวินัย','ออกกำลังกายรวม 30 วัน',s=>s.exDays>=30],['fork','คุมกินได้','กินไม่เกินเป้า 7 วัน',s=>s.foodOk>=7],['chef','เซียนคุมกิน','กินไม่เกินเป้า 30 วัน',s=>s.foodOk>=30],['glass','ชุ่มฉ่ำ','ดื่มน้ำครบ 7 วัน',s=>s.waterDays>=7],['scale','ชั่งสม่ำเสมอ','ชั่งน้ำหนัก 8 ครั้ง',s=>s.weighs>=8],['down','ลงแล้ว 1 กก.','น้ำหนักลด 1 กก.',s=>s.lost>=1],['medal','ลงแล้ว 3 กก.','น้ำหนักลด 3 กก.',s=>s.lost>=3],['target','ลงแล้ว 5 กก.','น้ำหนักลด 5 กก.',s=>s.lost>=5],['body','ร่างใหม่','น้ำหนักลด 10 กก.',s=>s.lost>=10]];
+function renderProgress(){
+  const s=stats(),days=Array.from({length:7},(_,i)=>dayStr(i));
+  const exN=days.filter(s.ex).length,logged=days.filter(d=>(S.foods[d]||[]).length),okN=logged.filter(d=>daySum(d)<=s.t).length;
+  const avg=logged.length?logged.reduce((a,d)=>a+daySum(d),0)/logged.length:0;
+  const wIn=s.W.filter(x=>x.d>=days[6]),prev=s.W.filter(x=>x.d<days[6]).pop();
+  const base=prev||wIn[0],last=wIn[wIn.length-1];
+  const chg=base&&last&&base!==last?last.w-base.w:null;
+  const wn=days.filter(d=>(S.water[d]||0)>=s.g).length;
+  $('wk7').innerHTML=[['scale',chg===null?'–':(chg>0?'+':'')+chg.toFixed(1)+' กก.','น้ำหนักเปลี่ยน'],['dumb',exN+' / '+$('dpw').value,'วันออกกำลังกาย (เป้าต่อสัปดาห์)'],['fork',okN+' / '+logged.length,'วันกินไม่เกินเป้า / วันที่บันทึก'],['flame',logged.length?fmt(avg):'–','กินเฉลี่ย kcal/วัน'],['glass',wn+' / 7','วันดื่มน้ำครบ'],['check',s.streak+' วัน','ออกกำลังกายติดกันตอนนี้']].map(([i,b,t])=>`<div class="st">${ui(i)}<b>${b}</b><span>${t}</span></div>`).join('');
+  let m=[];
+  if(!logged.length&&!exN)m.push('ยังไม่มีข้อมูลสัปดาห์นี้ เริ่มจากบันทึกอาหารมื้อถัดไป หรือกดเริ่มจับเวลาในตารางออกกำลังกาย');
+  else{if(exN<+$('dpw').value)m.push(`ออกกำลังกายขาดอีก ${+$('dpw').value-exN} วันจากเป้า`);else m.push('ออกกำลังกายครบตามเป้าสัปดาห์นี้');
+    if(logged.length&&okN<logged.length)m.push(`มี ${logged.length-okN} วันที่กินเกินเป้า ลองดูแท็บเมนูแนะนำหรือเมนูแลกเปลี่ยน`);
+    if(chg!==null&&chg>0)m.push('น้ำหนักขึ้นเล็กน้อยเป็นเรื่องปกติจากน้ำและเกลือ ให้ดูแนวโน้ม 2–3 สัปดาห์');}
+  $('wk7n').className='mut';$('wk7n').textContent=m.join(' · ');
+  $('badges').innerHTML=BD.map(([i,n,d,f])=>`<div class="bd ${f(s)?'':'off'}"><div class="md">${ui(i)}</div><b>${n}</b><span>${d}</span></div>`).join('');
+}
+
+// ---------- สูตรทำเอง ----------
+// [ชื่อ, หน่วย, ค่าต่อกี่หน่วย, kcal, โปรตีน, ไขมัน, คาร์บ, โซเดียม mg (null=ไม่มีข้อมูล), แหล่ง]
+const ING=[
+['อกไก่ ไม่มีหนัง (ดิบ)','ก.',100,120,22.5,2.62,0,45,'USDA FDC 171077'],
+['เนื้อไก่ ไม่มีหนัง (ดิบ)','ก.',100,119,21.4,3.08,0,77,'USDA FDC 171052'],
+['หมูสับ (ดิบ)','ก.',100,210,23.2,13.6,1.3,55,'INMU'],
+['หมูเนื้อแดง (ดิบ)','ก.',100,255,27.5,16.9,0.7,50,'INMU'],
+['หมูสามชั้น (ดิบ)','ก.',100,518,9.34,53,0,32,'USDA FDC 167812'],
+['กุ้ง (ดิบ)','ก.',100,85,20.1,0.51,0,119,'USDA FDC 175179'],
+['กุ้ง (สุก)','ก.',100,99,24,0.28,0.2,111,'USDA FDC 175180'],
+['ปูม้า (ดิบ)','ก.',100,87,18.1,1.08,0.04,293,'USDA FDC 174204'],
+['ไข่ไก่ (ดิบ)','ก.',100,143,12.6,9.51,0.72,142,'USDA FDC 171287'],
+['ไข่เป็ด (ดิบ)','ก.',100,185,12.8,13.8,1.45,146,'USDA FDC 172189'],
+['ข้าวสวย','ทัพพี',1,80,2,0,18,null,'อาหารแลกเปลี่ยน ศิริราช'],
+['ข้าวเหนียวนึ่ง','ครึ่งทัพพี',1,80,2,0,18,null,'อาหารแลกเปลี่ยน ศิริราช'],
+['เส้นใหญ่ลวก','ทัพพี',1,80,2,0,18,null,'อาหารแลกเปลี่ยน ศิริราช'],
+['ขนมจีน','ทัพพี',1,80,2,0,18,null,'อาหารแลกเปลี่ยน ศิริราช'],
+['น้ำมันพืช','ช้อนชา',1,45,0,5,0,null,'อาหารแลกเปลี่ยน ศิริราช'],
+['กะทิ','ช้อนโต๊ะ',1,45,0,5,0,null,'อาหารแลกเปลี่ยน ศิริราช'],
+['ถั่วลิสง','10 เมล็ด',1,45,0,5,0,null,'อาหารแลกเปลี่ยน ศิริราช'],
+['นมจืดไขมันเต็ม','240 มล.',1,150,8,8,12,null,'อาหารแลกเปลี่ยน ศิริราช'],
+['นมพร่องมันเนย','240 มล.',1,120,8,5,12,null,'อาหารแลกเปลี่ยน ศิริราช']];
+S.ing=S.ing||[];S.rec=S.rec||[];
+const allIng=()=>[...ING,...S.ing];
+function drawIngSel(){const v=$('cq').value;$('cq').innerHTML=allIng().map((x,i)=>`<option value="${i}">${esc(x[0])} · ${fmt(x[3])} kcal / ${x[2]===1?'':x[2]+' '}${esc(x[1])}</option>`).join('');if(v)$('cq').value=v;setUnit()}
+const setUnit=()=>{const x=allIng()[+$('cq').value||0];if(!x)return;$('cal').textContent=`ปริมาณ (${x[1]==='ก.'||x[1]==='มล.'?x[1]:'จำนวน '+x[1]})`;$('ca').placeholder=x[1]==='ก.'?'เช่น 150':'เช่น 1'};
+$('cq').onchange=setUnit;
+function recTot(){const A=allIng();return S.rec.reduce((t,r)=>{const x=A[r.i];if(!x)return t;const m=r.q/x[2];t.k+=x[3]*m;t.p+=x[4]*m;t.f+=x[5]*m;t.c+=x[6]*m;if(x[7]==null)t.nu=1;else t.na+=x[7]*m;return t},{k:0,p:0,f:0,c:0,na:0,nu:0})}
+function renderCook(){
+  const A=allIng(),t=recTot(),sv=Math.max(1,+$('csv').value||1);
+  $('cstats').innerHTML=[['hi',fmt(t.k/sv),'kcal ต่อที่','flame'],['',fmt(t.k),'kcal ทั้งสูตร','fork'],['',(t.p/sv).toFixed(1)+' ก.','โปรตีนต่อที่','check'],['',(t.f/sv).toFixed(1)+' ก.','ไขมันต่อที่','gap'],['',(t.c/sv).toFixed(1)+' ก.','คาร์บต่อที่','bowl'],['',fmt(t.na/sv)+(t.nu?'+':'')+' มก.','โซเดียมต่อที่'+(t.nu?' (บางรายการไม่มีข้อมูล)':''),'body']].map(([k,b,s,i])=>`<div class="st ${k}">${ui(i)}<b>${b}</b><span>${s}</span></div>`).join('');
+  $('crows').innerHTML=S.rec.length?S.rec.map((r,j)=>{const x=A[r.i];if(!x)return'';return `<div class="it"><div>${esc(x[0])}<div class="k">${r.q} ${esc(x[1]==='ก.'||x[1]==='มล.'?x[1]:'× '+x[1])} = ${fmt(x[3]*r.q/x[2])} kcal · ${esc(x[8])}</div></div><button class="btn sm ghost" data-rd="${j}">ลบ</button></div>`}).join(''):'<p class="mut">ยังไม่มีวัตถุดิบ เลือกจากรายการด้านซ้ายแล้วกดเพิ่ม</p>';
+}
+$('cadd2').onclick=()=>{const q=+$('ca').value;if(!(q>0))return;S.rec.push({i:+$('cq').value,q});$('ca').value='';save();renderCook()};
+$('crows').addEventListener('click',e=>{const j=e.target.dataset.rd;if(j===undefined)return;S.rec.splice(+j,1);save();renderCook()});
+$('csv').oninput=renderCook;
+$('cclr').onclick=()=>{S.rec=[];save();renderCook()};
+$('csave').onclick=()=>{const n=$('cname').value.trim(),t=recTot(),sv=Math.max(1,+$('csv').value||1);if(!n||!S.rec.length){$('cmsg').textContent='ใส่ชื่อเมนูและวัตถุดิบก่อน';return}
+  S.custom=S.custom.filter(c=>c[0]!==n);S.custom.unshift([n,Math.round(t.k/sv),'ที่ (สูตรของฉัน)','plate','U','']);save();renderFoodList();$('cmsg').textContent=`บันทึก "${n}" ${fmt(t.k/sv)} kcal/ที่ แล้ว ไปเพิ่มได้ในแท็บบันทึกอาหาร`};
+$('ladd2').onclick=()=>{const n=$('ln').value.trim(),g=+$('lg').value,k=+$('lk').value;if(!n||!(g>0)||!(k>=0)){$('lmsg').textContent='ใส่ชื่อ ขนาดหน่วยบริโภค และพลังงานให้ครบ';return}
+  const num=id=>$(id).value===''?null:+$(id).value,p=num('lp')||0,f=num('lf')||0,c=num('lc')||0;
+  const chk=p*4+f*9+c*4,warn=(p||f||c)&&Math.abs(chk-k)>Math.max(10,k*0.2)?` · โปรตีน ไขมัน และคาร์บรวมได้ ${fmt(chk)} kcal ต่างจากที่ใส่ไว้ ลองเช็กตัวเลขบนฉลากอีกครั้ง`:'';
+  S.ing.push([n,'ก.',g,k,p,f,c,num('ls'),'ฉลาก (ใส่เอง)']);save();drawIngSel();$('cq').value=allIng().length-1;setUnit();
+  ['ln','lg','lk','lp','lf','lc','ls'].forEach(i=>$(i).value='');$('lmsg').textContent='บันทึกแล้ว เลือกได้ในรายการวัตถุดิบ'+warn};
+
+// ---------- สัดส่วน ----------
+S.meas=S.meas||[];
+function renderMeas(){
+  const L=[...S.meas].sort((a,b)=>b.d.localeCompare(a.d)),h=+$('h').value||170;
+  if(!L.length||!L[0].wa){$('whtr').innerHTML='<p class="mut">บันทึกรอบเอวเพื่อดูค่ารอบเอวต่อส่วนสูง ตามคำแนะนำของ NICE สหราชอาณาจักร: ควรรักษารอบเอวให้น้อยกว่าครึ่งหนึ่งของส่วนสูง</p>'}
+  else{const r=L[0].wa/h,lv=r<0.5?['good','ปกติ (ต่ำกว่า 0.5)']:r<0.6?['warn','ไขมันหน้าท้องเพิ่มความเสี่ยงสุขภาพ (0.5–0.59)']:['warn','ความเสี่ยงสูง (0.6 ขึ้นไป) ควรปรึกษาแพทย์'];
+    $('whtr').innerHTML=`<div class="note ${lv[0]}"><b style="font-size:26px;font-family:Prompt">${r.toFixed(2)}</b> · ${lv[1]}<div class="mut">รอบเอว ${L[0].wa} ซม. ÷ ส่วนสูง ${h} ซม. · เป้า: รอบเอวไม่เกิน ${(h/2).toFixed(0)} ซม. · เกณฑ์นี้ใช้กับคนที่ BMI ต่ำกว่า 35</div></div>`}
+  $('ml').innerHTML=L.length?L.map((x,i)=>{const p=L[i+1],df=(a,b)=>a&&b?` <span class="k">(${a-b>0?'+':''}${(a-b).toFixed(1)})</span>`:'';return `<div class="it"><div>${new Date(x.d+'T00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})}<div class="k">เอว ${x.wa||'–'}${df(x.wa,p&&p.wa)} · สะโพก ${x.hi||'–'}${df(x.hi,p&&p.hi)} · อก ${x.ch||'–'}${df(x.ch,p&&p.ch)}</div></div><button class="btn sm ghost" data-mdel="${x.d}">ลบ</button></div>`}).join(''):'';
+}
+$('madd').onclick=()=>{const d=$('md').value||today(),wa=+$('mwa').value||0,hi=+$('mhi').value||0,ch=+$('mch').value||0;if(!wa&&!hi&&!ch)return;S.meas=S.meas.filter(x=>x.d!==d);S.meas.push({d,wa,hi,ch});save();renderMeas()};
+$('ml').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(!d)return;S.meas=S.meas.filter(x=>x.d!==d);save();renderMeas()});
+
+// ---------- รูปก่อน/หลัง ----------
+let PH=[];try{PH=JSON.parse(localStorage.getItem('fitphotos')||'[]')}catch(e){}
+let sel=[];
+const savePH=()=>{try{localStorage.setItem('fitphotos',JSON.stringify(PH));return true}catch(e){return false}};
+$('ph').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,720/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  if(PH.length>=8)PH.shift();PH.push({d:today(),u:c.toDataURL('image/jpeg',.72)});if(!savePH()){PH.pop();alertMsg('พื้นที่เก็บรูปเต็ม ลบรูปเก่าก่อน')}sel=[0,PH.length-1].filter((v,i,a)=>a.indexOf(v)===i);renderPhotos()};img.src=u;e.target.value=''};
+const alertMsg=m=>{$('cmp').innerHTML=`<p class="mut">${m}</p>`};
+function renderPhotos(){
+  $('phl').innerHTML=PH.map((p,i)=>`<button type="button" class="phb" data-p="${i}" aria-pressed="${sel.includes(i)}" aria-label="รูปวันที่ ${p.d}"><img src="${p.u}" alt=""></button>`).join('');
+  if(PH.length<2){$('cmp').innerHTML=PH.length?'<p class="mut">เพิ่มอีก 1 รูปเพื่อเทียบก่อน/หลัง</p>':'';return}
+  if(sel.length<2)sel=[0,PH.length-1];
+  const [a,b]=[...sel].sort((x,y)=>x-y),A=PH[a],B=PH[b];
+  $('cmp').innerHTML=`<p class="mut" style="margin-top:12px">แตะเลือก 2 รูปเพื่อเทียบ · ลากแถบด้านล่างเพื่อเลื่อน</p><div class="phc"><img src="${B.u}" alt="หลัง"><img class="top" id="phtop" src="${A.u}" alt="ก่อน"><span class="lb" style="left:8px">ก่อน ${A.d}</span><span class="lb" style="right:8px">หลัง ${B.d}</span></div><input type="range" id="phr" min="0" max="100" value="50" style="width:100%;max-width:420px;display:block;margin:8px auto;min-height:44px;accent-color:#f2542d" aria-label="เลื่อนเทียบรูป"><div class="tmbtn"><button class="btn sm ghost" id="phd">ลบรูปที่เลือกล่าสุด</button></div>`;
+  $('phr').oninput=e=>{$('phtop').style.clipPath=`inset(0 ${100-e.target.value}% 0 0)`};
+  $('phd').onclick=()=>{PH.splice(sel[sel.length-1],1);savePH();sel=[];renderPhotos()};
+}
+$('phl').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const i=+b.dataset.p;sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i].slice(-2);renderPhotos()});
+
+// ---------- การ์ดแชร์ ----------
+function shareStats(){const s=stats(),W=s.W,first=W.length?W[0].w:0,last=W.length?W[W.length-1].w:0;
+  const el=Math.max(1,Math.floor((new Date(today()+'T00:00')-new Date(($('start').value||today())+'T00:00'))/864e5)+1);
+  return {lost:Math.max(0,first-last),el,ex:s.exDays,streak:s.streak,badges:BD.filter(b=>b[3](s)).length}}
+function renderShare(){
+  const t=shareStats(),c=document.createElement('canvas');c.width=1080;c.height=1080;const g=c.getContext('2d');
+  g.fillStyle='#f2542d';g.fillRect(0,0,1080,1080);g.fillStyle='#fbf6f1';g.beginPath();g.roundRect(60,300,960,600,40);g.fill();
+  g.fillStyle='#fff';g.font='700 64px Prompt, sans-serif';g.fillText('ฟิตเอง ลดเอง',80,150);g.font='400 40px Sarabun, sans-serif';g.fillText(`วันที่ ${t.el} ของแผนลดน้ำหนัก`,80,225);
+  g.fillStyle='#1f2421';g.font='700 160px Prompt, sans-serif';g.fillText(t.lost.toFixed(1),110,520);g.font='600 48px Sarabun, sans-serif';g.fillText('กก. ที่ลดไปแล้ว (จากที่ชั่งจริง)',110,600);
+  [['ออกกำลังกาย',t.ex+' วัน'],['ติดกัน',t.streak+' วัน'],['เหรียญ',t.badges+'/'+BD.length]].forEach(([a,b],i)=>{const x=110+i*300;g.fillStyle='#ffd23f';g.beginPath();g.roundRect(x,660,270,170,24);g.fill();g.fillStyle='#1f2421';g.font='700 56px Prompt, sans-serif';g.fillText(b,x+24,745);g.font='400 34px Sarabun, sans-serif';g.fillText(a,x+24,800)});
+  g.fillStyle='#fff';g.font='600 38px Sarabun, sans-serif';g.fillText('โปรแกรมลดน้ำหนักฟรี ไม่มีหมดอายุ',80,990);
+  $('shr').innerHTML=`<img src="${c.toDataURL('image/png')}" alt="การ์ดความคืบหน้า ลดไป ${t.lost.toFixed(1)} กก.">`;
+}
+$('shc').onclick=async()=>{const t=shareStats(),x=`วันที่ ${t.el} ของแผนลดน้ำหนัก ลดไปแล้ว ${t.lost.toFixed(1)} กก. ออกกำลังกาย ${t.ex} วัน ใช้เว็บ "ฟิตเอง ลดเอง" ฟรี ไม่มีหมดอายุ`;try{await navigator.clipboard.writeText(x);$('shm').textContent='คัดลอกแล้ว'}catch(e){$('shm').textContent=x}};
+if(document.fonts)document.fonts.ready.then(()=>{try{renderShare()}catch(e){}});
+
+// ---------- สำรองข้อมูล ----------
+$('bk').onclick=()=>{$('bkt').value='FIT1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('bkm').textContent='สร้างรหัสแล้ว กดคัดลอกเก็บไว้ได้เลย'};
+$('bkc').onclick=async()=>{try{await navigator.clipboard.writeText($('bkt').value);$('bkm').textContent='คัดลอกแล้ว'}catch(e){$('bkt').select();$('bkm').textContent='กดค้างที่ช่องรหัสแล้วเลือกคัดลอกได้เลย'}};
+let arm=0;$('bkr').onclick=()=>{
+  try{const v=$('bkt').value.trim().replace(/^FIT1:/,'');const x=JSON.parse(decodeURIComponent(escape(atob(v))));if(!x||typeof x!=='object'||!x.p)throw 0;
+    if(!arm){arm=1;$('bkr').textContent='กดอีกครั้งเพื่อยืนยัน (ข้อมูลเดิมจะถูกแทนที่)';setTimeout(()=>{arm=0;$('bkr').textContent='กู้คืนจากรหัส'},5000);return}
+    S=Object.assign({p:{},ex:{},foods:{},custom:[],wlog:[],done:{},water:{}},x);save();location.reload();
+  }catch(e){$('bkm').textContent='รหัสไม่ถูกต้อง ลองคัดลอกใหม่ให้ครบทั้งหมด'}
+};
+
+// ---------- จับเวลา ----------
+let T=null;
+function beep(f,ms){try{const A=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)());const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;o.connect(g);g.connect(A.destination);g.gain.setValueAtTime(.2,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+ms/1000);o.start();o.stop(A.currentTime+ms/1000)}catch(e){}}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';speechSynthesis.speak(u)}catch(e){}}
+function startTimer(di){
+  const d=buildWeek()[di],lvl=+$('lvl').value,work=[30,40,45][lvl-1]+5*progStep(),rest=[20,15,15][lvl-1],seq=[];
+  seq.push({id:$('soft').checked?'step':'march',t:60,ph:'วอร์มอัพ'},{id:'s_shoulder',t:30,ph:'วอร์มอัพ'});
+  for(let r=1;r<=d.rounds;r++)d.list.forEach((id,k)=>{seq.push({id,t:work,ph:`รอบ ${r}/${d.rounds}`});if(!(r===d.rounds&&k===d.list.length-1))seq.push({id:d.list[(k+1)%d.list.length],t:rest,ph:'พัก',rest:1})});
+  d.cool.forEach(id=>seq.push({id,t:30,ph:'คูลดาวน์'}));
+  T={d,seq,i:-1,left:0,run:true,kc:0};$('tm').hidden=false;$('tmp').textContent='หยุดพัก';next();
+  T.iv=setInterval(tick,1000);
+}
+function next(){
+  T.i++;if(T.i>=T.seq.length)return finish();
+  const x=T.seq[T.i],m=M[x.id];T.left=x.t;
+  $('tmph').textContent=x.ph;$('tmph').className='ph'+(x.rest?' rest':'');
+  $('tmfig').innerHTML=fig(x.id);$('tmname').textContent=x.rest?'พัก · ต่อไป '+m[1]:m[1];
+  const n=T.seq.slice(T.i+1).find(y=>!y.rest);$('tmnext').textContent=n?'ท่าถัดไป: '+M[n.id][1]:'ท่าสุดท้ายแล้ว';
+  say(x.rest?'พัก ต่อไป '+m[1]:m[1]);beep(x.rest?520:880,250);show();
+}
+function show(){const x=T.seq[T.i];$('tmt').textContent=T.left;$('tmbar').style.width=(1-T.left/x.t)*100+'%';$('tmbar').style.background=x.rest?'#3a9bdc':'var(--c)'}
+function tick(){if(!T||!T.run)return;const x=T.seq[T.i];if(!x.rest)T.kc+=kcal(M[x.id][3],1/60);T.left--;if(T.left<=3&&T.left>0)beep(660,120);if(T.left<=0)next();else show()}
+function finish(){
+  clearInterval(T.iv);const t=today(),a=S.done[t]||(S.done[t]=[]);
+  [...T.d.list,...T.d.cool].forEach(id=>{const k=T.d.n+':'+id;if(!a.includes(k))a.push(k)});save();
+  $('tmph').textContent='เสร็จแล้ว';$('tmph').className='ph';$('tmfig').innerHTML=`<div class="bd" style="border:0;background:none"><div class="md" style="width:120px;height:120px">${ui('medal')}</div></div>`;
+  $('tmname').textContent='เยี่ยมมาก จบวันนี้แล้ว';$('tmt').textContent='~'+fmt(T.kc)+' kcal';$('tmnext').textContent='ติ๊กท่าในตารางวันนี้ให้แล้ว';$('tmbar').style.width='100%';
+  $('tmp').textContent='ปิด';T.done=1;say('เยี่ยมมาก จบแล้ว');renderEx();renderProgress();
+}
+const closeT=()=>{if(T)clearInterval(T.iv);T=null;$('tm').hidden=true;try{speechSynthesis.cancel()}catch(e){}};
+$('tmp').onclick=()=>{if(!T)return;if(T.done)return closeT();T.run=!T.run;$('tmp').textContent=T.run?'หยุดพัก':'เล่นต่อ'};
+$('tms').onclick=()=>{if(T&&!T.done)next()};
+$('tmx').onclick=closeT;
+$('week').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)startTimer(+b.dataset.go)});
+
+// ---------- เริ่ม ----------
+function renderAll(){S.ex={lvl:$('lvl').value,dpw:$('dpw').value,min:$('min').value,soft:$('soft').checked,prog:$('prog').checked};renderPlan();renderEx();renderEaten();renderLog();renderWater();renderMenu();renderProgress();renderMeas();renderPhotos();renderShare();renderCook()}
+for(const k of PF)if(S.p[k]!==undefined&&S.p[k]!=='')$(k).value=S.p[k];
+for(const k of ['lvl','dpw','min'])if(S.ex[k])$(k).value=S.ex[k];
+if(!$('start').value)$('start').value=today();
+$('fd').value=$('ld').value=$('md').value=today();
+for(const k of [...PF,'lvl','dpw','min','soft','prog'])$(k).addEventListener('input',renderAll);
+$('soft').checked=!!S.ex.soft;$('prog').checked=S.ex.prog!==false;
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v));if(b.dataset.v==='plan')drawChart()});
+let cpick='plate';
+const drawPick=()=>{$('cpick').innerHTML=Object.keys(FI).map(k=>`<button type="button" data-c="${k}" aria-pressed="${k===cpick}" title="${FN[k]}" aria-label="${FN[k]}">${fic(k)}</button>`).join('')};
+$('cpick').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cpick=b.dataset.c;drawPick()});
+document.querySelectorAll('.tab').forEach(b=>b.insertAdjacentHTML('afterbegin',ui(b.dataset.i)));
+drawPick();drawAlg();drawIngSel();renderFoodList();renderAll();
+}
+</script>
+</body>
+</html>
