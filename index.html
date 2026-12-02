@@ -220,6 +220,8 @@ main .qw{margin:14px 0;padding:14px 18px}.qwr{display:flex;gap:10px}.qwr input{f
 @media(prefers-reduced-motion:reduce){.fg.an .b{animation:none}}
 .fg.md .hold{position:absolute;left:8px;top:8px;font:600 13px/1 Prompt,sans-serif;font-style:normal;background:rgba(20,16,10,.72);color:#f3d98b;padding:5px 9px;border-radius:999px}
 .mv .fg.md .hold{font-size:12px}
+#shr img{width:100%;max-width:420px;border-radius:16px;display:block}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #mday{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .pics{display:flex;gap:10px}
 .pics .fi{width:auto;flex:1 1 0;max-width:180px;height:auto;aspect-ratio:1;border-radius:16px}
@@ -337,7 +339,12 @@ main .qw{margin:14px 0;padding:14px 18px}.qwr{display:flex;gap:10px}.qwr input{f
     <div id="phl" class="picks" style="grid-template-columns:repeat(auto-fill,minmax(80px,1fr));margin-top:12px"></div>
     <div id="cmp"></div></div>
   <h2 style="margin-top:30px">การ์ดแชร์ความคืบหน้า</h2>
-  <div class="card"><div id="shr"></div><p class="mut">กดค้างที่รูปเพื่อบันทึก แล้วโพสต์ลง Facebook หรือ TikTok ได้เลย</p><div class="tmbtn" style="justify-content:flex-start"><button class="btn sm ghost" id="shc">คัดลอกข้อความ</button></div><p class="mut" id="shm"></p></div>
+  <div class="card"><div id="shr"></div><p class="mut">กดค้างที่รูปเพื่อบันทึก แล้วโพสต์ลง Facebook หรือ TikTok ได้เลย</p><div class="tmbtn" style="justify-content:flex-start;flex-wrap:wrap;gap:8px"><button class="btn sm" id="shs">แชร์รูป</button><button class="btn sm ghost" id="shd">บันทึกรูป</button><button class="btn sm ghost" id="shc">คัดลอกข้อความ</button></div><p class="mut" id="shm"></p></div>
+  <h2 style="margin-top:30px">ตั้งเตือนในปฏิทินมือถือ</h2>
+  <div class="card"><p class="mut">เว็บส่งแจ้งเตือนเองตอนปิดอยู่ไม่ได้ เลยใช้ปฏิทินในมือถือเตือนแทน ฟรีและเตือนตรงเวลาแน่นอน ตั้งครั้งเดียวเตือนไปเรื่อย ๆ ลบได้ในแอปปฏิทิน · ชั่งน้ำหนักเตือนทุกวัน ออกกำลังกายเตือนเฉพาะวันที่มีในตาราง</p>
+    <div class="row2"><div><label for="rw">ชั่งน้ำหนัก</label><input id="rw" type="time" value="07:00"></div><div><label for="rx">ออกกำลังกาย</label><input id="rx" type="time" value="18:00"></div></div>
+    <div class="tmbtn" style="justify-content:flex-start;flex-wrap:wrap;gap:8px;margin-top:12px"><button class="btn sm" id="rics">เพิ่มลงปฏิทิน (iPhone / ทุกเครื่อง)</button><a class="btn sm ghost" id="rgw" target="_blank" rel="noopener">Google ปฏิทิน: ชั่งน้ำหนัก</a><a class="btn sm ghost" id="rgx" target="_blank" rel="noopener">Google ปฏิทิน: ออกกำลังกาย</a></div>
+    <p class="mut" id="rm"></p></div>
   <h2 style="margin-top:30px">เหรียญรางวัล</h2>
   <div class="badges" id="badges"></div>
   <details class="card" style="margin-top:30px"><summary><b>สำรอง / ย้ายข้อมูลไปเครื่องอื่น</b></summary>
@@ -889,7 +896,7 @@ function renderProgress(){
   const exN=days.filter(s.ex).length,logged=days.filter(d=>(S.foods[d]||[]).length),okN=logged.filter(d=>daySum(d)<=s.t).length;
   const avg=logged.length?logged.reduce((a,d)=>a+daySum(d),0)/logged.length:0;
   const wIn=s.W.filter(x=>x.d>=days[6]),prev=s.W.filter(x=>x.d<days[6]).pop();
-  const base=prev||wIn[0],last=wIn[wIn.length-1];
+  const base=prev||(S.w0&&wIn.length?{w:S.w0}:wIn[0]),last=wIn[wIn.length-1];
   const chg=base&&last&&base!==last?last.w-base.w:null;
   const wn=days.filter(d=>(S.water[d]||0)>=s.g).length;
   $('wk7').innerHTML=[['scale',chg===null?'–':(chg>0?'+':'')+chg.toFixed(1)+' กก.','น้ำหนักเปลี่ยน'],['dumb',exN+' / '+$('dpw').value,'วันออกกำลังกาย (เป้าต่อสัปดาห์)'],['fork',okN+' / '+logged.length,'วันกินไม่เกินเป้า / วันที่บันทึก'],['flame',logged.length?fmt(avg):'–','กินเฉลี่ย kcal/วัน'],['glass',wn+' / 7','วันดื่มน้ำครบ'],['check',s.streak+' วัน','ออกกำลังกายติดกันตอนนี้']].map(([i,b,t])=>`<div class="st">${ui(i)}<b>${b}</b><span>${t}</span></div>`).join('');
@@ -978,18 +985,35 @@ function renderPhotos(){
 $('phl').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const i=+b.dataset.p;sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i].slice(-2);renderPhotos()});
 
 // ---------- การ์ดแชร์ ----------
-function shareStats(){const s=stats(),W=s.W,first=W.length?W[0].w:0,last=W.length?W[W.length-1].w:0;
+function shareStats(){const s=stats(),W=s.W,last=W.length?W[W.length-1].w:+$('w').value,first=S.w0||(W.length?W[0].w:last),goal=+$('goal').value||last;
   const el=Math.max(1,Math.floor((new Date(today()+'T00:00')-new Date(($('start').value||today())+'T00:00'))/864e5)+1);
-  return {lost:Math.max(0,first-last),el,ex:s.exDays,streak:s.streak,badges:BD.filter(b=>b[3](s)).length}}
+  const tot=first-goal,lost=Math.max(0,first-last),pc=tot>0?Math.max(0,Math.min(1,lost/tot)):0;
+  return {lost,el,first,last,goal,pc,left:Math.max(0,last-goal),ex:s.exDays,streak:s.streak,badges:BD.filter(b=>b[3](s)).length}}
+let SHC=null;
 function renderShare(){
-  const t=shareStats(),c=document.createElement('canvas');c.width=1080;c.height=1080;const g=c.getContext('2d');
-  g.fillStyle='#f2542d';g.fillRect(0,0,1080,1080);g.fillStyle='#fbf6f1';g.beginPath();g.roundRect(60,300,960,600,40);g.fill();
-  g.fillStyle='#fff';g.font='700 64px Prompt, sans-serif';g.fillText('ฟิตเอง ลดเอง',80,150);g.font='400 40px Sarabun, sans-serif';g.fillText(`วันที่ ${t.el} ของแผนลดน้ำหนัก`,80,225);
-  g.fillStyle='#1f2421';g.font='700 160px Prompt, sans-serif';g.fillText(t.lost.toFixed(1),110,520);g.font='600 48px Sarabun, sans-serif';g.fillText('กก. ที่ลดไปแล้ว (จากที่ชั่งจริง)',110,600);
-  [['ออกกำลังกาย',t.ex+' วัน'],['ติดกัน',t.streak+' วัน'],['เหรียญ',t.badges+'/'+BD.length]].forEach(([a,b],i)=>{const x=110+i*300;g.fillStyle='#ffd23f';g.beginPath();g.roundRect(x,660,270,170,24);g.fill();g.fillStyle='#1f2421';g.font='700 56px Prompt, sans-serif';g.fillText(b,x+24,745);g.font='400 34px Sarabun, sans-serif';g.fillText(a,x+24,800)});
-  g.fillStyle='#fff';g.font='600 38px Sarabun, sans-serif';g.fillText('โปรแกรมลดน้ำหนักฟรี ไม่มีหมดอายุ',80,990);
-  $('shr').innerHTML=`<img src="${c.toDataURL('image/png')}" alt="การ์ดความคืบหน้า ลดไป ${t.lost.toFixed(1)} กก.">`;
+  const t=shareStats(),c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
+  const bg=g.createRadialGradient(540,-100,50,540,200,1100);bg.addColorStop(0,'#3a2a14');bg.addColorStop(1,'#14110c');g.fillStyle=bg;g.fillRect(0,0,1080,1350);
+  const gold=g.createLinearGradient(0,0,0,1350);gold.addColorStop(0,'#f6dc8a');gold.addColorStop(1,'#c9962f');
+  const rr=(x,y,w,h,r,f,st)=>{g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}if(st){g.strokeStyle=st;g.lineWidth=3;g.stroke()}};
+  g.textAlign='center';g.fillStyle=gold;g.font='700 76px Prompt, sans-serif';g.fillText('ฟิตเอง ลดเอง',540,150);
+  g.fillStyle='#d9caa6';g.font='600 40px Sarabun, sans-serif';g.fillText(`วันที่ ${t.el} ของแผนลดน้ำหนัก`,540,215);
+  rr(80,270,920,470,40,'rgba(255,255,255,.04)','#d4a64066');
+  g.fillStyle='#f3efe9';g.font='600 44px Sarabun, sans-serif';g.fillText(t.lost>0?'ลดไปแล้ว':'เริ่มต้นแล้ว',540,360);
+  g.fillStyle=gold;g.font='700 220px Prompt, sans-serif';g.fillText(t.lost>0?t.lost.toFixed(1):'Day '+t.el,540,560);
+  if(t.lost>0){g.fillStyle='#f3efe9';g.font='600 52px Prompt, sans-serif';g.fillText('กิโลกรัม',540,640)}
+  else{g.fillStyle='#d9caa6';g.font='600 40px Sarabun, sans-serif';g.fillText('ทุกการเปลี่ยนแปลงเริ่มจากวันแรก',540,640)}
+  rr(140,800,800,34,17,'#2c2418');if(t.pc>0)rr(140,800,Math.max(34,800*t.pc),34,17,gold);
+  g.font='600 36px Sarabun, sans-serif';g.fillStyle='#d9caa6';g.textAlign='left';g.fillText(`เริ่ม ${t.first.toFixed(1)}`,140,890);g.textAlign='right';g.fillText(`เป้า ${t.goal.toFixed(1)} กก.`,940,890);
+  g.textAlign='center';g.fillStyle='#f3efe9';g.font='700 40px Prompt, sans-serif';g.fillText(`ถึงเป้าแล้ว ${Math.round(t.pc*100)}%`+(t.left>0?` · เหลืออีก ${t.left.toFixed(1)} กก.`:''),540,960);
+  [['ออกกำลังกาย',t.ex+' วัน'],['ติดต่อกัน',t.streak+' วัน'],['เหรียญ',t.badges+'/'+BD.length]].forEach(([a,b],i)=>{const x=80+i*313;rr(x,1020,294,170,28,'rgba(255,255,255,.05)','#d4a64055');g.fillStyle=gold;g.font='700 60px Prompt, sans-serif';g.fillText(b,x+147,1105);g.fillStyle='#d9caa6';g.font='600 34px Sarabun, sans-serif';g.fillText(a,x+147,1160)});
+  g.fillStyle='#a99a7a';g.font='600 34px Sarabun, sans-serif';g.fillText('fit.thaimapgame.com · โปรแกรมลดน้ำหนักฟรี',540,1285);
+  SHC=c;$('shr').innerHTML=`<img src="${c.toDataURL('image/png')}" alt="การ์ดความคืบหน้า ลดไป ${t.lost.toFixed(1)} กก.">`;
 }
+const shBlob=()=>new Promise(r=>(SHC||(renderShare(),SHC)).toBlob(r,'image/png'));
+const shText=()=>{const t=shareStats();return `วันที่ ${t.el} ของแผนลดน้ำหนัก ${t.lost>0?'ลดไปแล้ว '+t.lost.toFixed(1)+' กก. ':''}ออกกำลังกาย ${t.ex} วัน ใช้เว็บ "ฟิตเอง ลดเอง" ฟรี ไม่มีหมดอายุ https://fit.thaimapgame.com`};
+const shDown=async()=>{const b=await shBlob(),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='fitplan-progress.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('shm').textContent='บันทึกรูปแล้ว ดูได้ในโฟลเดอร์ดาวน์โหลด (ถ้าเป็น iPhone กดค้างที่รูปด้านบนแล้วเลือกบันทึกลงรูปภาพ)'};
+$('shd').onclick=shDown;
+$('shs').onclick=async()=>{try{const f=new File([await shBlob()],'fitplan-progress.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:shText()});$('shm').textContent='';return}}catch(e){if(e&&e.name==='AbortError')return}shDown()};
 $('shc').onclick=async()=>{const t=shareStats(),x=`วันที่ ${t.el} ของแผนลดน้ำหนัก ลดไปแล้ว ${t.lost.toFixed(1)} กก. ออกกำลังกาย ${t.ex} วัน ใช้เว็บ "ฟิตเอง ลดเอง" ฟรี ไม่มีหมดอายุ`;try{await navigator.clipboard.writeText(x);$('shm').textContent='คัดลอกแล้ว'}catch(e){$('shm').textContent=x}};
 if(document.fonts)document.fonts.ready.then(()=>{try{renderShare()}catch(e){}});
 
@@ -1024,7 +1048,7 @@ function next(){
   const n=T.seq.slice(T.i+1).find(y=>!y.rest);$('tmnext').textContent=n?'ท่าถัดไป: '+M[n.id][1]:'ท่าสุดท้ายแล้ว';
   say(x.rest?'พัก ต่อไป '+m[1]:m[1]);beep(x.rest?520:880,250);show();
 }
-function show(){const x=T.seq[T.i];$('tmt').textContent=T.left;$('tmbar').style.width=(1-T.left/x.t)*100+'%';$('tmbar').style.background=x.rest?'#3a9bdc':'var(--c)'}
+function show(){const x=T.seq[T.i];$('tmt').textContent=T.left;$('tmbar').style.width=(1-T.left/x.t)*100+'%';$('tmbar').style.background=x.rest?'#3a9bdc':'linear-gradient(90deg,var(--gold1),var(--gold2))'}
 function tick(){if(!T||!T.run)return;const x=T.seq[T.i];if(!x.rest)T.kc+=kcal(M[x.id][3],1/60);T.left--;if(T.left<=3&&T.left>0)beep(660,120);if(T.left<=0)next();else show()}
 function finish(){
   clearInterval(T.iv);const t=today(),a=S.done[t]||(S.done[t]=[]);
@@ -1037,6 +1061,7 @@ const closeT=()=>{if(T)clearInterval(T.iv);T=null;$('tm').hidden=true;try{speech
 $('tmp').onclick=()=>{if(!T)return;if(T.done)return closeT();T.run=!T.run;$('tmp').textContent=T.run?'หยุดพัก':'เล่นต่อ'};
 $('tms').onclick=()=>{if(T&&!T.done)next()};
 $('tmx').onclick=closeT;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tm').hidden)closeT()});
 $('week').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)startTimer(+b.dataset.go)});
 
 // ---------- แอป: ติดตั้ง + ใช้ตอนไม่มีเน็ต (ทำงานเฉพาะบนเว็บจริง) ----------
@@ -1061,7 +1086,7 @@ $('o_next').onclick=()=>{
   if(OS===2){if(!inR($('o_goal').value,LIM.goal)||!inR($('o_days').value,LIM.days)){$('o_err').textContent='กรอกน้ำหนักเป้าหมาย และจำนวนวัน (7–1,095 วัน)';return}const sd=+($('o_hint').dataset.d||0);if(sd&&+$('o_days').value<sd&&!$('ob').dataset.warned){$('ob').dataset.warned=1;$('o_err').textContent='จำนวนวันน้อยเกินไปสำหรับการลดอย่างปลอดภัย ปรับเป็น '+sd+' วันให้แล้ว (กด "ถัดไป" อีกครั้งถ้าจะใช้ค่านี้)';$('o_days').value=sd;return}}
   if(OS<3){OS++;obShow();return}
   [['sex','o_sex'],['age','o_age'],['h','o_h'],['w','o_w'],['goal','o_goal'],['days','o_days'],['act','o_act'],['lvl','o_lvl'],['dpw','o_dpw']].forEach(([a,b])=>$(a).value=$(b).value);
-  $('soft').checked=$('o_soft').checked;$('start').value=today();S.allergy=OA;S.onboarded=true;
+  $('soft').checked=$('o_soft').checked;$('start').value=today();S.allergy=OA;S.onboarded=true;S.w0=+$('w').value;
   S.wlog=S.wlog.filter(x=>x.d!==today());S.wlog.push({d:today(),w:+$('o_w').value});
   $('ob').hidden=true;drawAlg();renderFoodList();renderAll();go('plan');
 };
@@ -1098,6 +1123,29 @@ $('reob').onclick=openOb;if(FIRST)openOb();
 $('qwb').onclick=()=>{const w=+$('qw').value;if(!(w>20&&w<400)){$('qwm').textContent='ใส่น้ำหนักเป็นกิโลกรัม เช่น 71.4';return}const d=today();S.wlog=S.wlog.filter(x=>x.d!==d);S.wlog.push({d,w});$('w').value=[...S.wlog].sort((a,b)=>b.d.localeCompare(a.d))[0].w;$('qw').value='';save();renderAll();qwInfo()};
 function qwInfo(){const l=[...(S.wlog||[])].sort((a,b)=>b.d.localeCompare(a.d))[0];$('qwm').textContent=l?(l.d===today()?`บันทึกวันนี้แล้ว ${l.w} กก. · ชั่งซ้ำได้ ระบบจะแทนค่าเดิม`:`ชั่งล่าสุด ${l.w} กก. (${l.d}) · ชั่งตอนเช้าหลังเข้าห้องน้ำ`):'ชั่งตอนเช้าหลังเข้าห้องน้ำ ก่อนกินอะไร แล้วจุดจะขึ้นบนกราฟ'}
 qwInfo();
+
+// ---------- ตั้งเตือนในปฏิทิน ----------
+const RD=['MO','TU','WE','TH','FR','SA','SU'];
+const rWhen=v=>{const [h,m]=(v||'07:00').split(':').map(Number);const d=new Date();d.setDate(d.getDate()+1);d.setHours(h,m,0,0);return d};
+const icsT=d=>{const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`};
+const exDays=()=>buildWeek().map((d,i)=>d.rest?null:RD[i]).filter(Boolean).join(',');
+const rEv=()=>{const w=rWhen($('rw').value),x=rWhen($('rx').value);
+  return [{t:'⚖️ ชั่งน้ำหนัก (ฟิตเอง ลดเอง)',d:'ชั่งตอนเช้าหลังเข้าห้องน้ำ ก่อนกินอะไร แล้วบันทึกที่ https://fit.thaimapgame.com',s:w,r:'FREQ=DAILY',dur:10},
+    {t:'💪 ออกกำลังกาย (ฟิตเอง ลดเอง)',d:'เปิด https://fit.thaimapgame.com แล้วกดเริ่มจับเวลา '+(+$('min').value||30)+' นาที',s:x,r:'FREQ=WEEKLY;BYDAY='+exDays(),dur:+$('min').value||30}]};
+const rEnd=e=>new Date(e.s.getTime()+e.dur*6e4);
+function rLinks(){const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Bangkok';
+  rEv().forEach((e,i)=>{$(i?'rgx':'rgw').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.t)+'&details='+encodeURIComponent(e.d)+'&dates='+icsT(e.s)+'/'+icsT(rEnd(e))+'&ctz='+encodeURIComponent(tz)+'&recur='+encodeURIComponent('RRULE:'+e.r)})}
+$('rics').onclick=async()=>{const st=icsT(new Date()).slice(0,8)+'T000000Z';
+  const ev=rEv().map((e,i)=>['BEGIN:VEVENT','UID:fitplan-'+i+'-'+Date.now()+'@fit.thaimapgame.com','DTSTAMP:'+st,'DTSTART:'+icsT(e.s),'DTEND:'+icsT(rEnd(e)),'RRULE:'+e.r,'SUMMARY:'+e.t,'DESCRIPTION:'+e.d,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e.t,'TRIGGER:PT0M','END:VALARM','END:VEVENT'].join('\r\n'));
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//fitplan//TH','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n');
+  const f=new File([ics],'fitplan-reminders.ics',{type:'text/calendar'});
+  const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download='fitplan-reminders.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  $('rm').textContent='ดาวน์โหลดไฟล์ปฏิทินแล้ว กดเปิดไฟล์ แล้วเลือก "เพิ่มทั้งหมด" ในแอปปฏิทิน · ถ้าใช้ Android แนะนำกดปุ่ม Google ปฏิทินแทน';
+  try{localStorage.setItem('fit_rem',JSON.stringify({w:$('rw').value,x:$('rx').value}))}catch(e){}};
+try{const r=JSON.parse(localStorage.getItem('fit_rem')||'null');if(r){$('rw').value=r.w;$('rx').value=r.x}}catch(e){}
+['rw','rx'].forEach(k=>$(k).addEventListener('input',rLinks));
+for(const k of ['dpw','min','start'])$(k).addEventListener('input',rLinks);
+rLinks();
 }
 </script>
 </body>
