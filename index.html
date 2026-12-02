@@ -197,7 +197,7 @@ details.day>summary::-webkit-details-marker{display:none}
 details.day[open]>summary{margin-bottom:6px}
 .todaybig .fg{width:84px;height:84px}
 .gobtn{width:100%;font-size:18px;min-height:54px;margin:6px 0 4px}
-.fi.im{padding:2px;background:light-dark(#fbefd2,#2b2116)}.fi.im img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.fi.im{padding:0;overflow:hidden;background:light-dark(#fbefd2,#2b2116)}.fi.im img{width:100%;height:100%;object-fit:cover;display:block}
 .fg.md{padding:0;overflow:hidden;position:relative;background:#efe6d6}.fg.md img,.fg.md video{width:100%;height:100%;object-fit:cover;display:block}.lib .fg.md{height:auto;aspect-ratio:16/9;padding:0}.tmb .fg.md{width:min(560px,92vw);height:auto;aspect-ratio:16/9}.fg.md .pl{position:absolute;right:3px;bottom:3px;width:16px;height:16px;border-radius:50%;background:rgba(0,0,0,.55)}.fg.md .pl:after{content:'';position:absolute;left:6px;top:4px;border:4px solid transparent;border-left:6px solid #fff}.mv .fg.md{width:84px;height:58px}
 .dv .fg.big{width:100%;height:auto;aspect-ratio:16/9;margin:8px 0;border-radius:12px}.mv > .fg.md{cursor:pointer}
 </style>
@@ -374,7 +374,7 @@ details.day[open]>summary{margin-bottom:6px}
   <li>เมนูยอดนิยมบางอย่าง เช่น ชานมไข่มุก ส้มตำ หมูกระทะ <b>ไม่ได้ใส่ไว้</b> เพราะแต่ละแหล่งให้ตัวเลขต่างกันมาก (เช่น ส้มตำมีตั้งแต่ราว 35 ถึง 250 kcal ต่อจาน) ถ้ากินให้ดูฉลากหรือเพิ่มเมนูเอง</li><li><b>วัตถุดิบในสูตรทำเอง</b> — USDA FoodData Central (SR Legacy มีรหัส FDC กำกับ), ตาราง INMU ม.มหิดล และรายการอาหารแลกเปลี่ยน ศิริราช ทุกรายการผ่านการเช็กว่าโปรตีน×4 + ไขมัน×9 + คาร์บ×4 ใกล้กับพลังงานที่ระบุ รายการที่ไม่ผ่าน (เช่น หมูสันในในบางแหล่ง) ไม่ได้ใส่ไว้ <a href="https://fdc.nal.usda.gov/">fdc.nal.usda.gov</a></li></ul>
   <h3>ออกกำลังกาย</h3><ul>
   <li><b>2024 Adult Compendium of Physical Activities</b> (Herrmann และคณะ, Journal of Sport and Health Science, 2024) ใช้ค่า MET ตามรหัสที่แสดงในคลังท่า ท่าที่ไม่มีในตารางโดยตรง (ย่ำเท้า ก้าวแตะข้าง ชกลม นั่งพิงกำแพง) ใช้รหัสที่ใกล้เคียงที่สุด และเลือกค่าต่ำไว้ก่อน <a href="https://pacompendium.com/">pacompendium.com</a></li>
-  <li><b>รูปอาหาร 3D</b>: Fluent Emoji โดย Microsoft (สัญญาอนุญาต MIT ใช้ฟรี) — <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noopener">github.com/microsoft/fluentui-emoji</a> รูปเป็นภาพประกอบเท่านั้น ปริมาณจริงดูตามหน่วยที่เขียนไว้</li>
+  <li><b>รูปอาหาร</b>: รูปเมนูหลักสร้างด้วย AI เพื่อประกอบเท่านั้น (หน้าตาจริงอาจต่างไปตามร้าน) · ไอคอนหมวดเมนูที่เพิ่มเอง: Fluent Emoji โดย Microsoft (สัญญาอนุญาต MIT ใช้ฟรี) — <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noopener">github.com/microsoft/fluentui-emoji</a> รูปเป็นภาพประกอบเท่านั้น ปริมาณจริงดูตามหน่วยที่เขียนไว้</li>
   <li>แคลอรี่ที่เผา = MET × 3.5 × น้ำหนักตัว (กก.) ÷ 200 ต่อนาที ในตารางคิดเวลาพักระหว่างท่าแล้ว (คูณ 0.75) สำหรับคนน้ำหนักมาก สูตรนี้อาจคำนวณได้สูงกว่าจริงเล็กน้อย</li></ul>
   <h3>การคำนวณแผน</h3><ul>
   <li>พลังงานพื้นฐาน (BMR) ใช้สูตร <b>Mifflin-St Jeor</b> (1990) คูณตัวคูณกิจกรรมประจำวัน 1.2 / 1.375 / 1.55</li>
@@ -522,8 +522,8 @@ pot:'<path d="M14 9c-2-2 2-3 0-6M20 9c-2-2 2-3 0-6M26 9c-2-2 2-3 0-6"/><path d="
 milk:'<path class="w" d="M12 13l4-7h8l4 7v22H12z"/><path class="f" d="M12 19h16v9H12z"/><path d="M12 13h16"/>'};
 const FN={rice:'ข้าว',plate:'จานข้าว',noodle:'เส้น',soup:'แกง/ซุป',grill:'ปิ้งย่าง',egg:'ไข่',fruit:'ผลไม้',banana:'กล้วย',melon:'แตงโม',drink:'ชา/นม',coffee:'กาแฟ',can:'น้ำอัดลม',beer:'เบียร์',chicken:'ไก่',fish:'ปลา',salad:'ผัก/ยำ',bread:'ขนม/แป้ง',fries:'ของทอด',pot:'หม้อ/กระทะ',milk:'นม'};
 
-// รูปอาหาร 3D: Fluent Emoji (Microsoft, MIT License) เก็บในโฟลเดอร์ food/
-const EMI=['cooked-rice','rice-ball','bowl-with-spoon','spaghetti','steaming-bowl','bread','ear-of-corn','roasted-sweet-potato','banana','red-apple','tangerine','glass-of-milk','glass-of-milk','glass-of-milk','fish','shrimp','egg','pouring-liquid','coconut','peanuts','hot-pepper','shallow-pan-of-food','leafy-green','garlic','broccoli','bell-pepper','cooking','poultry-leg','cut-of-meat','curry-rice','green-salad','cooking','cooking','eggplant','meat-on-bone','curry-rice','curry-rice','curry-rice','pot-of-food','curry-rice','pot-of-food','pot-of-food','fried-shrimp','spaghetti','steaming-bowl','spaghetti','spaghetti','spaghetti','steaming-bowl','steaming-bowl','oden','fish-cake-with-swirl','dumpling','pot-of-food','bowl-with-spoon','pot-of-food','pot-of-food','leafy-green','fondue','fondue','fondue','spaghetti','spaghetti','spaghetti','cucumber','fish','fish','oyster'];
+// รูปอาหาร: f01–f68 สร้างเองด้วย AI (Google Flow) ตรงชื่อเมนู; เมนูที่ผู้ใช้เพิ่มเองใช้ Fluent Emoji (MIT) ตามหมวด
+const EMI=FD.map((f,i)=>'f'+String(i+1).padStart(2,'0'));
 const EM=Object.fromEntries(FD.map((f,i)=>[f[0],EMI[i]]));
 const EMK=FD.map((f,i)=>[f[0].replace(/\s*\(.*?\)/g,'').trim(),EMI[i]]).sort((a,b)=>b[0].length-a[0].length);
 const CK={rice:'cooked-rice',plate:'curry-rice',noodle:'steaming-bowl',soup:'pot-of-food',grill:'oden',egg:'egg',fruit:'red-apple',banana:'banana',melon:'watermelon',drink:'bubble-tea',coffee:'hot-beverage',can:'cup-with-straw',beer:'beer-mug',chicken:'poultry-leg',fish:'fish',salad:'green-salad',bread:'bread',fries:'french-fries',pot:'pot-of-food',milk:'glass-of-milk'};
