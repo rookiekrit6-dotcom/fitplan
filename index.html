@@ -197,6 +197,7 @@ details.day>summary::-webkit-details-marker{display:none}
 details.day[open]>summary{margin-bottom:6px}
 .todaybig .fg{width:84px;height:84px}
 .gobtn{width:100%;font-size:18px;min-height:54px;margin:6px 0 4px}
+.fi.im{padding:2px;background:light-dark(#fbefd2,#2b2116)}.fi.im img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 </style>
 </head>
 <body>
@@ -371,6 +372,7 @@ details.day[open]>summary{margin-bottom:6px}
   <li>เมนูยอดนิยมบางอย่าง เช่น ชานมไข่มุก ส้มตำ หมูกระทะ <b>ไม่ได้ใส่ไว้</b> เพราะแต่ละแหล่งให้ตัวเลขต่างกันมาก (เช่น ส้มตำมีตั้งแต่ราว 35 ถึง 250 kcal ต่อจาน) ถ้ากินให้ดูฉลากหรือเพิ่มเมนูเอง</li><li><b>วัตถุดิบในสูตรทำเอง</b> — USDA FoodData Central (SR Legacy มีรหัส FDC กำกับ), ตาราง INMU ม.มหิดล และรายการอาหารแลกเปลี่ยน ศิริราช ทุกรายการผ่านการเช็กว่าโปรตีน×4 + ไขมัน×9 + คาร์บ×4 ใกล้กับพลังงานที่ระบุ รายการที่ไม่ผ่าน (เช่น หมูสันในในบางแหล่ง) ไม่ได้ใส่ไว้ <a href="https://fdc.nal.usda.gov/">fdc.nal.usda.gov</a></li></ul>
   <h3>ออกกำลังกาย</h3><ul>
   <li><b>2024 Adult Compendium of Physical Activities</b> (Herrmann และคณะ, Journal of Sport and Health Science, 2024) ใช้ค่า MET ตามรหัสที่แสดงในคลังท่า ท่าที่ไม่มีในตารางโดยตรง (ย่ำเท้า ก้าวแตะข้าง ชกลม นั่งพิงกำแพง) ใช้รหัสที่ใกล้เคียงที่สุด และเลือกค่าต่ำไว้ก่อน <a href="https://pacompendium.com/">pacompendium.com</a></li>
+  <li><b>รูปอาหาร 3D</b>: Fluent Emoji โดย Microsoft (สัญญาอนุญาต MIT ใช้ฟรี) — <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noopener">github.com/microsoft/fluentui-emoji</a> รูปเป็นภาพประกอบเท่านั้น ปริมาณจริงดูตามหน่วยที่เขียนไว้</li>
   <li>แคลอรี่ที่เผา = MET × 3.5 × น้ำหนักตัว (กก.) ÷ 200 ต่อนาที ในตารางคิดเวลาพักระหว่างท่าแล้ว (คูณ 0.75) สำหรับคนน้ำหนักมาก สูตรนี้อาจคำนวณได้สูงกว่าจริงเล็กน้อย</li></ul>
   <h3>การคำนวณแผน</h3><ul>
   <li>พลังงานพื้นฐาน (BMR) ใช้สูตร <b>Mifflin-St Jeor</b> (1990) คูณตัวคูณกิจกรรมประจำวัน 1.2 / 1.375 / 1.55</li>
@@ -517,7 +519,14 @@ fries:'<path class="y" d="M12 18l-2-12h3l2 12M17 18l-1-14h3v14M22 18l1-13h3l-2 1
 pot:'<path d="M14 9c-2-2 2-3 0-6M20 9c-2-2 2-3 0-6M26 9c-2-2 2-3 0-6"/><path d="M3 20h4M33 20h4"/><path class="f" d="M7 16h26v10a9 9 0 0 1-9 9h-8a9 9 0 0 1-9-9z"/><path class="y" d="M10 16c1-2 4-3 6-1 2-2 6-2 8 0 2-2 5-1 6 1z"/>',
 milk:'<path class="w" d="M12 13l4-7h8l4 7v22H12z"/><path class="f" d="M12 19h16v9H12z"/><path d="M12 13h16"/>'};
 const FN={rice:'ข้าว',plate:'จานข้าว',noodle:'เส้น',soup:'แกง/ซุป',grill:'ปิ้งย่าง',egg:'ไข่',fruit:'ผลไม้',banana:'กล้วย',melon:'แตงโม',drink:'ชา/นม',coffee:'กาแฟ',can:'น้ำอัดลม',beer:'เบียร์',chicken:'ไก่',fish:'ปลา',salad:'ผัก/ยำ',bread:'ขนม/แป้ง',fries:'ของทอด',pot:'หม้อ/กระทะ',milk:'นม'};
-const fic=c=>`<span class="fi" aria-hidden="true"><svg viewBox="0 0 40 40">${FI[c]||FI.plate}</svg></span>`;
+
+// รูปอาหาร 3D: Fluent Emoji (Microsoft, MIT License) เก็บในโฟลเดอร์ food/
+const EMI=['cooked-rice','rice-ball','bowl-with-spoon','spaghetti','steaming-bowl','bread','ear-of-corn','roasted-sweet-potato','banana','red-apple','tangerine','glass-of-milk','glass-of-milk','glass-of-milk','fish','shrimp','egg','pouring-liquid','coconut','peanuts','hot-pepper','shallow-pan-of-food','leafy-green','garlic','broccoli','bell-pepper','cooking','poultry-leg','cut-of-meat','curry-rice','green-salad','cooking','cooking','eggplant','meat-on-bone','curry-rice','curry-rice','curry-rice','pot-of-food','curry-rice','pot-of-food','pot-of-food','fried-shrimp','spaghetti','steaming-bowl','spaghetti','spaghetti','spaghetti','steaming-bowl','steaming-bowl','oden','fish-cake-with-swirl','dumpling','pot-of-food','bowl-with-spoon','pot-of-food','pot-of-food','leafy-green','fondue','fondue','fondue','spaghetti','spaghetti','spaghetti','cucumber','fish','fish','oyster'];
+const EM=Object.fromEntries(FD.map((f,i)=>[f[0],EMI[i]]));
+const EMK=FD.map((f,i)=>[f[0].replace(/\s*\(.*?\)/g,'').trim(),EMI[i]]).sort((a,b)=>b[0].length-a[0].length);
+const CK={rice:'cooked-rice',plate:'curry-rice',noodle:'steaming-bowl',soup:'pot-of-food',grill:'oden',egg:'egg',fruit:'red-apple',banana:'banana',melon:'watermelon',drink:'bubble-tea',coffee:'hot-beverage',can:'cup-with-straw',beer:'beer-mug',chicken:'poultry-leg',fish:'fish',salad:'green-salad',bread:'bread',fries:'french-fries',pot:'pot-of-food',milk:'glass-of-milk'};
+const emOf=(n,c)=>{if(n){if(EM[n])return EM[n];for(const [k,v] of EMK)if(k.length>2&&n.includes(k))return v}return CK[c]};
+const fic=(c,n)=>{const e=emOf(n,c);return e?`<span class="fi im" aria-hidden="true"><img src="food/${e}.webp" alt="" loading="lazy" decoding="async" width="56" height="56"></span>`:`<span class="fi" aria-hidden="true"><svg viewBox="0 0 40 40">${FI[c]||FI.plate}</svg></span>`};
 
 // ไอคอน UI (viewBox 24)
 const UI={target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle class="f" cx="12" cy="12" r="1.8"/>',
@@ -718,7 +727,7 @@ const allFood=()=>[...S.custom,...FD];
 function renderFoodList(){
   const q=$('fq').value.trim();
   const list=allFood().filter(f=>!q||f[0].includes(q)).slice(0,60);
-  $('flist').innerHTML=list.length?list.map(f=>{const bd=bad(f[5]);return `<button type="button" class="ftile${bd.length?' bad':''}" data-f="${esc(f[0])}" title="${esc(f[0])} · ${fmt(f[1])} kcal / ${esc(f[2])} · ที่มา: ${SRC[f[4]]||'ใส่เอง'}${bd.length?' · มี'+bd.map(k=>AN[k]).join(', '):''}">${fic(f[3])}<span>${esc(f[0])}</span><b>${fmt(f[1])}</b><small>kcal / ${esc(f[2])}</small>${bd.length?`<small style="color:#ff8a80">⚠ มีที่คุณแพ้</small>`:''}</button>`}).join(''):'<p class="mut">ไม่เจอเมนูนี้ เพิ่มเองได้ด้านล่าง</p>';
+  $('flist').innerHTML=list.length?list.map(f=>{const bd=bad(f[5]);return `<button type="button" class="ftile${bd.length?' bad':''}" data-f="${esc(f[0])}" title="${esc(f[0])} · ${fmt(f[1])} kcal / ${esc(f[2])} · ที่มา: ${SRC[f[4]]||'ใส่เอง'}${bd.length?' · มี'+bd.map(k=>AN[k]).join(', '):''}">${fic(f[3],f[4]==='U'?'':f[0])}<span>${esc(f[0])}</span><b>${fmt(f[1])}</b><small>kcal / ${esc(f[2])}</small>${bd.length?`<small style="color:#ff8a80">⚠ มีที่คุณแพ้</small>`:''}</button>`}).join(''):'<p class="mut">ไม่เจอเมนูนี้ เพิ่มเองได้ด้านล่าง</p>';
 }
 function renderEaten(){
   const d=$('fd').value||today(),L=S.foods[d]||[];
@@ -727,7 +736,7 @@ function renderEaten(){
   const pc=Math.min(1,sum/target),R=74,C=2*Math.PI*R,col=left<0?'#e5484d':'url(#rg)';
   $('fstats').innerHTML=`<div class="card" style="grid-column:1/-1;text-align:center"><div class="ring"><svg viewBox="0 0 170 170" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc8a"/><stop offset="1" stop-color="#b8862d"/></linearGradient></defs><circle cx="85" cy="85" r="${R}" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="85" cy="85" r="${R}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*pc} ${C}"/></svg><div class="rv"><b>${fmt(Math.abs(left))}</b><span>${left>=0?'kcal ยังกินได้':'kcal เกินเป้า'}</span></div></div><div class="mut">กินแล้ว ${fmt(sum)} / เป้า ${fmt(target)} kcal</div></div>`;
   $('fbar').style.width=Math.min(100,sum/target*100)+'%';$('fbar').style.background=left<0?'var(--bad)':'var(--c)';
-  $('eaten').innerHTML=L.length?L.map((x,i)=>`<div class="it"><div class="l">${fic(x.c||(allFood().find(f=>f[0]===x.n)||[])[3])}<div>${esc(x.n)}<div class="k">${fmt(x.k)} × ${x.q} = ${fmt(x.k*x.q)} kcal</div></div></div><div style="display:flex;gap:6px"><button class="btn sm ghost" data-q="${i}" data-dq="-0.5" aria-label="ลด">−</button><button class="btn sm ghost" data-q="${i}" data-dq="0.5" aria-label="เพิ่ม">+</button></div></div>`).join(''):'<p class="mut">ยังไม่ได้บันทึก แตะรูปอาหารเพื่อเพิ่ม</p>';
+  $('eaten').innerHTML=L.length?L.map((x,i)=>`<div class="it"><div class="l">${fic(x.c||(allFood().find(f=>f[0]===x.n)||[])[3],EM[x.n]?x.n:'')}<div>${esc(x.n)}<div class="k">${fmt(x.k)} × ${x.q} = ${fmt(x.k*x.q)} kcal</div></div></div><div style="display:flex;gap:6px"><button class="btn sm ghost" data-q="${i}" data-dq="-0.5" aria-label="ลด">−</button><button class="btn sm ghost" data-q="${i}" data-dq="0.5" aria-label="เพิ่ม">+</button></div></div>`).join(''):'<p class="mut">ยังไม่ได้บันทึก แตะรูปอาหารเพื่อเพิ่ม</p>';
 }
 $('flist').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const n=b.dataset.f;b.animate&&b.animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:180});const f=allFood().find(x=>x[0]===n);const d=$('fd').value||today();(S.foods[d]||(S.foods[d]=[])).push({n:f[0],k:f[1],q:1,c:f[3]});save();renderEaten()});
 $('eaten').addEventListener('click',e=>{const i=e.target.dataset.q;if(i===undefined)return;const d=$('fd').value||today(),L=S.foods[d];L[i].q=Math.round((L[i].q+ +e.target.dataset.dq)*2)/2;if(L[i].q<=0)L.splice(i,1);save();renderEaten()});
@@ -803,7 +812,7 @@ function renderMenu(){
   $('mstyle').value=MP.st||'';
   const t=mTarget(),tot=MP.p.reduce((a,i)=>a+(i>=0?ML[i][1]:0),0);
   $('msum').textContent=`รวมทั้งวัน ${fmt(tot)} kcal จากเป้า ${fmt(t)} kcal · เหลือไว้ ${fmt(Math.max(0,t-tot))} kcal สำหรับเครื่องปรุงหรือของว่างเพิ่ม`;
-  $('mday').innerHTML=SL.map(([k,n,r],j)=>{const m=ML[MP.p[j]];if(!m)return `<div class="card day slot"><h3>${n}</h3><p class="mut">ไม่มีเมนูที่ไม่มีสารที่คุณแพ้ในมื้อนี้ ลองเปลี่ยนสไตล์ หรือเพิ่มเมนูเองในบันทึกอาหาร</p></div>`;return `<div class="card day slot"><h3>${n}<span class="mut">เป้า ~${fmt(t*r)} kcal</span></h3><div class="it"><div class="l">${fic(m[2])}<div>${m[0]}<div class="k">${fmt(m[1])} kcal · ${m[6].split('').map(c=>SRC[c]).join(' + ')}</div>${m[5]?`<span class="tip">${m[5]}</span>`:''}${m[7]?`<div class="k">มักมี: ${m[7].split(' ').map(k=>AN[k]).join(', ')}</div>`:''}</div></div></div><button class="btn sm ghost" data-sw="${j}">เปลี่ยนเมนูนี้</button></div>`}).join('');
+  $('mday').innerHTML=SL.map(([k,n,r],j)=>{const m=ML[MP.p[j]];if(!m)return `<div class="card day slot"><h3>${n}</h3><p class="mut">ไม่มีเมนูที่ไม่มีสารที่คุณแพ้ในมื้อนี้ ลองเปลี่ยนสไตล์ หรือเพิ่มเมนูเองในบันทึกอาหาร</p></div>`;return `<div class="card day slot"><h3>${n}<span class="mut">เป้า ~${fmt(t*r)} kcal</span></h3><div class="it"><div class="l">${fic(m[2],m[0])}<div>${m[0]}<div class="k">${fmt(m[1])} kcal · ${m[6].split('').map(c=>SRC[c]).join(' + ')}</div>${m[5]?`<span class="tip">${m[5]}</span>`:''}${m[7]?`<div class="k">มักมี: ${m[7].split(' ').map(k=>AN[k]).join(', ')}</div>`:''}</div></div></div><button class="btn sm ghost" data-sw="${j}">เปลี่ยนเมนูนี้</button></div>`}).join('');
 }
 const drawAlg=()=>{$('alg').innerHTML=ALG.map(([k,n])=>`<button type="button" data-a="${k}" aria-pressed="${S.allergy.includes(k)}">${n}</button>`).join('');
   $('mwarn').innerHTML=S.allergy.length?`<b>คุณแพ้:</b> ${S.allergy.map(k=>AN[k]).join(', ')} — เมนูแนะนำตัดเมนูที่สูตรทั่วไปมักมีสิ่งนี้ออกแล้ว แต่แต่ละร้านใส่ไม่เหมือนกัน และอาจปนเปื้อนจากอุปกรณ์ครัว <b>ถ้าแพ้รุนแรงต้องถามร้านทุกครั้ง</b> และพกยาตามที่แพทย์สั่ง`:'ยังไม่ได้ตั้งค่าแพ้อาหาร ตั้งได้ที่แท็บแผนลดน้ำหนัก'};
@@ -811,7 +820,7 @@ $('alg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 $('mgen').onclick=genMenu;$('mstyle').onchange=genMenu;
 $('mday').addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b)return;const j=+b.dataset.sw;MP.p[j]=pickSlot(SL[j][0],mTarget()*SL[j][2],MP.st,MP.p[j],MP.p)??MP.p[j];S.menu=MP;save();renderMenu()});
 $('msave').onclick=()=>{const d=today();const L=S.foods[d]||(S.foods[d]=[]);MP.p.forEach(i=>{if(i>=0)L.push({n:ML[i][0],k:ML[i][1],q:1,c:ML[i][2]})});save();renderEaten();renderProgress();$('msave').textContent='บันทึกแล้ว ✓';setTimeout(()=>$('msave').textContent='บันทึกทั้งวันลงบันทึกอาหาร',2000)};
-$('swaps').innerHTML=SW.map(w=>`<div class="card"><div class="it" style="border:0;padding:0"><div class="l">${fic(w[2])}<div><b>อยากกิน ${w[0]}</b><div class="k">${fmt(w[1])} kcal</div></div></div></div><p style="margin:10px 0 4px">เปลี่ยนเป็น <b>${w[3]}</b></p><span class="tip">ประหยัด ~${fmt(w[1]-w[4])} kcal</span></div>`).join('');
+$('swaps').innerHTML=SW.map(w=>`<div class="card"><div class="it" style="border:0;padding:0"><div class="l">${fic(w[2],w[0])}<div><b>อยากกิน ${w[0]}</b><div class="k">${fmt(w[1])} kcal</div></div></div></div><p style="margin:10px 0 4px">เปลี่ยนเป็น <b>${w[3]}</b></p><span class="tip">ประหยัด ~${fmt(w[1]-w[4])} kcal</span></div>`).join('');
 
 // ---------- น้ำ ----------
 S.water=S.water||{};
