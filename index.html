@@ -187,10 +187,11 @@ details.info{display:inline-block}details.info>summary{font-size:14px}details.in
 .ftile b{font:700 15px Prompt,sans-serif;color:var(--gold)}.ftile small{color:var(--mut);font-size:12px}
 .ftile.bad{opacity:.55;border-style:dashed}
 .ring{display:grid;place-items:center;position:relative;width:170px;height:170px;margin:0 auto 6px}
+@media(max-width:600px){.ring{width:140px;height:140px}.ring .rv b{font-size:28px}}
 .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .ring .rv{text-align:center}.ring .rv b{display:block;font:700 34px/1 Prompt,sans-serif;color:var(--gold)}.ring .rv span{font-size:13px;color:var(--mut)}
 /* วันอื่นแบบพับ */
-@media(max-width:820px){#plan .grid>div:last-child,#food .grid>div:last-child{order:-1}}
+@media(max-width:820px){#plan .grid>div:last-child{order:-1}}
 details.day>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center;font:600 17px Prompt,sans-serif;min-height:40px}
 details.day>summary::-webkit-details-marker{display:none}
 details.day[open]>summary{margin-bottom:6px}
@@ -258,9 +259,10 @@ details.day[open]>summary{margin-bottom:6px}
 </section>
 
 <section class="view" id="food">
+  <div class="stats" id="fstats" style="margin-bottom:14px"></div>
   <div class="grid">
     <div class="card">
-      <h2>เพิ่มอาหาร</h2>
+      <h2>แตะเพื่อเพิ่ม</h2>
       <label for="fd">วันที่</label><input id="fd" type="date">
       <label for="fq">ค้นหาเมนู</label><input id="fq" placeholder="เช่น กะเพรา ก๋วยเตี๋ยว นม">
       <div class="fgrid" id="flist" style="margin-top:8px"></div>
@@ -272,7 +274,6 @@ details.day[open]>summary{margin-bottom:6px}
       </details>
     </div>
     <div>
-      <div class="stats" id="fstats"></div>
       <div class="card"><h3>กินวันนี้</h3><div class="bar" hidden><i id="fbar"></i></div><div id="eaten"></div></div>
       <div class="card" style="margin-top:14px"><h3>น้ำดื่มวันนี้</h3><div class="glass" id="water"></div><div class="mut" id="wsum"></div></div>
       <p class="mut">แคลอรี่เป็นค่าประมาณต่อ 1 ที่/จานทั่วไป ร้านจริงอาจต่างได้ ±20%</p>
@@ -602,7 +603,8 @@ function renderPlan(){
     ['',Math.round(c.p.w*0.8)+' ก.','โปรตีนขั้นต่ำต่อวัน (0.8 ก./กก.)','check'],
     ['',c.days+' วัน','เหลือถึงวันเป้าหมาย','cal']
   ],tile=([k,b,s,i])=>`<div class="st ${k}">${ui(i)}<b>${b}</b><span>${s}</span></div>`,HI=[0,4,7];
-  $('phero').innerHTML=HI.map(i=>{const t=[...ST[i]];t[0]=i===0?'hi':'';return tile(t)}).join('');
+  const HL={0:'kcal ต่อวัน',4:'ลดต่อสัปดาห์',7:'วันที่เหลือ'};
+  $('phero').innerHTML=HI.map(i=>{const t=[...ST[i]];t[0]=i===0?'hi':'';t[2]=HL[i];if(i===7)t[1]=String(t[1]).replace(' วัน','');return tile(t)}).join('');
   $('pstats').innerHTML=ST.filter((_,i)=>!HI.includes(i)).map(tile).join('');
   let n='';
   if(c.lose<=0) n=`<div class="note good">น้ำหนักเป้าหมายไม่ต่ำกว่าตอนนี้ กินประมาณ ${fmt(c.tdee+c.exAvg)} kcal/วัน เพื่อรักษาน้ำหนัก</div>`;
@@ -701,7 +703,7 @@ function renderEx(){
   $('week').innerHTML=order.map(di=>{const d=wk[di],isT=di===td,tl=isT?' <span class="tag">วันนี้</span>':'';
     const wrap=(sum,body)=>isT?`<div class="card day today todaybig" id="day-${di}"><h3>${sum}</h3>${body}</div>`:`<details class="card day" id="day-${di}"><summary>${sum}</summary>${body}</details>`;
     const mv=id=>{const m=M[id];return `<div class="mv"><input type="checkbox" data-id="${d.n}:${id}" ${done.includes(d.n+':'+id)?'checked':''} aria-label="${m[1]}">${fig(id)}<div><div class="t">${m[1]} <span class="tag">${m[2]}</span></div><div class="mut">${m[4]}</div><details><summary>วิธีทำ</summary><ol>${m[5].map(x=>`<li>${x}</li>`).join('')}</ol></details></div></div>`};
-    if(d.rest)return wrap(`<span>${d.n}${tl}</span><span class="mut">วันพัก</span>`,`<p class="mut">เดินเล่น 20–30 นาที + ยืดเบา ๆ</p>${d.list.map(mv).join('')}`);
+    if(d.rest)return wrap(`<span>${d.n}${tl}</span><span class="mut">วันพัก</span>`,`<button class="btn ${isT?'gobtn':'sm'}" data-go="${di}" style="${isT?'':'margin:8px 0'}">${ui('play')}ยืดเหยียด 9 นาที</button><p class="mut">วันพัก: เดินเล่น 20–30 นาที + ยืดเบา ๆ</p>${d.list.map(mv).join('')}`);
     const avg=d.list.reduce((s,id)=>s+M[id][3],0)/d.list.length;
     const k=kcal(4.8,5)+kcal(avg*.75,d.main)+kcal(2.3,5);
     return wrap(`<span>${d.n}${tl}</span><span class="mut">${d.focus} · ~${fmt(k)} kcal</span>`,`<button class="btn ${isT?'gobtn':'sm'}" data-go="${di}" style="${isT?'':'margin:8px 0'}">${ui('play')}เริ่มจับเวลา ${d.main+10} นาที</button><details class="info"><summary>ⓘ วิธีเล่น</summary><p class="mut">วอร์ม 5 นาที · ทำวงจร ${d.rounds} รอบ ใน ${d.main} นาที พักระหว่างท่า 15–30 วิ · คูลดาวน์ 5 นาที</p></details>${d.list.map(mv).join('')}<div class="mut" style="margin-top:8px">คูลดาวน์</div>${d.cool.map(mv).join('')}`);
@@ -961,6 +963,7 @@ function beep(f,ms){try{const A=window._ac||(window._ac=new (window.AudioContext
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';speechSynthesis.speak(u)}catch(e){}}
 function startTimer(di){
   const d=buildWeek()[di],lvl=+$('lvl').value,work=[30,40,45][lvl-1]+5*progStep(),rest=[20,15,15][lvl-1],seq=[];
+  if(d.rest){seq.push({id:$('soft').checked?'step':'march',t:60,ph:'วอร์มอัพ'});MV.filter(m=>m[2]==='ยืดเหยียด').forEach(m=>seq.push({id:m[0],t:60,ph:'ยืดเหยียด'}));d.list=[];d.cool=MV.filter(m=>m[2]==='ยืดเหยียด').map(m=>m[0]);T={d,seq,i:-1,left:0,run:true,kc:0};$('tm').hidden=false;$('tmp').textContent='หยุดพัก';next();T.iv=setInterval(tick,1000);return}
   seq.push({id:$('soft').checked?'step':'march',t:60,ph:'วอร์มอัพ'},{id:'s_shoulder',t:30,ph:'วอร์มอัพ'});
   for(let r=1;r<=d.rounds;r++)d.list.forEach((id,k)=>{seq.push({id,t:work,ph:`รอบ ${r}/${d.rounds}`});if(!(r===d.rounds&&k===d.list.length-1))seq.push({id:d.list[(k+1)%d.list.length],t:rest,ph:'พัก',rest:1})});
   d.cool.forEach(id=>seq.push({id,t:30,ph:'คูลดาวน์'}));
