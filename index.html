@@ -646,7 +646,7 @@ function drawChart(){
   const L=W<520?34:44,R=14,T=16,B=30,X=d=>L+d/maxD*(W-L-R),Y=w=>T+(hi-w)/(hi-lo)*(H-T-B);
   let s='';const steps=W<520?3:5;
   for(let i=0;i<=steps;i++){const w=lo+(hi-lo)*i/steps;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(w)}" y2="${Y(w)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(w)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${w.toFixed(0)}</text>`}
-  for(let i=0;i<=steps;i++){const d=Math.round(maxD*i/steps);s+=`<text x="${X(d)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mut)">วัน ${d}</text>`}
+  for(let i=0;i<=steps;i++){const d=Math.round(maxD*i/steps);s+=`<text x="${X(d)}" y="${H-8}" text-anchor="${i===0?"start":i===steps?"end":"middle"}" font-size="12" fill="var(--mut)">วัน ${d}</text>`}
   s+=`<path d="M${X(0)} ${Y(c.p.w)} L${X(c.endD)} ${Y(c.p.goal)} L${X(c.endD)} ${H-B} L${X(0)} ${H-B}Z" fill="#e6c065" opacity=".12"/>`;
   s+=`<line x1="${X(0)}" y1="${Y(c.p.w)}" x2="${X(c.endD)}" y2="${Y(c.p.goal)}" stroke="#e6c065" stroke-width="3" stroke-dasharray="8 6"/>`;
   s+=`<circle cx="${X(c.endD)}" cy="${Y(c.p.goal)}" r="7" fill="#f6dc8a" stroke="#120e09" stroke-width="2"/>`;
@@ -1023,14 +1023,14 @@ let OS=1,OA=[...(S.allergy||[])];
 const obShow=()=>{document.querySelectorAll('#ob section').forEach(x=>x.hidden=+x.dataset.s!==OS);$('obstep').textContent=`ขั้นที่ ${OS} จาก 3`;$('o_back').style.visibility=OS>1?'visible':'hidden';$('o_next').textContent=OS<3?'ถัดไป':'เริ่มแผนเลย';$('o_err').textContent='';
   $('o_alg').innerHTML=ALG.map(([k,n])=>`<button type="button" data-a="${k}" aria-pressed="${OA.includes(k)}">${n}</button>`).join('');if(OS===2)obHint()};
 function obHint(){const w=+$('o_w').value,g=+$('o_goal').value;if(!(w>0)||!(g>0)||g>=w){$('o_hint').textContent='';return}
-  const sx=$('o_sex').value,ag=+$('o_age').value||30,hh=+$('o_h').value||170,tdee=(10*w+6.25*hh-5*ag+(sx==='m'?5:-161))*(+$('o_act').value||1.2),fl=sx==='m'?1500:1200,maxDef=Math.max(1,Math.min(1000,w*11,tdee-fl)),d=Math.ceil((w-g)*7700/maxDef);$('o_hint').innerHTML=`ลด ${(w-g).toFixed(1)} กก. ให้ปลอดภัย ควรใช้อย่างน้อย <b>${d} วัน</b> (ลดไม่เกิน 1% ของน้ำหนักตัวต่อสัปดาห์ และกินไม่ต่ำกว่า ${fmt(fl)} kcal/วัน) <button class="btn sm ghost" type="button" id="o_use">ใช้ ${Math.max(d,30)} วัน</button>`;$('o_use').onclick=()=>{$('o_days').value=Math.max(d,30)}}
+  const sx=$('o_sex').value,ag=+$('o_age').value||30,hh=+$('o_h').value||170,tdee=(10*w+6.25*hh-5*ag+(sx==='m'?5:-161))*(+$('o_act').value||1.2),fl=sx==='m'?1500:1200,maxDef=Math.max(1,Math.min(1000,w*11,tdee-fl)),d=Math.ceil((w-g)*7700/maxDef);$('o_hint').dataset.d=Math.max(d,30);$('o_hint').innerHTML=`ลด ${(w-g).toFixed(1)} กก. ให้ปลอดภัย ควรใช้อย่างน้อย <b>${d} วัน</b> (ลดไม่เกิน 1% ของน้ำหนักตัวต่อสัปดาห์ และกินไม่ต่ำกว่า ${fmt(fl)} kcal/วัน) <button class="btn sm ghost" type="button" id="o_use">ใช้ ${Math.max(d,30)} วัน</button>`;$('o_use').onclick=()=>{$('o_days').value=Math.max(d,30)}}
 ['o_w','o_goal','o_act'].forEach(i=>$(i).addEventListener('input',obHint));
 $('o_alg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.a;OA=OA.includes(k)?OA.filter(x=>x!==k):[...OA,k];b.setAttribute('aria-pressed',OA.includes(k))});
 const inR=(v,[a,b])=>v!==''&&isFinite(+v)&&+v>=a&&+v<=b;
 $('o_back').onclick=()=>{if(OS>1){OS--;obShow()}};
 $('o_next').onclick=()=>{
   if(OS===1){const bad=['o_age','o_h','o_w'].filter((i,j)=>!inR($(i).value,[LIM.age,LIM.h,LIM.w][j]));if(bad.length){$('o_err').textContent=+$('o_age').value>0&&+$('o_age').value<18?'อายุต่ำกว่า 18 ปี ควรให้แพทย์หรือนักกำหนดอาหารวางแผนให้ครับ':'กรอกอายุ (18–100) ส่วนสูง (120–230 ซม.) และน้ำหนัก (30–300 กก.) ให้ครบ';return}}
-  if(OS===2){if(!inR($('o_goal').value,LIM.goal)||!inR($('o_days').value,LIM.days)){$('o_err').textContent='กรอกน้ำหนักเป้าหมาย และจำนวนวัน (7–1,095 วัน)';return}}
+  if(OS===2){if(!inR($('o_goal').value,LIM.goal)||!inR($('o_days').value,LIM.days)){$('o_err').textContent='กรอกน้ำหนักเป้าหมาย และจำนวนวัน (7–1,095 วัน)';return}const sd=+($('o_hint').dataset.d||0);if(sd&&+$('o_days').value<sd&&!$('ob').dataset.warned){$('ob').dataset.warned=1;$('o_err').textContent='จำนวนวันน้อยเกินไปสำหรับการลดอย่างปลอดภัย ปรับเป็น '+sd+' วันให้แล้ว (กด "ถัดไป" อีกครั้งถ้าจะใช้ค่านี้)';$('o_days').value=sd;return}}
   if(OS<3){OS++;obShow();return}
   [['sex','o_sex'],['age','o_age'],['h','o_h'],['w','o_w'],['goal','o_goal'],['days','o_days'],['act','o_act'],['lvl','o_lvl'],['dpw','o_dpw']].forEach(([a,b])=>$(a).value=$(b).value);
   $('soft').checked=$('o_soft').checked;$('start').value=today();S.allergy=OA;S.onboarded=true;
