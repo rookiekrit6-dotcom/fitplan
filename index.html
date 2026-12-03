@@ -261,6 +261,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
  #food{padding-bottom:70px}
  #toast{bottom:calc(136px + env(safe-area-inset-bottom))}
 }
+#tmfig{position:relative}#tmfig.rest .fg{opacity:.5;filter:saturate(.6)}
+#tmfig.rest::after{content:'พัก';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#3a9bdc;color:#fff;font:700 26px Prompt,sans-serif;padding:8px 26px;border-radius:999px;box-shadow:0 6px 20px #0008}
+.tmsum{margin:8px 2px 4px;font-size:14px}
 #mday{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .pics{display:flex;gap:10px}
 .pics .fi{width:auto;flex:1 1 0;max-width:180px;height:auto;aspect-ratio:1;border-radius:16px}
@@ -780,7 +783,7 @@ const pick=(arr,i,n)=>Array.from({length:n},(_,k)=>arr[(i*n+k)%arr.length]);
 function buildWeek(){
   const lvl=+$('lvl').value,dpw=+$('dpw').value,min=+$('min').value;
   const soft=$('soft').checked,ok=m=>!soft||!HARD.has(m[0]);
-  const cardio=MV.filter(m=>m[2]==='คาร์ดิโอ'&&(lvl>1||m[3]<9)&&ok(m)).map(m=>m[0]);
+  const cardio=MV.filter(m=>m[2]==='คาร์ดิโอ'&&(lvl>1||m[3]<7)&&ok(m)).map(m=>m[0]);
   const str=MV.filter(m=>m[2]!=='คาร์ดิโอ'&&m[2]!=='ยืดเหยียด'&&ok(m)&&(soft||m[0]!=='chair')).map(m=>m[0]);
   const st=MV.filter(m=>m[2]==='ยืดเหยียด').map(m=>m[0]);
   const sv=$('start').value,sw=sv?(new Date(sv+'T00:00').getDay()+6)%7:0;
@@ -795,26 +798,38 @@ function buildWeek(){
   });
 }
 const kcal=(met,min)=>met*3.5*(+$('w').value||70)/200*min;
-function exKcalWeek(){
-  return buildWeek().filter(d=>!d.rest).reduce((a,d)=>{
-    const avg=d.list.reduce((s,id)=>s+M[id][3],0)/d.list.length;
-    return a+kcal(4.8,5)+kcal(avg*0.75,d.main)+kcal(2.3,5);
-  },0);
+const LREST=60;
+function planDay(d){
+  const seq=[],lvl=+$('lvl').value,warm=$('soft').checked?'step':'march';
+  if(d.rest){seq.push({id:warm,t:60,ph:'วอร์มอัพ'});MV.filter(m=>m[2]==='ยืดเหยียด').forEach(m=>seq.push({id:m[0],t:60,ph:'ยืดเหยียด'}));}
+  else{
+    const work=[30,40,45][lvl-1]+5*progStep(),rest=[20,15,15][lvl-1],n=d.list.length,target=(+$('min').value||30)*60,fixed=90+d.cool.length*30,rt=n*work+(n-1)*rest;
+    const R=Math.max(1,Math.min(10,Math.round((target-fixed+LREST)/(rt+LREST))));
+    seq.push({id:warm,t:60,ph:'วอร์มอัพ'},{id:'s_shoulder',t:30,ph:'วอร์มอัพ'});
+    for(let r=1;r<=R;r++)d.list.forEach((id,k)=>{seq.push({id,t:work,ph:`รอบ ${r}/${R}`,w:1});if(k<n-1)seq.push({id:d.list[k+1],t:rest,ph:'พัก',rest:1});else if(r<R)seq.push({id:d.list[0],t:LREST,ph:'พักยาว · จิบน้ำ',rest:1})});
+    d.cool.forEach(id=>seq.push({id,t:30,ph:'คูลดาวน์'}));
+    Object.assign(d,{work,restS:rest,R});
+  }
+  const secs=seq.reduce((a,x)=>a+x.t,0),kc=seq.reduce((a,x)=>a+(x.rest?0:kcal(M[x.id][3],x.t/60)),0);
+  return {seq,secs,kc};
 }
+function exKcalWeek(){return buildWeek().filter(d=>!d.rest).reduce((a,d)=>a+planDay(d).kc,0)}
 function renderEx(){
   const wk=buildWeek(),t=today(),done=S.done[t]||[];
   const td=(new Date().getDay()+6)%7;
   const order=[td,...[0,1,2,3,4,5,6].filter(i=>i!==td)];
   $('week').innerHTML=order.map(di=>{const d=wk[di],isT=di===td,tl=isT?' <span class="tag">วันนี้</span>':'';
     const wrap=(sum,body)=>isT?`<div class="card day today todaybig" id="day-${di}"><h3>${sum}</h3>${body}</div>`:`<details class="card day" id="day-${di}"><summary>${sum}</summary>${body}</details>`;
-    const mv=id=>{const m=M[id];return `<div class="mv"><input type="checkbox" data-id="${d.n}:${id}" ${done.includes(d.n+':'+id)?'checked':''} aria-label="${m[1]}">${fig(id)}<div><div class="t">${m[1]} <span class="tag">${m[2]}</span></div><div class="mut">${m[4]}</div><details data-mv="${id}"><summary>วิธีทำ</summary><div class="dv"></div><ol>${m[5].map(x=>`<li>${x}</li>`).join('')}</ol></details></div></div>`};
-    if(d.rest)return wrap(`<span>${d.n}${tl}</span><span class="mut">วันพัก</span>`,`<button class="btn ${isT?'gobtn':'sm'}" data-go="${di}" style="${isT?'':'margin:8px 0'}">${ui('play')}ยืดเหยียด 9 นาที</button><p class="mut">วันพัก: เดินเล่น 20–30 นาที + ยืดเบา ๆ</p>${d.list.map(mv).join('')}`);
+    const P=planDay(d),cs=new Set(d.cool||[]);
+    const dose=id=>d.rest?'ค้าง 60 วิ':cs.has(id)&&!d.list.includes(id)?'คูลดาวน์ 30 วิ':`ทำ ${d.work} วิ × ${d.R} รอบ`;
+    const mv=id=>{const m=M[id];return `<div class="mv"><input type="checkbox" data-id="${d.n}:${id}" ${done.includes(d.n+':'+id)?'checked':''} aria-label="${m[1]}">${fig(id)}<div><div class="t">${m[1]} <span class="tag">${m[2]}</span></div><div class="mut">${dose(id)}</div><details data-mv="${id}"><summary>วิธีทำ</summary><div class="dv"></div><p class="mut">ถ้าทำเองไม่ใช้ตัวจับเวลา: ${m[4]}</p><ol>${m[5].map(x=>`<li>${x}</li>`).join('')}</ol></details></div></div>`};
+    if(d.rest)return wrap(`<span>${d.n}${tl}</span><span class="mut">วันพัก</span>`,`<button class="btn ${isT?'gobtn':'sm'}" data-go="${di}" style="${isT?'':'margin:8px 0'}">${ui('play')}ยืดเหยียด ${Math.round(P.secs/60)} นาที</button><p class="mut">วันพัก: เดินเล่น 20–30 นาที + ยืดเบา ๆ</p>${d.list.map(mv).join('')}`);
     const avg=d.list.reduce((s,id)=>s+M[id][3],0)/d.list.length;
-    const k=kcal(4.8,5)+kcal(avg*.75,d.main)+kcal(2.3,5);
-    return wrap(`<span>${d.n}${tl}</span><span class="mut">${d.focus} · ~${fmt(k)} kcal</span>`,`<button class="btn ${isT?'gobtn':'sm'}" data-go="${di}" style="${isT?'':'margin:8px 0'}">${ui('play')}เริ่มจับเวลา ${d.main+10} นาที</button><details class="info"><summary>ⓘ วิธีเล่น</summary><p class="mut">วอร์ม 5 นาที · ทำวงจร ${d.rounds} รอบ ใน ${d.main} นาที พักระหว่างท่า 15–30 วิ · คูลดาวน์ 5 นาที</p></details>${d.list.map(mv).join('')}<div class="mut" style="margin-top:8px">คูลดาวน์</div>${d.cool.map(mv).join('')}`);
+    const k=P.kc;
+    return wrap(`<span>${d.n}${tl}</span><span class="mut">${d.focus} · ~${fmt(k)} kcal</span>`,`<button class="btn ${isT?'gobtn':'sm'}" data-go="${di}" style="${isT?'':'margin:8px 0'}">${ui('play')}เริ่มจับเวลา ${Math.round(P.secs/60)} นาที</button><p class="mut tmsum">ท่าละ ${d.work} วิ · พักระหว่างท่า ${d.restS} วิ · ${d.R} รอบ${d.R>1?' · พักยาว 1 นาทีระหว่างรอบ':''}</p><details class="info"><summary>ⓘ วิธีเล่น</summary><p class="mut">วอร์มอัพ 1 นาทีครึ่ง → ทำท่าตามลำดับ ${d.list.length} ท่า วน ${d.R} รอบ (มีพักระหว่างท่า และพักยาวระหว่างรอบ) → คูลดาวน์ยืดเหยียด ${d.cool.length} ท่า ตัวจับเวลาบอกทุกช่วง ถ้าเหนื่อยกด "หยุดพัก" ได้ตลอด</p></details>${d.list.map(mv).join('')}<div class="mut" style="margin-top:8px">คูลดาวน์</div>${d.cool.map(mv).join('')}`);
   }).join('');
   const ps=progStep();
-  $('exsum').textContent=(ps?`ความหนักขั้นที่ ${ps}/2 (ทำท่านานขึ้น ${5*ps} วิ${ps?' และเพิ่ม 1 รอบ':''}) · `:'')+`ทั้งสัปดาห์เผาราว ${fmt(exKcalWeek())} kcal`;
+  $('exsum').textContent=(ps?`ความหนักขั้นที่ ${ps}/2 (ทำท่านานขึ้น ${5*ps} วิ) · `:'')+`ทั้งสัปดาห์เผาราว ${fmt(exKcalWeek())} kcal`;
 }
 $('week').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;const t=today();const a=S.done[t]||(S.done[t]=[]);e.target.checked?a.push(id):a.splice(a.indexOf(id),1);save()});
 
@@ -1102,35 +1117,47 @@ let arm=0;$('bkr').onclick=()=>{
 let T=null;
 function beep(f,ms){try{const A=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)());const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;o.connect(g);g.connect(A.destination);g.gain.setValueAtTime(.2,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+ms/1000);o.start();o.stop(A.currentTime+ms/1000)}catch(e){}}
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';speechSynthesis.speak(u)}catch(e){}}
+let WL=null;
+const wakeOn=async()=>{try{if('wakeLock' in navigator&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){}};
+const wakeOff=()=>{try{WL&&WL.release()}catch(e){}WL=null};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T&&!T.done)wakeOn()});
 function startTimer(di){
-  const d=buildWeek()[di],lvl=+$('lvl').value,work=[30,40,45][lvl-1]+5*progStep(),rest=[20,15,15][lvl-1],seq=[];
-  if(d.rest){seq.push({id:$('soft').checked?'step':'march',t:60,ph:'วอร์มอัพ'});MV.filter(m=>m[2]==='ยืดเหยียด').forEach(m=>seq.push({id:m[0],t:60,ph:'ยืดเหยียด'}));d.list=[];d.cool=MV.filter(m=>m[2]==='ยืดเหยียด').map(m=>m[0]);T={d,seq,i:-1,left:0,run:true,kc:0};$('tm').hidden=false;$('tmp').textContent='หยุดพัก';next();T.iv=setInterval(tick,1000);return}
-  seq.push({id:$('soft').checked?'step':'march',t:60,ph:'วอร์มอัพ'},{id:'s_shoulder',t:30,ph:'วอร์มอัพ'});
-  for(let r=1;r<=d.rounds;r++)d.list.forEach((id,k)=>{seq.push({id,t:work,ph:`รอบ ${r}/${d.rounds}`});if(!(r===d.rounds&&k===d.list.length-1))seq.push({id:d.list[(k+1)%d.list.length],t:rest,ph:'พัก',rest:1})});
-  d.cool.forEach(id=>seq.push({id,t:30,ph:'คูลดาวน์'}));
-  T={d,seq,i:-1,left:0,run:true,kc:0};$('tm').hidden=false;$('tmp').textContent='หยุดพัก';next();
-  T.iv=setInterval(tick,1000);
+  const d=buildWeek()[di],P=planDay(d);
+  T={d,seq:P.seq,i:-1,left:0,end:0,run:true,kc:0,did:new Set()};
+  $('tm').hidden=false;$('tmp').textContent='หยุดพัก';$('tms').hidden=$('tmx').hidden=false;wakeOn();
+  next(true);T.iv=setInterval(tick,250);
 }
-function next(){
+function credit(){const x=T.seq[T.i];if(!x||x.rest)return;const rem=T.run?Math.max(0,(T.end-Date.now())/1000):T.left;const el=Math.min(x.t,x.t-rem);T.kc+=kcal(M[x.id][3],Math.max(0,el)/60);if(el>=x.t*.6&&(x.w||x.ph==='คูลดาวน์'))T.did.add(x.id)}
+function next(first,skip){
+  if(!first)credit();
+  const late=!first&&!skip&&Date.now()-T.end>1500;
   T.i++;if(T.i>=T.seq.length)return finish();
-  const x=T.seq[T.i],m=M[x.id];T.left=x.t;
+  const x=T.seq[T.i],m=M[x.id];
+  T.end=(first||skip||late?Date.now():T.end)+x.t*1000;T.left=x.t;
   $('tmph').textContent=x.ph;$('tmph').className='ph'+(x.rest?' rest':'');
-  $('tmfig').innerHTML=fig(x.id,1);$('tmname').textContent=x.rest?'พัก · ต่อไป '+m[1]:m[1];
-  const n=T.seq.slice(T.i+1).find(y=>!y.rest);$('tmnext').textContent=n?'ท่าถัดไป: '+M[n.id][1]:'ท่าสุดท้ายแล้ว';
-  say(x.rest?'พัก ต่อไป '+m[1]:m[1]);beep(x.rest?520:880,250);show();
+  $('tmfig').innerHTML=fig(x.id,1);$('tmfig').className=x.rest?'rest':'';
+  $('tmname').textContent=x.rest?'พัก · ต่อไป '+m[1]:m[1];
+  const n=T.seq.slice(T.i+1).find(y=>!y.rest);$('tmnext').textContent=x.rest?'เตรียมท่านี้ หายใจลึก ๆ':(n?'ท่าถัดไป: '+M[n.id][1]:'ท่าสุดท้ายแล้ว');
+  say(x.rest?(x.t>=LREST?'พักยาว จิบน้ำ ต่อไป ':'พัก ต่อไป ')+m[1]:m[1]);beep(x.rest?520:880,250);
+  show();
 }
 function show(){const x=T.seq[T.i];$('tmt').textContent=T.left;$('tmbar').style.width=(1-T.left/x.t)*100+'%';$('tmbar').style.background=x.rest?'#3a9bdc':'linear-gradient(90deg,var(--gold1),var(--gold2))'}
-function tick(){if(!T||!T.run)return;const x=T.seq[T.i];if(!x.rest)T.kc+=kcal(M[x.id][3],1/60);T.left--;if(T.left<=3&&T.left>0)beep(660,120);if(T.left<=0)next();else show()}
-function finish(){
-  clearInterval(T.iv);const t=today(),a=S.done[t]||(S.done[t]=[]);
-  [...T.d.list,...T.d.cool].forEach(id=>{const k=T.d.n+':'+id;if(!a.includes(k))a.push(k)});save();
-  $('tmph').textContent='เสร็จแล้ว';$('tmph').className='ph';$('tmfig').innerHTML=`<div class="bd" style="border:0;background:none"><div class="md" style="width:120px;height:120px">${ui('medal')}</div></div>`;
-  $('tmname').textContent='เยี่ยมมาก จบวันนี้แล้ว';$('tmt').textContent='~'+fmt(T.kc)+' kcal';$('tmnext').textContent='ติ๊กท่าในตารางวันนี้ให้แล้ว';$('tmbar').style.width='100%';
-  $('tmp').textContent='ปิด';T.done=1;say('เยี่ยมมาก จบแล้ว');renderEx();renderProgress();
+function tick(){
+  if(!T||!T.run||T.done)return;
+  const left=Math.ceil((T.end-Date.now())/1000);
+  if(left<=0){next();return}
+  if(left!==T.left){T.left=left;const x=T.seq[T.i];if(left<=3){beep(660,120);if(x.rest&&left===3)say('เตรียม')}show()}
 }
-const closeT=()=>{if(T)clearInterval(T.iv);T=null;$('tm').hidden=true;try{speechSynthesis.cancel()}catch(e){}};
-$('tmp').onclick=()=>{if(!T)return;if(T.done)return closeT();T.run=!T.run;$('tmp').textContent=T.run?'หยุดพัก':'เล่นต่อ'};
-$('tms').onclick=()=>{if(T&&!T.done)next()};
+function markDone(){const t=today(),a=S.done[t]||(S.done[t]=[]);T.did.forEach(id=>{const k=T.d.n+':'+id;if(!a.includes(k))a.push(k)});save()}
+function finish(){
+  clearInterval(T.iv);T.done=1;wakeOff();markDone();
+  $('tmph').textContent='เสร็จแล้ว';$('tmph').className='ph';$('tmfig').className='';$('tmfig').innerHTML=`<div class="bd" style="border:0;background:none"><div class="md" style="width:120px;height:120px">${ui('medal')}</div></div>`;
+  $('tmname').textContent='เยี่ยมมาก จบวันนี้แล้ว';$('tmt').textContent='~'+fmt(T.kc)+' kcal';$('tmnext').textContent=T.did.size?`ติ๊กท่าที่ทำครบในตารางให้แล้ว ${T.did.size} ท่า`:'ข้ามทุกท่า เลยยังไม่ได้ติ๊กให้';$('tmbar').style.width='100%';
+  $('tmp').textContent='ปิด';$('tms').hidden=$('tmx').hidden=true;say('เยี่ยมมาก จบแล้ว');renderEx();renderProgress();renderShare();
+}
+const closeT=()=>{if(T){clearInterval(T.iv);if(!T.done){credit();if(T.did.size){markDone();renderEx();renderProgress();renderShare()}}}T=null;wakeOff();$('tm').hidden=true;$('tms').hidden=$('tmx').hidden=false;try{speechSynthesis.cancel()}catch(e){}};
+$('tmp').onclick=()=>{if(!T)return;if(T.done)return closeT();if(T.run){T.left=Math.max(1,Math.ceil((T.end-Date.now())/1000));T.run=false}else{T.end=Date.now()+T.left*1000;T.run=true}$('tmp').textContent=T.run?'หยุดพัก':'เล่นต่อ'};
+$('tms').onclick=()=>{if(T&&!T.done){if(!T.run){T.run=true;$('tmp').textContent='หยุดพัก'}next(false,true)}};
 $('tmx').onclick=closeT;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tm').hidden)closeT()});
 $('week').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)startTimer(+b.dataset.go)});
@@ -1152,9 +1179,11 @@ function obHint(){const w=+$('o_w').value,g=+$('o_goal').value;if(!(w>0)||!(g>0)
 $('o_alg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.a;OA=OA.includes(k)?OA.filter(x=>x!==k):[...OA,k];b.setAttribute('aria-pressed',OA.includes(k))});
 const inR=(v,[a,b])=>v!==''&&isFinite(+v)&&+v>=a&&+v<=b;
 $('o_back').onclick=()=>{if(OS>1){OS--;obShow()}};
+$('o_soft').addEventListener('change',()=>{$('o_soft').dataset.t=1});
 $('o_next').onclick=()=>{
   if(OS===1){const bad=['o_age','o_h','o_w'].filter((i,j)=>!inR($(i).value,[LIM.age,LIM.h,LIM.w][j]));if(bad.length){$('o_err').textContent=+$('o_age').value>0&&+$('o_age').value<18?'อายุต่ำกว่า 18 ปี ควรให้แพทย์หรือนักกำหนดอาหารวางแผนให้ครับ':'กรอกอายุ (18–100) ส่วนสูง (120–230 ซม.) และน้ำหนัก (30–300 กก.) ให้ครบ';return}}
   if(OS===2){if(!inR($('o_goal').value,LIM.goal)||!inR($('o_days').value,LIM.days)){$('o_err').textContent='กรอกน้ำหนักเป้าหมาย และจำนวนวัน (7–1,095 วัน)';return}const sd=+($('o_hint').dataset.d||0);if(sd&&+$('o_days').value<sd&&!$('ob').dataset.warned){$('ob').dataset.warned=1;$('o_err').textContent='จำนวนวันน้อยเกินไปสำหรับการลดอย่างปลอดภัย ปรับเป็น '+sd+' วันให้แล้ว (กด "ถัดไป" อีกครั้งถ้าจะใช้ค่านี้)';$('o_days').value=sd;return}}
+  if(OS===1&&!$('o_soft').dataset.t){const bmi=+$('o_w').value/((+$('o_h').value/100)**2);$('o_soft').checked=bmi>=30||+$('o_age').value>=60}
   if(OS<3){OS++;obShow();return}
   [['sex','o_sex'],['age','o_age'],['h','o_h'],['w','o_w'],['goal','o_goal'],['days','o_days'],['act','o_act'],['lvl','o_lvl'],['dpw','o_dpw']].forEach(([a,b])=>$(a).value=$(b).value);
   $('soft').checked=$('o_soft').checked;$('start').value=today();S.allergy=OA;S.onboarded=true;S.w0=+$('w').value;
