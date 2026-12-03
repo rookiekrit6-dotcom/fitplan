@@ -266,7 +266,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .tmsum{margin:8px 2px 4px;font-size:14px}
 details.fold{margin-top:14px;padding:0}details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;font:600 17px Prompt,sans-serif;min-height:56px}
 details.fold>summary::after{content:'▾';color:var(--gold);transition:transform .2s}details.fold[open]>summary::after{transform:rotate(180deg)}
-details.fold>summary::-webkit-details-marker{display:none}details.fold>:not(summary){margin-left:18px;margin-right:18px}details.fold[open]{padding-bottom:16px}
+details.fold>summary::-webkit-details-marker{display:none}details.fold>:not(summary){margin-left:18px;margin-right:18px;max-width:calc(100% - 36px);box-sizing:border-box}details.fold[open]{padding-bottom:16px}
 .mut.sec{margin:16px 2px 6px;font:600 14px Prompt,sans-serif;color:var(--gold);grid-column:1/-1}
 #tmenu{margin-bottom:14px}#tmenu h3{margin:0 0 6px}
 .tm-row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
@@ -293,6 +293,7 @@ body.m-ex #bnav{grid-template-columns:repeat(4,minmax(0,1fr))}
 #ob .seg button{font-size:13px}
 body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{display:none!important}
 #sheet:not([hidden]){background:#1d160e!important;border-color:#d4a64088!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.6),0 -6px 30px #000a!important}
+#eaten .ecombo{flex:none;display:block}#eaten .ecombo .pics{gap:4px;display:flex}#eaten .it .l{min-width:0}#eaten .it .l>div{min-width:0;overflow-wrap:anywhere}#eaten .ecombo .pics .fi{width:44px;height:44px;max-width:none;flex:none;border-radius:10px}
 #mday{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .pics{display:flex;gap:10px}
 .pics .fi{width:auto;flex:1 1 0;max-width:180px;height:auto;aspect-ratio:1;border-radius:16px}
@@ -888,7 +889,7 @@ function renderEaten(){
   $('fstats').innerHTML=`<div class="card" style="grid-column:1/-1;text-align:center"><div class="ring"><svg viewBox="0 0 170 170" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc8a"/><stop offset="1" stop-color="#b8862d"/></linearGradient></defs><circle cx="85" cy="85" r="${R}" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="85" cy="85" r="${R}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*pc} ${C}"/></svg><div class="rv"><b>${fmt(Math.abs(left))}</b><span>${left>=0?'kcal ยังกินได้':'kcal เกินเป้า'}</span></div></div><div class="mut">กินแล้ว ${fmt(sum)} / เป้า ${fmt(target)} kcal</div></div>`;
   $('fsum').innerHTML=`<span>${left>=0?'ยังกินได้':'เกินเป้า'} <b>${fmt(Math.abs(left))}</b> kcal</span><span class="mut">กินแล้ว ${L.length} อย่าง ▴</span>`;$('fsum').classList.toggle('over',left<0);
   $('fbar').style.width=Math.min(100,sum/target*100)+'%';$('fbar').style.background=left<0?'var(--bad)':'var(--c)';
-  $('eaten').innerHTML=L.length?L.map((x,i)=>`<div class="it"><div class="l">${fic(x.c||(allFood().find(f=>f[0]===x.n)||[])[3],EM[x.n]?x.n:'')}<div>${esc(x.n)}<div class="k">${fmt(x.k)} × ${x.q} = ${fmt(x.k*x.q)} kcal</div></div></div><div style="display:flex;gap:6px"><button class="btn sm ghost" data-q="${i}" data-dq="-0.5" aria-label="ลด">−</button><button class="btn sm ghost" data-q="${i}" data-dq="0.5" aria-label="เพิ่ม">+</button></div></div>`).join(''):'<p class="mut">ยังไม่ได้บันทึก แตะรูปอาหารเพื่อเพิ่ม</p>';
+  $('eaten').innerHTML=L.length?L.map((x,i)=>`<div class="it"><div class="l">${x.n.includes('+')?`<span class="ecombo">${ficM(x.c,x.n)}</span>`:fic(x.c||(allFood().find(f=>f[0]===x.n)||[])[3],EM[x.n]?x.n:'')}<div>${esc(x.n)}<div class="k">${fmt(x.k)} × ${x.q} = ${fmt(x.k*x.q)} kcal</div></div></div><div style="display:flex;gap:6px"><button class="btn sm ghost" data-q="${i}" data-dq="-0.5" aria-label="ลด">−</button><button class="btn sm ghost" data-q="${i}" data-dq="0.5" aria-label="เพิ่ม">+</button></div></div>`).join(''):'<p class="mut">ยังไม่ได้บันทึก แตะรูปอาหารเพื่อเพิ่ม</p>';
 }
 $('flist').addEventListener('click',e=>{const w=e.target.closest('[data-whey]');if(!w)return;if(!S.whey){openWhey();return}const d=$('fd').value||today(),L=S.foods[d]||(S.foods[d]=[]);L.push({n:'เวย์โปรตีน',k:S.whey.k,q:1,c:'can'});let wn=1,wk=S.whey.k;if(S.whey.m){const m=FD.find(x=>x[0]===S.whey.m);if(m){L.push({n:m[0],k:m[1],q:1,c:m[3]});wn=2;wk+=m[1]}}added(d,wn,wn>1?'เวย์โปรตีน + นม':'เวย์โปรตีน',wk);w.animate&&w.animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:180});save();renderEaten()});
 function openWhey(){$('wsetup').hidden=false;$('wk').value=S.whey?S.whey.k:'';$('wm').value=S.whey?S.whey.m:'';$('wmsg').textContent='';$('wk').focus()}
@@ -966,7 +967,8 @@ let MP=null;try{MP=S.menu||null}catch(e){}
 const pool=(slot,st)=>ML.map((m,i)=>i).filter(i=>ML[i][3].includes(slot)&&(!st||ML[i][4].includes(st))&&!bad(ML[i][7]).length);
 function pickSlot(slot,target,st,avoid,used=[]){
   let p=pool(slot,st);if(!p.length)p=pool(slot,'');if(!p.length)return -1;
-  const all=p;p=p.filter(i=>i!==avoid&&!used.includes(i));if(!p.length)p=all.sort((a,b)=>Math.abs(ML[a][1]-target)-Math.abs(ML[b][1]-target)).slice(0,5);
+  const base=i=>ML[i]?ML[i][0].split('+').map(x=>x.trim().split(' ')[0]).sort().join('|'):'';const ub=new Set(used.filter(i=>i>=0).map(base));
+  const all=p;p=p.filter(i=>i!==avoid&&!used.includes(i));const p2=p.filter(i=>!ub.has(base(i)));if(p2.length)p=p2;if(!p.length)p=all.sort((a,b)=>Math.abs(ML[a][1]-target)-Math.abs(ML[b][1]-target)).slice(0,5);
   return p[Math.floor(Math.random()*p.length)];
 }
 const mTarget=()=>{const c=calc();return Math.max(c.eat,c.floor)};
@@ -1330,7 +1332,7 @@ $('tmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 });
 
 function applyMode(){const m=S.mode||'lose';document.body.classList.toggle('m-ex',m==='ex');document.body.classList.toggle('m-nl',m!=='lose');$('mode').value=m}
-$('mode').addEventListener('change',()=>{const m=$('mode').value,was=S.mode||'lose';S.mode=m;if(m!=='lose'){$('goal').value=$('w').value;$('days').value=365}else if(was!=='lose'){$('goal').value=Math.round((+$('w').value*0.95)*10)/10;$('days').value=120}applyMode();renderAll();save()});
+$('mode').addEventListener('change',()=>{const m=$('mode').value,was=S.mode||'lose';S.mode=m;if(m!=='lose'){if(was==='lose')S.lg={g:$('goal').value,d:$('days').value};$('goal').value=$('w').value;$('days').value=365}else if(was!=='lose'){const r=S.lg&&+S.lg.g<+$('w').value?S.lg:null;$('goal').value=r?r.g:Math.round((+$('w').value*0.95)*10)/10;$('days').value=r?r.d:120}applyMode();renderAll();save()});
 applyMode();
 }
 </script>
