@@ -279,6 +279,11 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>:not(summ
 .wkm{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;font-size:14px;padding:7px 2px;cursor:pointer;line-height:1.35}
 .wkm .mut{display:block;font-size:12px}.wko{font-style:normal;white-space:nowrap;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;opacity:.8}
 .shop{list-style:none;padding:0;margin:8px 0}.shop li{padding:7px 0;border-top:1px solid var(--line)}.shop label{display:flex;gap:10px;align-items:center;cursor:pointer;margin:0}.shop input{width:20px;height:20px;flex:none}.shop .got{text-decoration:line-through;opacity:.5}
+#nudge:empty{display:none}#nudge{max-width:1180px;margin:12px auto 0;padding:0 16px;display:grid;gap:8px}
+.nz{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid #d4a64088;background:#2a1f10;border-radius:12px;padding:8px 12px;font-size:14px}.nz span{flex:1;min-width:180px}.nz .btn{padding:6px 12px;min-height:36px}@media(max-width:700px){.nz span{flex-basis:100%}}
+.fillw{color:#ff8a80}.tm-row.fill .tm-txt b{color:var(--gold)}
+#ios:not([hidden]){position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}
+#ios .iosbox{width:min(520px,100vw);background:#1d160e;border:1px solid #d4a64088;border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}#ios ol{padding-left:22px;line-height:1.9}.iossh{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px}
 .tm-row.done{opacity:.6}.tm-ok{color:#7ddc9a;font-weight:600}
 @media(min-width:701px){.tm-row{grid-template-columns:auto 1fr auto}.tm-act{grid-column:auto}#tmenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}#tmenu>h3,#tmenu>p,#tmenu>.seg{grid-column:1/-1}}
 .tm-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}.tm-h .mut{font:500 14px Sarabun,sans-serif}
@@ -327,7 +332,12 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
     <button class="tab" data-v="src" data-i="check">แหล่งอ้างอิง</button>
   </nav>
 </header>
+<div id="ios" hidden role="dialog" aria-modal="true" aria-labelledby="iosh"><div class="iosbox"><h2 id="iosh">ติดตั้งเป็นแอปบน iPhone</h2>
+<p class="mut">เปิดจากหน้าจอโฮมได้เหมือนแอป ไม่ต้องพิมพ์ชื่อเว็บ ไม่เสียเงิน</p>
+<ol><li>เปิดเว็บนี้ใน <b>Safari</b></li><li>กดปุ่ม <b>แชร์</b> <span class="iossh" aria-hidden="true">⬆</span> แถบล่างของจอ</li><li>เลื่อนลงแล้วเลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b></li><li>กด <b>"เพิ่ม"</b> มุมขวาบน</li></ol>
+<button class="btn" id="iosok" style="width:100%">เข้าใจแล้ว</button></div></div>
 <main>
+<div id="nudge"></div>
 <section class="view on" id="plan">
   <div class="grid">
     <div class="card">
@@ -344,6 +354,7 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
       <label for="start">เริ่มวันที่</label><input id="start" type="date">
       <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;margin-top:14px"><input type="checkbox" id="eatback" style="width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--c)"> นับแคลอรี่ที่เผาจากออกกำลังกายเพิ่มในโควต้ากิน (ปิดไว้ปลอดภัยกว่า เพราะคนส่วนใหญ่ประเมินการเผาผลาญเกินจริง)</label>
       <label>แพ้อาหาร (เมนูแนะนำจะไม่สุ่มเมนูที่มักมีสิ่งนี้)</label><div class="chips" id="alg"></div>
+      <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin-top:12px"><input type="checkbox" id="msg" style="width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--c)"> เลี่ยงผงชูรส (เว็บจะบอกให้สั่งร้านไม่ใส่ และเตือนให้ดูฉลาก)</label>
       <button class="btn sm ghost" id="reob" style="margin-top:14px">เปิดตัวช่วยตั้งค่าใหม่</button>
     </div>
     <div>
@@ -451,7 +462,7 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
 <section class="view" id="menu">
   <div class="card" style="margin-bottom:16px">
     <div class="bar2">
-      <div><label for="mstyle">สไตล์การกิน</label><select id="mstyle"><option value="">ทุกแบบ</option><option value="buy">ซื้อกิน / ร้านตามสั่ง</option><option value="cook">ทำกินเอง</option><option value="hp">โปรตีนสูง</option><option value="veg">มังสวิรัติ (กินไข่ นมได้)</option></select></div>
+      <div><label for="mstyle">สไตล์การกิน</label><select id="mstyle"><option value="">ทุกแบบ</option><option value="buy">ซื้อกิน / ร้านตามสั่ง</option><option value="cook">ทำกินเอง</option><option value="store">ร้านสะดวกซื้อ (7-11 ฯลฯ)</option><option value="hp">โปรตีนสูง</option><option value="veg">มังสวิรัติ (กินไข่ นมได้)</option></select></div>
       <button class="btn ghost" id="mgen">สุ่มเมนูใหม่ทั้งวัน</button>
       <button class="btn" id="msave">บันทึกทั้งวันลงบันทึกอาหาร</button>
     </div>
@@ -730,7 +741,7 @@ s_shoulder:[32,8,['32 14 32 35','32 35 26 57','32 35 38 57','32 20 47 21','32 20
 s_twist:[7,44,['11 45 35 45','14 45 14 31','14 45 2 52','35 45 45 33 52 45']]};
 const MVV=new Set(['squat', 'lunge', 'walk', 'march', 'jj', 'mc', 'burpee', 'rope', 'crunch', 'legraise', 'chair', 'step', 'box', 's_cat']),MVI=new Set(['s_child', 's_cobra', 'wallsit', 'plank', 's_quad', 'push', 's_shoulder', 's_twist', 's_ham', 's_calf', 'superman', 'bridge']);
 // คลิป/ภาพท่า: big=true เล่นคลิป, ไม่งั้นแสดงภาพนิ่ง
-const ficM=(c,n)=>{const ps=n.split(/\s*\+\s*/).filter(Boolean);const seen=new Set();return `<span class="pics">${(ps.length>1?ps:[n]).filter(x=>{const e=emOf(x,c);if(seen.has(e))return false;seen.add(e);return true}).map(x=>fic(c,x)).join('')}</span>`};
+const ficM=(c,n)=>{if(EM[n])return `<span class="pics">${fic(c,n)}</span>`;const ps=n.split(/\s*\+\s*/).filter(Boolean);const seen=new Set();return `<span class="pics">${(ps.length>1?ps:[n]).filter(x=>{const e=emOf(x,c);if(seen.has(e))return false;seen.add(e);return true}).map(x=>fic(c,x)).join('')}</span>`};
 const MVA=new Set(['push','bridge','superman']);
 const mfig=(id,big)=>MVV.has(id)?(big?`<span class="fg md" aria-hidden="true"><video src="mv/${id}.mp4" poster="mv/${id}.jpg" autoplay muted loop playsinline preload="metadata"></video></span>`:`<span class="fg md" aria-hidden="true"><img src="mv/${id}.jpg" alt="" loading="lazy"><i class="pl"></i></span>`):MVA.has(id)?`<span class="fg md an" aria-hidden="true"><img src="mv/${id}_a.webp" alt="" loading="lazy"><img class="b" src="mv/${id}_b.webp" alt="" loading="lazy"></span>`:MVI.has(id)?`<span class="fg md" aria-hidden="true"><img src="mv/${id}.webp" alt="" loading="lazy"><i class="hold">⏱ ค้างไว้</i></span>`:'';
 const fig=(id,big)=>mfig(id,big)||sfig(id);
@@ -993,12 +1004,29 @@ const ML=[
 ['นมขาดมันเนย 240 มล.',80,'milk','s','buy veg hp','','X','m'],
 ['ถั่วลิสง 20 เมล็ด',90,'fruit','s','buy veg','','X','p'],
 ['ข้าวโพดต้ม ครึ่งฝักใหญ่',80,'fruit','s','buy veg','','X','']];
+// สไตล์ร้านสะดวกซื้อ: จัดเมนูจากของในห่อ (ค่าตามฉลาก) ใช้เฉพาะตอนเลือกสไตล์นี้
+PK.forEach(f=>{const n=f[0],k=f[1],ic=f[3];let sl='';
+  if((ic==='plate'||ic==='noodle')&&k>=250&&k<=650&&!/^ข้าวสวย|^ข้าวไรซ์เบอรี่|บะหมี่กึ่ง|มาม่า|ยำยำ|ไวไว|นิสชิน|คัพ|โจ๊ก|เส้นหมี่แห้ง|บะหมี่ \(|ซุป/.test(n))sl='ld';
+  else if(ic==='bread'&&k>=150&&k<=450&&/แซนวิช|แซนด์วิช|ขนมปังไส้|ครัวซองต์|ซาลาเปา|เบอร์เกอร์|แร็พ/.test(n))sl='b';
+  else if(ic==='milk'&&f[7]>=15&&k<=300)sl='bs';
+  else if((ic==='egg'||ic==='chicken'||/ทูน่า|ถั่วแระ/.test(n))&&f[7]>=6&&k<=250)sl='s';
+  else if(ic==='milk'&&/โยเกิร์ต/.test(n)&&k<=160)sl='s';
+  if(sl)ML.push([n,k,ic,sl,'store','','O','']);});
 // เพิ่มจานเดียวจากรายการอาหาร (กรมอนามัย/คำนวณจากสูตร) เข้ามื้อกลางวัน-เย็น ให้มีเมนูหลากหลายขึ้น โดยเฉพาะคนที่แพ้อาหาร
 FD.forEach(f=>{if(/^[AR]$/.test(f[4])&&f[1]>=200&&f[1]<=650&&!ML.some(m=>m[0]===f[0]))ML.push([f[0],f[1],f[3],'ld','buy'+(/เจ/.test(f[0])?' veg':''),'',f[4],f[5]])});
 const SL=[['b','อาหารเช้า',.25],['l','อาหารกลางวัน',.35],['d','อาหารเย็น',.3],['s','ของว่าง',.1]];
 const SW=[['เส้นใหญ่ผัดซีอิ๊ว',633,'noodle','ก๋วยเตี๋ยวเส้นหมี่ลูกชิ้น น้ำใส',244],['ข้าวราดไข่เจียวหมูสับ',808,'egg','ข้าวราดยำมะเขือยาวกับไข่ต้ม',289],['หอยทอด',812,'egg','สุกี้รวมมิตร น้ำ',207],['ก๋วยเตี๋ยวเส้นเล็กแห้งหมู',717,'noodle','ก๋วยเตี๋ยวเส้นเล็กน้ำ หมูเรียง',401],['ข้าวมันไก่',619,'plate','ข้าวราดแกงเขียวหวานไก่',313],['ข้าวผัดหมู',581,'plate','ข้าวราดผัดผักรวม',332],['สุกี้รวมมิตร แห้ง',399,'noodle','สุกี้รวมมิตร น้ำ',207],['นมจืดไขมันเต็ม 240 มล.',150,'milk','นมขาดมันเนย 240 มล.',80]];
 let MP=null;try{MP=S.menu||null}catch(e){}
-const pool=(slot,st)=>ML.map((m,i)=>i).filter(i=>ML[i][3].includes(slot)&&(!st||ML[i][4].includes(st))&&!bad(ML[i][7]).length);
+const pool=(slot,st)=>ML.map((m,i)=>i).filter(i=>ML[i][3].includes(slot)&&(st==='store'?ML[i][4].includes('store')||(slot==='s'&&ML[i][6]==='X'):!ML[i][4].includes('store')&&(!st||ML[i][4].includes(st)))&&!bad(ML[i][7]).length);
+// เติมให้ถึงเป้า: ของพื้นฐานจากรายการอาหารแลกเปลี่ยน ศิริราช (X) และ INMU (I)
+const FILL=[['ข้าวสวย 1 ทัพพี',80,'rice',''],['นมพร่องมันเนย 240 มล.',120,'milk','m'],['กล้วยน้ำว้า 1 ผล',60,'banana',''],['ไข่ไก่ต้ม 1 ฟอง',71,'egg','e'],['ส้ม 1 ผลใหญ่',60,'fruit',''],['ถั่วลิสง 10 เมล็ด',45,'fruit','p']];
+const FILLS=[['นมจืด 1 กล่อง',140,'milk','m'],['ไข่ต้ม CP 1 แพ็ก',140,'egg','e'],['ถั่วแระญี่ปุ่น 1 ถุง',80,'salad','y'],['กล้วยหอม 1 ผล',120,'banana','']];
+function fillFor(p,st){st=st??(S.wk&&S.wk.st)??'';const t=mTarget();let tot=p.reduce((a,x)=>a+(ML[x]?ML[x][1]:0),0);if(t-tot<100)return null;
+  const ok=(st==='store'?FILLS:FILL).filter(f=>!bad(f[3]).length),cnt=new Map();let i=0,guard=0;
+  while(t-tot>=60&&ok.length&&guard++<12){const f=ok[i++%ok.length];if(tot+f[1]>t+40)continue;cnt.set(f,(cnt.get(f)||0)+1);tot+=f[1]}
+  if(!cnt.size)return null;const parts=[...cnt].map(([f,c])=>f[0].replace(/(\d+)/,m=>String(+m*c)));
+  return {n:parts.join(' + '),k:[...cnt].reduce((a,[f,c])=>a+f[1]*c,0),c:[...cnt][0][0][2],tot}}
+const lowWarn=tot=>tot<calc().floor-100?`<p class="fillw">⚠ ทั้งวันได้แค่ ${fmt(tot)} kcal ต่ำกว่าขั้นต่ำปลอดภัย ${fmt(calc().floor)} kcal กินเพิ่มให้ถึงขั้นต่ำนะครับ</p>`:'';
 function pickSlot(slot,target,st,avoid,used=[]){
   let p=pool(slot,st);if(!p.length)p=pool(slot,'');if(!p.length&&slot!=='s')p=[...pool('l',st),...pool('d',st)];if(!p.length&&slot!=='s')p=[...pool('l',''),...pool('d','')];if(!p.length)return -1;
   const base=i=>ML[i]?ML[i][0].split('+').map(x=>x.trim().split(' ')[0]).sort().join('|'):'';const ub=new Set(used.filter(i=>i>=0).map(base));
@@ -1013,17 +1041,18 @@ function renderMenu(){
   {const wi=wkIdx();if(wi<0||S.wk.st!==(MP.st||''))wkNew(true);else if(S.wk.d[wi].join()!==MP.p.join()){S.wk.d[wi]=MP.p.slice();save()}}
   MP.done=MP.done||{};renderTMenu();
   $('mstyle').value=MP.st||'';
-  const t=mTarget(),tot=MP.p.reduce((a,i)=>a+(i>=0?ML[i][1]:0),0);
+  const t=mTarget(),F=fillFor(MP.p),tot=MP.p.reduce((a,i)=>a+(i>=0?ML[i][1]:0),0)+(F?F.k:0);
   renderWeek();
-  $('msum').textContent=`รวมทั้งวัน ${fmt(tot)} kcal จากเป้า ${fmt(t)} kcal · เหลือไว้ ${fmt(Math.max(0,t-tot))} kcal สำหรับเครื่องปรุงหรือของว่างเพิ่ม`;
-  $('mday').innerHTML=SL.map(([k,n,r],j)=>{const m=ML[MP.p[j]];if(!m)return `<div class="card day slot"><h3>${n}</h3><p class="mut">ไม่มีเมนูที่ไม่มีสารที่คุณแพ้ในมื้อนี้ ลองเปลี่ยนสไตล์ หรือเพิ่มเมนูเองในบันทึกอาหาร</p></div>`;return `<div class="card day slot"><h3>${n}<span class="mut">เป้า ~${fmt(t*r)} kcal</span></h3><div class="it"><div class="l">${ficM(m[2],m[0])}<div>${m[0]}<div class="k">${fmt(m[1])} kcal · ${m[6].split('').map(c=>SRC[c]).join(' + ')}</div>${m[5]?`<span class="tip">${m[5]}</span>`:''}${m[7]?`<div class="k">มักมี: ${m[7].split(' ').map(k=>AN[k]).join(', ')}</div>`:''}</div></div></div><button class="btn sm ghost" data-sw="${j}">เปลี่ยนเมนูนี้</button></div>`}).join('');
+  $('msum').textContent=`รวมทั้งวัน ${fmt(tot)} kcal จากเป้า ${fmt(t)} kcal${F?' (รวมของที่เติมให้ถึงเป้าแล้ว)':''}`+(tot<calc().floor-100?` · ⚠ ต่ำกว่าขั้นต่ำปลอดภัย ${fmt(calc().floor)} kcal`:'');
+  $('mday').innerHTML=SL.map(([k,n,r],j)=>{const m=ML[MP.p[j]];if(!m)return `<div class="card day slot"><h3>${n}</h3><p class="mut">ไม่มีเมนูที่ไม่มีสารที่คุณแพ้ในมื้อนี้ ลองเปลี่ยนสไตล์ หรือเพิ่มเมนูเองในบันทึกอาหาร</p></div>`;return `<div class="card day slot"><h3>${n}<span class="mut">เป้า ~${fmt(t*r)} kcal</span></h3><div class="it"><div class="l">${ficM(m[2],m[0])}<div>${m[0]}<div class="k">${fmt(m[1])} kcal · ${m[6].split('').map(c=>SRC[c]).join(' + ')}</div>${m[5]?`<span class="tip">${m[5]}</span>`:''}${S.msg&&isOut(m)&&m[6]!=='O'?`<span class="tip">บอกร้าน: ไม่ใส่ผงชูรส</span>`:''}${m[6]==='O'?`<span class="tip">ค่าตามฉลาก${S.msg?' · ดูฉลาก: โมโนโซเดียมกลูตาเมต / INS 621':''}${S.allergy.length?' · ดูสารก่อภูมิแพ้บนฉลาก':''}</span>`:''}${S.msg&&ML[MP.p[j]][4].includes('cook')&&!isOut(m)?`<span class="tip">ปรุงด้วยน้ำปลา เกลือ หรือสมุนไพร แทนผงปรุงรส/ซุปก้อน</span>`:''}${m[7]?`<div class="k">มักมี: ${m[7].split(' ').map(k=>AN[k]).join(', ')}</div>`:''}</div></div></div><button class="btn sm ghost" data-sw="${j}">เปลี่ยนเมนูนี้</button></div>`}).join('')+(F?`<div class="card day slot"><h3>เติมให้ถึงเป้า<span class="mut">กินมื้อไหนก็ได้</span></h3><div class="it"><div class="l">${ficM(F.c,F.n)}<div>${F.n}<div class="k">${fmt(F.k)} kcal · ${SRC.X}</div><span class="tip">เมนูหลักรวมแล้วยังไม่ถึงเป้า กินเพิ่มเพื่อไม่ให้น้อยเกินไป</span></div></div></div></div>`:'');
 }
 const drawAlg=()=>{$('alg').innerHTML=ALG.map(([k,n])=>`<button type="button" data-a="${k}" aria-pressed="${S.allergy.includes(k)}">${n}</button>`).join('');
-  $('mwarn').innerHTML=S.allergy.length?`<b>คุณแพ้:</b> ${S.allergy.map(k=>AN[k]).join(', ')} — เมนูแนะนำตัดเมนูที่สูตรทั่วไปมักมีสิ่งนี้ออกแล้ว แต่แต่ละร้านใส่ไม่เหมือนกัน และอาจปนเปื้อนจากอุปกรณ์ครัว <b>ถ้าแพ้รุนแรงต้องถามร้านทุกครั้ง</b> และพกยาตามที่แพทย์สั่ง`:'ยังไม่ได้ตั้งค่าแพ้อาหาร ตั้งได้ที่แท็บแผนลดน้ำหนัก'};
+  $('mwarn').innerHTML=(S.allergy.length?`<b>คุณแพ้:</b> ${S.allergy.map(k=>AN[k]).join(', ')} — เมนูแนะนำตัดเมนูที่สูตรทั่วไปมักมีสิ่งนี้ออกแล้ว แต่แต่ละร้านใส่ไม่เหมือนกัน และอาจปนเปื้อนจากอุปกรณ์ครัว <b>ถ้าแพ้รุนแรงต้องถามร้านทุกครั้ง</b> และพกยาตามที่แพทย์สั่ง`:'ยังไม่ได้ตั้งค่าแพ้อาหาร ตั้งได้ที่แท็บแผนลดน้ำหนัก')+(S.msg?`<br><b>เลี่ยงผงชูรส:</b> ร้านตามสั่งและก๋วยเตี๋ยวส่วนใหญ่ใส่ผงชูรส สั่งว่า "ไม่ใส่ผงชูรส" ได้ (น้ำปลา ซีอิ๊ว ซอสปรุงรสก็มีกลูตาเมตตามธรรมชาติอยู่บ้าง) ของในห่อดูฉลากคำว่า โมโนโซเดียมกลูตาเมต หรือ INS 621 · ผงชูรสไม่ใช่การแพ้แบบเดียวกับแพ้กุ้งหรือไข่ ถ้าเคยมีอาการรุนแรง เช่น หายใจลำบาก ผื่นทั้งตัว ควรให้แพทย์ตรวจว่าแพ้อะไรจริง`:'')};
 $('alg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.a,i=S.allergy.indexOf(k);i<0?S.allergy.push(k):S.allergy.splice(i,1);save();drawAlg();genMenu();renderFoodList()});
+$('msg').checked=!!S.msg;$('msg').onchange=()=>{S.msg=$('msg').checked;save();drawAlg();renderMenu();renderFoodList()};
 $('mgen').onclick=()=>genMenu();$('mstyle').onchange=()=>genMenu();
 $('mday').addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b)return;const j=+b.dataset.sw;delete MP.done[j];MP.p[j]=pickSlot(SL[j][0],mTarget()*SL[j][2],MP.st,MP.p[j],MP.p)??MP.p[j];S.menu=MP;save();renderMenu()});
-$('msave').onclick=()=>{const d=today();const L=S.foods[d]||(S.foods[d]=[]);MP.p.forEach((i,j)=>{if(i>=0&&!MP.done[j]){L.push({n:ML[i][0],k:ML[i][1],q:1,c:ML[i][2]});MP.done[j]='ate'}});S.menu=MP;save();renderTMenu();renderEaten();renderProgress();$('msave').textContent='บันทึกแล้ว ✓';setTimeout(()=>$('msave').textContent='บันทึกทั้งวันลงบันทึกอาหาร',2000)};
+$('msave').onclick=()=>{const d=today();const L=S.foods[d]||(S.foods[d]=[]);MP.p.forEach((i,j)=>{if(i>=0&&!MP.done[j]){L.push({n:ML[i][0],k:ML[i][1],q:1,c:ML[i][2]});MP.done[j]='ate'}});{const F=fillFor(MP.p);if(F&&!MP.done[4]){L.push({n:F.n,k:F.k,q:1,c:F.c});MP.done[4]='ate'}}S.menu=MP;save();renderTMenu();renderEaten();renderProgress();$('msave').textContent='บันทึกแล้ว ✓';setTimeout(()=>$('msave').textContent='บันทึกทั้งวันลงบันทึกอาหาร',2000)};
 // ---------- แพลน 7 วัน + ลิสต์ซื้อของ ----------
 const dAdd=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
 function wkIdx(){const w=S.wk;if(!w||!w.d)return -1;const i=Math.round((new Date(today()+'T12:00:00')-new Date(w.s+'T12:00:00'))/864e5);return i>=0&&i<7?i:-1}
@@ -1035,21 +1064,21 @@ const isOut=m=>!m[6].includes('X')&&!m[6].includes('I');
 // แยกรายการที่บอกปริมาณ เช่น "ข้าวสวย 2 ทัพพี" "ไข่ไก่ต้ม 100 ก." ออกมารวมเป็นลิสต์ซื้อของ
 const SHN={'ไข่ไก่ต้ม':'ไข่ไก่','เนื้อปลาสุก':'เนื้อปลา','กุ้งสุก':'กุ้ง','ข้าวโพดต้ม':'ข้าวโพด','มันเทศต้ม':'มันเทศ','ข้าวเหนียว':'ข้าวเหนียวนึ่ง'};
 function shopList(){const w=S.wk,ti=Math.max(0,wkIdx()),Q={},CK={},OUT={};
-  for(let i=ti;i<7;i++)w.d[i].forEach(x=>{const m=ML[x];if(!m)return;const dl=dLbl(dAdd(w.s,i),i,ti);
+  for(let i=ti;i<7;i++)[...w.d[i],(()=>{const F=fillFor(w.d[i]);if(!F)return -1;ML[-99]=[F.n,F.k,F.c,'','cook','','X',''];return -99})()].forEach(x=>{const m=ML[x];if(!m)return;const dl=dLbl(dAdd(w.s,i),i,ti);
     if(isOut(m)){(OUT[m[0]]=OUT[m[0]]||[]).push(dl);return}
-    m[0].split('+').map(s=>s.trim()).forEach(s=>{const r=s.match(/^(.+?)\s+(ครึ่ง|[\d.]+)\s*(ทัพพี|ก\.|มล\.|ผล\S*|ฝัก\S*|แผ่น|เมล็ด|ฟอง)$/);
-      if(!r){(CK[s]=CK[s]||[]).push(dl);return}const n=SHN[r[1]]||r[1],q=r[2]==='ครึ่ง'?.5:+r[2],k=n+'|'+r[3];Q[k]=(Q[k]||0)+q})});
+    m[0].split('+').map(s=>s.trim()).forEach(s=>{const r=s.match(/^(.+?)\s+(ครึ่ง|[\d.]+)\s*(ทัพพี|ก\.|มล\.|ผล\S*|ฝัก\S*|แผ่น|เมล็ด|ฟอง|กล่อง|แพ็ก|ถุง)$/);
+      if(!r){(CK[s]=CK[s]||[]).push(dl);return}const n=SHN[r[1]]||r[1];let q=r[2]==='ครึ่ง'?.5:+r[2],u=r[3];if(n==='ไข่ไก่'&&u==='ก.'){q=q/50;u='ฟอง'}const k=n+'|'+u;Q[k]=(Q[k]||0)+q})});
   const it=Object.entries(Q).map(([k,q])=>{const [n,u]=k.split('|');let t;
-    if(n==='ไข่ไก่'&&u==='ก.')t=`ไข่ไก่ ${Math.ceil(q/50)} ฟอง`;else if(u==='มล.')t=`${n} ${fmt(q)} มล.${q>=1000?` (ราว ${(q/1000).toFixed(1)} ลิตร)`:''}`;else t=`${n} ${Math.round(q*10)/10} ${u}`;return [k,t]});
+    if(u==='ฟอง')t=`${n} ${Math.ceil(q)} ฟอง`;else if(u==='มล.')t=`${n} ${fmt(q)} มล.${q>=1000?` (ราว ${(q/1000).toFixed(1)} ลิตร)`:''}`;else t=`${n} ${Math.round(q*10)/10} ${u}`;return [k,t]});
   return {it,CK,OUT,last:dLbl(dAdd(w.s,6),6,ti)}}
 function renderWeek(){const w=S.wk;if(!w||!$('wkp'))return;const ti=wkIdx();let ch=0;
   w.d.forEach((p,i)=>p.forEach((x,j)=>{if(x>=0&&(!ML[x]||bad(ML[x][7]).length)){p[j]=pickSlot(SL[j][0],mTarget()*SL[j][2],w.st,x,p);ch=1}}));if(ch){if(ti>=0&&MP&&MP.d===today()){MP.p=w.d[ti].slice();S.menu=MP}save()}
-  $('wkp').innerHTML=w.d.map((p,i)=>{const d=dAdd(w.s,i),tot=p.reduce((a,x)=>a+(ML[x]?ML[x][1]:0),0);
-    return `<div class="wkd${i===ti?' now':i<ti?' past':''}"><div class="wkh"><b>${dLbl(d,i,ti)}</b><span class="mut">${fmt(tot)} kcal</span>${i>=ti?`<button type="button" class="btn sm ghost" data-wd="${i}" aria-label="สุ่ม${dLbl(d,i,ti)}ใหม่ทั้งวัน">🔄</button>`:''}</div>${p.map((x,j)=>{const m=ML[x];return `<button type="button" class="wkm" data-wm="${i}:${j}"${i<ti?' disabled':''}><span class="mut">${SL[j][1].replace('อาหาร','มื้อ')}</span>${m?esc(m[0]):'—'}${m&&isOut(m)?'<i class="wko">ซื้อกิน</i>':''}</button>`}).join('')}</div>`}).join('');
+  $('wkp').innerHTML=w.d.map((p,i)=>{const d=dAdd(w.s,i),F=fillFor(p),tot=p.reduce((a,x)=>a+(ML[x]?ML[x][1]:0),0)+(F?F.k:0);
+    return `<div class="wkd${i===ti?' now':i<ti?' past':''}"><div class="wkh"><b>${dLbl(d,i,ti)}</b><span class="mut">${fmt(tot)} kcal</span>${i>=ti?`<button type="button" class="btn sm ghost" data-wd="${i}" aria-label="สุ่ม${dLbl(d,i,ti)}ใหม่ทั้งวัน">🔄</button>`:''}</div>${p.map((x,j)=>{const m=ML[x];return `<button type="button" class="wkm" data-wm="${i}:${j}"${i<ti?' disabled':''}><span class="mut">${SL[j][1].replace('อาหาร','มื้อ')}</span>${m?esc(m[0]):'—'}${m&&isOut(m)?'<i class="wko">ซื้อกิน</i>':''}</button>`}).join('')}${F?`<div class="wkm" style="cursor:default"><span class="mut">เติมให้ถึงเป้า</span>${esc(F.n)}</div>`:''}${tot<calc().floor-100?`<p class="fillw" style="font-size:13px;margin:6px 0 0">⚠ ต่ำกว่าขั้นต่ำ ${fmt(calc().floor)} kcal</p>`:''}</div>`}).join('');
   const s=shopList(),got=w.got||(w.got={});
   const grp=(o,h)=>{const e=Object.entries(o);return e.length?`<h3 style="margin-top:14px">${h}</h3><ul class="shop">${e.map(([n,d])=>`<li>${esc(n)} <span class="mut">× ${d.length} (${[...new Set(d)].join(', ')})</span></li>`).join('')}</ul>`:''};
   $('shop').innerHTML=`<h2>ลิสต์ซื้อของ<span class="mut" style="font-size:14px;font-weight:400"> · วันนี้ถึง${s.last}</span></h2>`+(s.it.length?`<ul class="shop">${s.it.map(([k,t])=>`<li><label class="${got[k]?'got':''}"><input type="checkbox" data-got="${esc(k)}"${got[k]?' checked':''}>${esc(t)}</label></li>`).join('')}</ul><button type="button" class="btn sm ghost" id="shopcp">คัดลอกลิสต์ (ส่งไลน์ได้)</button>`:'<p class="mut">สัปดาห์นี้ไม่มีเมนูทำเองที่บอกปริมาณ ลองเปลี่ยนสไตล์เป็น "ทำกินเอง"</p>')
-    +grp(s.CK,'ทำเอง ซื้อวัตถุดิบตามสูตรที่ชอบ')+grp(s.OUT,'ซื้อกินนอกบ้าน (ไม่ต้องซื้อของ)');
+    +grp(s.CK,'ทำเอง ซื้อวัตถุดิบตามสูตรที่ชอบ')+grp(s.OUT,'ซื้อสำเร็จ / กินนอกบ้าน (ไม่ต้องซื้อวัตถุดิบ)');
 }
 $('wkp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.wk)return;const w=S.wk,ti=wkIdx();
   if(b.dataset.wd){const i=+b.dataset.wd;w.d[i]=wkDay(w.st,i>0?w.d[i-1]:null);if(i===ti){MP.p=w.d[i].slice();MP.done={};S.menu=MP}}
@@ -1222,7 +1251,7 @@ $('shc').onclick=async()=>{const t=shareStats(),x=`วันที่ ${t.el} �
 if(document.fonts)document.fonts.ready.then(()=>{try{renderShare()}catch(e){}});
 
 // ---------- สำรองข้อมูล ----------
-$('bk').onclick=()=>{$('bkt').value='FIT1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('bkm').textContent='สร้างรหัสแล้ว กดคัดลอกเก็บไว้ได้เลย'};
+$('bk').onclick=()=>{S.bkAt=today();save();renderNudge();$('bkt').value='FIT1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('bkm').textContent='สร้างรหัสแล้ว กดคัดลอกเก็บไว้ได้เลย'};
 $('bkc').onclick=async()=>{try{await navigator.clipboard.writeText($('bkt').value);$('bkm').textContent='คัดลอกแล้ว'}catch(e){$('bkt').select();$('bkm').textContent='กดค้างที่ช่องรหัสแล้วเลือกคัดลอกได้เลย'}};
 let arm=0;$('bkr').onclick=()=>{
   try{const v=$('bkt').value.trim().replace(/^FIT1:/,'');const x=JSON.parse(decodeURIComponent(escape(atob(v))));if(!x||typeof x!=='object'||!x.p)throw 0;
@@ -1286,7 +1315,8 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.tes
 let DP=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;if(!standalone)$('inst').hidden=false});
 $('instb').onclick=async()=>{if(DP){DP.prompt();try{await DP.userChoice}catch(e){}DP=null;$('inst').hidden=true}};
-if(!standalone&&/iphone|ipad/i.test(navigator.userAgent)&&!/claude/.test(location.hostname)){$('inst').hidden=false;$('instb').hidden=true;$('insti').textContent='ติดตั้งเป็นแอป: กดปุ่มแชร์ใน Safari แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"'}
+if(!standalone&&/iphone|ipad/i.test(navigator.userAgent)&&!/claude/.test(location.hostname)){if(!S.iosTip&&S.p&&S.p.w)setTimeout(()=>{if(!$('ob')||$('ob').hidden)$('ios').hidden=false},1500);$('inst').hidden=false;$('instb').hidden=true;$('insti').textContent='ติดตั้งเป็นแอป: กดปุ่มแชร์ใน Safari แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"'}
+$('iosok').onclick=()=>{S.iosTip=1;save();$('ios').hidden=true};
 
 // ---------- ตั้งค่าครั้งแรก ----------
 let OS=1,OA=[...(S.allergy||[])];
@@ -1316,7 +1346,18 @@ $('o_next').onclick=()=>{
 function openOb(){OS=1;OM=S.mode||'lose';OA=[...(S.allergy||[])];['sex','age','h','w','goal','days','act','lvl','dpw'].forEach(k=>{if(!FIRST)$('o_'+k).value=$(k).value});$('o_soft').checked=$('soft').checked;obShow();$('ob').hidden=false}
 
 // ---------- เริ่ม ----------
-function renderAll(){S.ex={lvl:$('lvl').value,dpw:$('dpw').value,min:$('min').value,soft:$('soft').checked,prog:$('prog').checked};renderPlan();renderEx();renderEaten();renderLog();renderWater();renderMenu();renderProgress();renderMeas();renderPhotos();renderShare();renderCook()}
+// ---------- เตือนในเว็บ: ชั่งน้ำหนัก / สำรองข้อมูล ----------
+const dgap=d=>Math.round((new Date(today()+'T12:00:00')-new Date(d+'T12:00:00'))/864e5);
+function renderNudge(){if(!$('nudge'))return;S.nz=S.nz||{};const out=[],snz=k=>S.nz[k]&&dgap(S.nz[k])<3;
+  const W=[...(S.wlog||[])].sort((a,b)=>b.d.localeCompare(a.d)),first=W.length?W[W.length-1].d:null;
+  if(W.length&&dgap(W[0].d)>=7&&!snz('w'))out.push(['w',`⚖️ ไม่ได้ชั่งน้ำหนัก ${dgap(W[0].d)} วันแล้ว`,'ชั่งตอนนี้']);
+  const since=S.bkAt||first;if(since&&dgap(since)>=7&&!snz('b'))out.push(['b',S.bkAt?`💾 ไม่ได้สำรองข้อมูล ${dgap(S.bkAt)} วันแล้ว (ล้างเบราว์เซอร์แล้วข้อมูลหาย)`:'💾 ยังไม่เคยสำรองข้อมูล (ล้างเบราว์เซอร์หรือเปลี่ยนมือถือแล้วข้อมูลหาย)','สำรองตอนนี้']);
+  $('nudge').innerHTML=out.map(([k,t,b])=>`<div class="nz"><span>${t}</span><button type="button" class="btn sm" data-nz="${k}">${b}</button><button type="button" class="btn sm ghost" data-nzx="${k}">ไว้ก่อน</button></div>`).join('')}
+$('nudge').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.nz=S.nz||{};
+  if(b.dataset.nzx){S.nz[b.dataset.nzx]=today();save();renderNudge();return}
+  if(b.dataset.nz==='w'){go('plan');setTimeout(()=>{const q=$('qw');q.scrollIntoView({behavior:'smooth',block:'center'});q.focus({preventScroll:true})},250)}
+  if(b.dataset.nz==='b'){go('log');const f=$('bkt').closest('details');f.open=true;$('bk').click();setTimeout(()=>f.scrollIntoView({behavior:'smooth',block:'start'}),250)}});
+function renderAll(){renderNudge();S.ex={lvl:$('lvl').value,dpw:$('dpw').value,min:$('min').value,soft:$('soft').checked,prog:$('prog').checked};renderPlan();renderEx();renderEaten();renderLog();renderWater();renderMenu();renderProgress();renderMeas();renderPhotos();renderShare();renderCook()}
 for(const k of PF)if(S.p[k]!==undefined&&S.p[k]!=='')$(k).value=S.p[k];
 for(const k of ['lvl','dpw','min'])if(S.ex[k])$(k).value=S.ex[k];
 if(!$('start').value)$('start').value=today();
@@ -1378,7 +1419,7 @@ S.mmode=S.mmode||'auto';
 function ownState(){const t=today();S.own=S.own||{p:[null,null,null,null]};if(S.own.d!==t){S.own.d=t;S.own.done={}}return S.own}
 function slotItem(j){
   if(S.mmode==='own'){const v=ownState().p[j];if(!v)return null;if(v.t==='m'){const m=ML[v.i];return m?{n:m[0],k:m[1],c:m[2]}:null}const f=allFood().find(x=>x[0]===v.n);return f?{n:f[0],k:f[1],c:f[3],u:f[2]}:null}
-  const m=ML[MP.p[j]];return m?{n:m[0],k:m[1],c:m[2]}:null}
+  if(j===4)return fillFor(MP.p);const m=ML[MP.p[j]];return m?{n:m[0],k:m[1],c:m[2],o:isOut(m),pk:m[6]==='O'}:null}
 function doneMap(){return S.mmode==='own'?ownState().done:(MP.done=MP.done||{})}
 function ownSelect(j){const v=ownState().p[j],cur=v?(v.t==='m'?'m'+v.i:'f'+v.n):'';
   const ml=ML.map((m,i)=>[m,i]).filter(([m])=>m[3].includes(SL[j][0])&&!bad(m[7]).length);
@@ -1390,7 +1431,7 @@ function renderTMenu(){
   const note=mode==='auto'?'ตามแพลน 7 วัน · ดูทั้งสัปดาห์ในเมนูแนะนำ':'เมนูที่เลือกจะอยู่ทุกวัน จนกว่าจะเปลี่ยน';
   $('tmenu').innerHTML=`<h3 class="tm-h">${mode==='auto'?'เมนูแนะนำวันนี้':'เมนูของฉัน'}<span class="mut">${note}</span></h3>${sw}`+SL.map(([k,n],j)=>{const it=slotItem(j),st=dm[j];
     if(!it)return `<div class="tm-row"><div class="tm-txt" style="grid-column:1/-1"><span class="mut">${n}</span><b class="mut">${mode==='auto'?'ไม่มีเมนูแนะนำที่ไม่มีสิ่งที่คุณแพ้ เลือกเองได้':'ยังไม่ได้เลือก'}</b></div><div class="tm-act">${ownSelect(j)}</div></div>`;
-    return `<div class="tm-row${st?' done':''}"><div class="tm-pic">${ficM(it.c,it.n)}</div><div class="tm-txt"><span class="mut">${n}</span><b>${esc(it.n)}</b><span class="mut">${fmt(it.k)} kcal${it.u?' / '+esc(it.u):''}</span></div><div class="tm-act">${st?`<span class="tm-ok">${st==='ate'?'✓ กินแล้ว':'✓ กินอย่างอื่น'}</span><button type="button" class="btn sm ghost" data-tu="${j}">แก้</button>`:`<button type="button" class="btn sm" data-ta="${j}">กินแล้ว</button>${mode==='auto'?`<button type="button" class="btn sm ghost" data-tr="${j}" aria-label="สุ่ม${n}ใหม่">🔄</button>`:ownSelect(j)}<button type="button" class="btn sm ghost" data-to="${j}">กินอย่างอื่น</button>`}</div></div>`}).join('')+(mode==='auto'?`<p class="mut" style="margin:8px 0 0">ดูรายละเอียดหรือเลือกสไตล์การกินได้ที่ เพิ่มเติม → เมนูแนะนำ</p>`:'');
+    return `<div class="tm-row${st?' done':''}"><div class="tm-pic">${ficM(it.c,it.n)}</div><div class="tm-txt"><span class="mut">${n}</span><b>${esc(it.n)}</b><span class="mut">${fmt(it.k)} kcal${it.u?' / '+esc(it.u):''}${S.msg&&it.o&&!it.pk?' · บอกร้านไม่ใส่ผงชูรส':''}${it.pk&&(S.msg||S.allergy.length)?' · ดูฉลากก่อนซื้อ':''}</span></div><div class="tm-act">${st?`<span class="tm-ok">${st==='ate'?'✓ กินแล้ว':'✓ กินอย่างอื่น'}</span><button type="button" class="btn sm ghost" data-tu="${j}">แก้</button>`:`<button type="button" class="btn sm" data-ta="${j}">กินแล้ว</button>${mode==='auto'?`<button type="button" class="btn sm ghost" data-tr="${j}" aria-label="สุ่ม${n}ใหม่">🔄</button>`:ownSelect(j)}<button type="button" class="btn sm ghost" data-to="${j}">กินอย่างอื่น</button>`}</div></div>`}).join('')+(mode==='auto'?(()=>{const f=fillFor(MP.p),tot=MP.p.reduce((a,x)=>a+(ML[x]?ML[x][1]:0),0)+(f?f.k:0);if(!f)return lowWarn(tot);const st=dm[4];return `<div class="tm-row fill${st?' done':''}"><div class="tm-pic">${ficM(f.c,f.n)}</div><div class="tm-txt"><span class="mut">เติมให้ถึงเป้า (กินมื้อไหนก็ได้)</span><b>${esc(f.n)}</b><span class="mut">${fmt(f.k)} kcal · ทั้งวัน ${fmt(tot)} kcal</span></div><div class="tm-act">${st?`<span class="tm-ok">${st==='ate'?'✓ กินแล้ว':'✓ กินอย่างอื่น'}</span><button type="button" class="btn sm ghost" data-tu="4">แก้</button>`:`<button type="button" class="btn sm" data-ta="4">กินแล้ว</button><button type="button" class="btn sm ghost" data-to="4">กินอย่างอื่น</button>`}</div></div>`+lowWarn(tot)})():'')+(mode==='auto'?`<p class="mut" style="margin:8px 0 0">ดูรายละเอียดหรือเลือกสไตล์การกินได้ที่ เพิ่มเติม → เมนูแนะนำ</p>`:'');
 }
 $('tmenu').addEventListener('change',e=>{const sel=e.target.closest('[data-os]');if(!sel||!sel.value)return;const j=+sel.dataset.os,v=sel.value,o=ownState();o.p[j]=v[0]==='m'?{t:'m',i:+v.slice(1)}:{t:'f',n:v.slice(1)};delete o.done[j];save();renderTMenu()});
 $('tmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!MP)return;const d=today(),dm=doneMap();
@@ -1438,5 +1479,6 @@ $('bcres').addEventListener('click',e=>{if(e.target.id!=='bcadd')return;const co
   const d=$('fd').value||today();(S.foods[d]||(S.foods[d]=[])).push({n,k,q:1,c:'can'});save();bcClose();renderFoodList();renderEaten();added(d,1,n,k)});
 }
 </script>
+
 </body>
 </html>
