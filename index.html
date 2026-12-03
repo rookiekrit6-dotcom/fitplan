@@ -241,6 +241,26 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #eaten .fi{width:60px;height:60px;border-radius:14px}
 #swaps .fi{width:72px;height:72px;border-radius:16px}
 #wsetup{margin:10px 0;padding:14px}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:999px;padding:8px 14px;font:600 14px Sarabun,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:linear-gradient(var(--gold1),var(--gold2));color:#1a1209;border-color:transparent}
+.fgrid,#flist{max-height:none;overflow:visible}
+#fsum{display:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:60;display:flex;align-items:center;gap:14px;background:#2a2116;border:1px solid #d4a64088;color:#f3efe9;border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 8px 30px #000a;font:600 15px Sarabun,sans-serif;max-width:calc(100vw - 24px)}
+#toast[hidden]{display:none}
+#toast{width:min(440px,calc(100vw - 24px));justify-content:space-between}
+.fi.im{background:#f7edd8}
+#toast button{background:none;border:1px solid #d4a64088;color:#f3d98b;border-radius:10px;padding:6px 12px;font:600 14px Sarabun,sans-serif;cursor:pointer;flex:none}
+@media(max-width:700px){
+ #food>.grid>div:last-child{display:contents}
+ #eatcard{order:-2}#food>.grid>.card:first-child{order:-1}#watcard{margin-top:0!important}
+ #fsum{display:flex;position:fixed;left:8px;right:8px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:45;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(#2c2316,#211a10);border:1px solid #d4a64088;border-radius:14px;padding:10px 14px;color:#f3efe9;font:600 15px Sarabun,sans-serif;box-shadow:0 6px 24px #0009;cursor:pointer}
+ #fsum b{font:700 20px Prompt,sans-serif;color:#f3d98b}
+ #fsum.over b{color:#ff8a80}
+ #food{padding-bottom:70px}
+ #toast{bottom:calc(136px + env(safe-area-inset-bottom))}
+}
 #mday{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .pics{display:flex;gap:10px}
 .pics .fi{width:auto;flex:1 1 0;max-width:180px;height:auto;aspect-ratio:1;border-radius:16px}
@@ -315,7 +335,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       <label for="fd">วันที่</label><input id="fd" type="date">
       <label for="fq">ค้นหาเมนู</label><input id="fq" placeholder="เช่น กะเพรา ก๋วยเตี๋ยว นม">
       <div class="card wy" id="wsetup" hidden><b>ตั้งค่าเวย์โปรตีน (ทำครั้งเดียว)</b><p class="mut">ดูแคลอรี่ต่อ 1 สกู๊ปจากฉลากหลังกระปุก แต่ละยี่ห้อไม่เท่ากัน</p><div class="row2"><div><label for="wk">แคลอรี่ต่อ 1 สกู๊ป</label><input id="wk" type="number" inputmode="numeric" placeholder="เช่น 120"></div><div><label for="wm">ชงกับ</label><select id="wm"><option value="">น้ำเปล่า (0 kcal)</option><option value="นมขาดมันเนย">นมขาดมันเนย 240 มล.</option><option value="นมพร่องมันเนย">นมพร่องมันเนย 240 มล.</option><option value="นมจืดไขมันเต็ม">นมจืดไขมันเต็ม 240 มล.</option></select></div></div><div class="tmbtn" style="justify-content:flex-start;gap:8px;margin-top:10px"><button class="btn sm" id="wsave">บันทึก</button><button class="btn sm ghost" id="wcancel">ยกเลิก</button></div><p class="mut" id="wmsg"></p></div>
+      <div class="chips" id="fcat" role="group" aria-label="หมวดอาหาร"></div>
       <div class="fgrid" id="flist" style="margin-top:8px"></div>
+      <button type="button" class="btn ghost" id="fmore" hidden style="width:100%;margin-top:10px"></button>
       <details style="margin-top:12px"><summary>เพิ่มเมนูเอง</summary>
         <label for="cn">ชื่อเมนู</label><input id="cn">
         <label for="ck">แคลอรี่ต่อที่</label><input id="ck" type="number">
@@ -324,11 +346,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       </details>
     </div>
     <div>
-      <div class="card"><h3>กินวันนี้</h3><div class="bar" hidden><i id="fbar"></i></div><div id="eaten"></div></div>
-      <div class="card" style="margin-top:14px"><h3>น้ำดื่มวันนี้</h3><div class="glass" id="water"></div><div class="mut" id="wsum"></div></div>
-      <p class="mut">แคลอรี่เป็นค่าประมาณต่อ 1 ที่/จานทั่วไป ร้านจริงอาจต่างได้ ±20%</p>
+      <div class="card" id="eatcard"><h3>กินวันนี้</h3><div class="bar" hidden><i id="fbar"></i></div><div id="eaten"></div></div>
+      <div class="card" id="watcard" style="margin-top:14px"><h3>น้ำดื่มวันนี้</h3><div class="glass" id="water"></div><div class="mut" id="wsum"></div></div>
+      <p class="mut" id="fnote">แคลอรี่เป็นค่าประมาณต่อ 1 ที่/จานทั่วไป ร้านจริงอาจต่างได้ ±20%</p>
     </div>
   </div>
+  <button type="button" id="fsum" aria-label="ดูรายการที่กินวันนี้"></button>
+  <div id="toast" role="status" aria-live="polite" hidden><span id="tmsg"></span><button type="button" id="tundo">เลิกทำ</button></div>
 </section>
 
 <section class="view" id="log">
@@ -788,10 +812,15 @@ $('week').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)retu
 
 // ---------- อาหาร ----------
 const allFood=()=>[...S.custom,...FD];
+const FCATS=[['all','ทั้งหมด'],['plate','จานเดียว'],['noodle','ก๋วยเตี๋ยว'],['soup','แกง / ต้ม'],['basic','ข้าว แป้ง เนื้อ ไข่'],['fruit','ผลไม้ / ของว่าง'],['drink','นม / เครื่องดื่ม'],['mine','เมนูของฉัน']];
+const catOf=f=>f[4]==='U'?'mine':['milk','can','drink','coffee','beer'].includes(f[3])?'drink':['fruit','banana','melon'].includes(f[3])?'fruit':f[4]!=='A'?'basic':f[3]==='noodle'?'noodle':f[3]==='soup'?'soup':'plate';
+const FSTEP=()=>innerWidth<=700?18:30;let FCAT='all',FLIM=FSTEP();
 function renderFoodList(){
   const q=$('fq').value.trim();
-  const list=allFood().filter(f=>!q||f[0].includes(q)).slice(0,60);
-  const wy=(!q||'เวย์โปรตีนwhey'.includes(q.toLowerCase())||q.includes('เวย์'))?`<button type="button" class="ftile" data-whey="1" title="เวย์โปรตีน · ค่าตามฉลากที่คุณใส่">${fic('can','')}<span class="fn">เวย์โปรตีน</span><b>${S.whey?fmt(S.whey.k):'?'}</b><small>${S.whey?'kcal/1 สกู๊ป':'แตะเพื่อตั้งค่า'}</small></button>`:'';
+  const all=allFood().filter(f=>q?f[0].includes(q):(FCAT==='all'||catOf(f)===FCAT));const list=all.slice(0,FLIM);
+  const more=all.length-list.length;$('fmore').hidden=more<=0;$('fmore').textContent=`ดูเพิ่มอีก ${more} เมนู`;
+  $('fcat').innerHTML=FCATS.filter(([k])=>k!=='mine'||S.custom.length).map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${!q&&FCAT===k}">${l}</button>`).join('');
+  const wy=((!q&&(FCAT==='all'||FCAT==='drink'))||q&&('เวย์โปรตีนwhey'.includes(q.toLowerCase())||q.includes('เวย์')))?`<button type="button" class="ftile" data-whey="1" title="เวย์โปรตีน · ค่าตามฉลากที่คุณใส่">${fic('can','')}<span class="fn">เวย์โปรตีน</span><b>${S.whey?fmt(S.whey.k):'?'}</b><small>${S.whey?'kcal/1 สกู๊ป':'แตะเพื่อตั้งค่า'}</small></button>`:'';
   $('flist').innerHTML=(list.length||wy)?wy+list.map(f=>{const bd=bad(f[5]);return `<button type="button" class="ftile${bd.length?' bad':''}" data-f="${esc(f[0])}" title="${esc(f[0])} · ${fmt(f[1])} kcal / ${esc(f[2])} · ที่มา: ${SRC[f[4]]||'ใส่เอง'}${bd.length?' · มี'+bd.map(k=>AN[k]).join(', '):''}">${fic(f[3],f[4]==='U'?'':f[0])}<span class="fn">${esc(sn(f[0]))}</span><b>${fmt(f[1])}</b><small>kcal/${esc(su(f[2]))}</small>${bd.length?`<small style="color:#ff8a80">⚠ มีที่คุณแพ้</small>`:''}</button>`}).join(''):'<p class="mut">ไม่เจอเมนูนี้ เพิ่มเองได้ด้านล่าง</p>';
 }
 function renderEaten(){
@@ -800,18 +829,26 @@ function renderEaten(){
   const left=target-sum;
   const pc=Math.min(1,sum/target),R=74,C=2*Math.PI*R,col=left<0?'#e5484d':'url(#rg)';
   $('fstats').innerHTML=`<div class="card" style="grid-column:1/-1;text-align:center"><div class="ring"><svg viewBox="0 0 170 170" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc8a"/><stop offset="1" stop-color="#b8862d"/></linearGradient></defs><circle cx="85" cy="85" r="${R}" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="85" cy="85" r="${R}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*pc} ${C}"/></svg><div class="rv"><b>${fmt(Math.abs(left))}</b><span>${left>=0?'kcal ยังกินได้':'kcal เกินเป้า'}</span></div></div><div class="mut">กินแล้ว ${fmt(sum)} / เป้า ${fmt(target)} kcal</div></div>`;
+  $('fsum').innerHTML=`<span>${left>=0?'ยังกินได้':'เกินเป้า'} <b>${fmt(Math.abs(left))}</b> kcal</span><span class="mut">กินแล้ว ${L.length} อย่าง ▴</span>`;$('fsum').classList.toggle('over',left<0);
   $('fbar').style.width=Math.min(100,sum/target*100)+'%';$('fbar').style.background=left<0?'var(--bad)':'var(--c)';
   $('eaten').innerHTML=L.length?L.map((x,i)=>`<div class="it"><div class="l">${fic(x.c||(allFood().find(f=>f[0]===x.n)||[])[3],EM[x.n]?x.n:'')}<div>${esc(x.n)}<div class="k">${fmt(x.k)} × ${x.q} = ${fmt(x.k*x.q)} kcal</div></div></div><div style="display:flex;gap:6px"><button class="btn sm ghost" data-q="${i}" data-dq="-0.5" aria-label="ลด">−</button><button class="btn sm ghost" data-q="${i}" data-dq="0.5" aria-label="เพิ่ม">+</button></div></div>`).join(''):'<p class="mut">ยังไม่ได้บันทึก แตะรูปอาหารเพื่อเพิ่ม</p>';
 }
-$('flist').addEventListener('click',e=>{const w=e.target.closest('[data-whey]');if(!w)return;if(!S.whey){openWhey();return}const d=$('fd').value||today(),L=S.foods[d]||(S.foods[d]=[]);L.push({n:'เวย์โปรตีน',k:S.whey.k,q:1,c:'can'});if(S.whey.m){const m=FD.find(x=>x[0]===S.whey.m);if(m)L.push({n:m[0],k:m[1],q:1,c:m[3]})}w.animate&&w.animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:180});save();renderEaten()});
+$('flist').addEventListener('click',e=>{const w=e.target.closest('[data-whey]');if(!w)return;if(!S.whey){openWhey();return}const d=$('fd').value||today(),L=S.foods[d]||(S.foods[d]=[]);L.push({n:'เวย์โปรตีน',k:S.whey.k,q:1,c:'can'});let wn=1,wk=S.whey.k;if(S.whey.m){const m=FD.find(x=>x[0]===S.whey.m);if(m){L.push({n:m[0],k:m[1],q:1,c:m[3]});wn=2;wk+=m[1]}}added(d,wn,wn>1?'เวย์โปรตีน + นม':'เวย์โปรตีน',wk);w.animate&&w.animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:180});save();renderEaten()});
 function openWhey(){$('wsetup').hidden=false;$('wk').value=S.whey?S.whey.k:'';$('wm').value=S.whey?S.whey.m:'';$('wmsg').textContent='';$('wk').focus()}
 $('wedit').onclick=()=>{openWhey();$('wsetup').scrollIntoView({block:'center',behavior:'smooth'})};
 $('wcancel').onclick=()=>{$('wsetup').hidden=true};
 $('wsave').onclick=()=>{const k=Math.round(+$('wk').value);if(!(k>=20&&k<=600)){$('wmsg').textContent='ใส่แคลอรี่ต่อ 1 สกู๊ปตามฉลาก (ปกติประมาณ 100–150)';return}S.whey={k,m:$('wm').value};save();$('wsetup').hidden=true;renderFoodList();$('wmsg').textContent=''};
-$('flist').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const n=b.dataset.f;b.animate&&b.animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:180});const f=allFood().find(x=>x[0]===n);const d=$('fd').value||today();(S.foods[d]||(S.foods[d]=[])).push({n:f[0],k:f[1],q:1,c:f[3]});save();renderEaten()});
+$('flist').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const n=b.dataset.f;b.animate&&b.animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:180});const f=allFood().find(x=>x[0]===n);const d=$('fd').value||today();(S.foods[d]||(S.foods[d]=[])).push({n:f[0],k:f[1],q:1,c:f[3]});save();renderEaten();added(d,1,sn(f[0]),f[1])});
 $('eaten').addEventListener('click',e=>{const i=e.target.dataset.q;if(i===undefined)return;const d=$('fd').value||today(),L=S.foods[d];L[i].q=Math.round((L[i].q+ +e.target.dataset.dq)*2)/2;if(L[i].q<=0)L.splice(i,1);save();renderEaten()});
 $('cadd').onclick=()=>{const n=$('cn').value.trim(),k=+$('ck').value;if(!n||!k)return;S.custom.unshift([n,k,'ที่',cpick,'U','']);$('cn').value='';$('ck').value='';save();$('fq').value=n;renderFoodList()};
-$('fq').oninput=renderFoodList;$('fd').onchange=renderEaten;
+$('fq').oninput=()=>{FLIM=FSTEP();renderFoodList()};
+$('fcat').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;FCAT=b.dataset.c;FLIM=FSTEP();$('fq').value='';renderFoodList()});
+$('fmore').onclick=()=>{FLIM+=FSTEP()*2;renderFoodList()};
+let UNDO=null,TT=0;
+function added(d,n,label,k){UNDO={d,n};$('tmsg').textContent=`เพิ่ม ${label} +${fmt(k)} kcal`;$('toast').hidden=false;clearTimeout(TT);TT=setTimeout(()=>{$('toast').hidden=true},4000)}
+$('tundo').onclick=()=>{if(UNDO){const L=S.foods[UNDO.d]||[];L.splice(L.length-UNDO.n,UNDO.n);save();renderEaten();UNDO=null}$('toast').hidden=true};
+$('fsum').onclick=()=>$('eatcard').scrollIntoView({behavior:'smooth',block:'start'});
+$('fd').onchange=renderEaten;
 
 // ---------- ชั่งน้ำหนัก ----------
 function renderLog(){
