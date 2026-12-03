@@ -268,6 +268,13 @@ details.fold{margin-top:14px;padding:0}details.fold>summary{list-style:none;curs
 details.fold>summary::after{content:'▾';color:var(--gold);transition:transform .2s}details.fold[open]>summary::after{transform:rotate(180deg)}
 details.fold>summary::-webkit-details-marker{display:none}details.fold>:not(summary){margin-left:18px;margin-right:18px}details.fold[open]{padding-bottom:16px}
 .mut.sec{margin:16px 2px 6px;font:600 14px Prompt,sans-serif;color:var(--gold);grid-column:1/-1}
+#tmenu{margin-bottom:14px}#tmenu h3{margin:0 0 6px}
+.tm-row{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.tm-pic .pics{gap:6px}.tm-pic .pics .fi{width:64px;height:64px;max-width:none;flex:none;border-radius:14px}
+.tm-txt{display:flex;flex-direction:column;gap:2px;min-width:0}.tm-txt b{font-size:16px;overflow-wrap:anywhere}.tm-txt .mut{font-size:13px}
+.tm-act{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tm-row.done{opacity:.6}.tm-ok{color:#7ddc9a;font-weight:600}
+@media(min-width:701px){.tm-row{grid-template-columns:auto 1fr auto}.tm-act{grid-column:auto}#tmenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}#tmenu>h3,#tmenu>p{grid-column:1/-1}}
 #mday{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .pics{display:flex;gap:10px}
 .pics .fi{width:auto;flex:1 1 0;max-width:180px;height:auto;aspect-ratio:1;border-radius:16px}
@@ -336,6 +343,7 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>:not(summ
 
 <section class="view" id="food">
   <div class="stats" id="fstats" style="margin-bottom:14px"></div>
+  <div class="card" id="tmenu"></div>
   <div class="grid">
     <div class="card">
       <h2>แตะเพื่อเพิ่ม</h2>
@@ -869,7 +877,7 @@ $('fcat').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!
 $('fmore').onclick=()=>{FLIM+=FSTEP()*2;renderFoodList()};
 let UNDO=null,TT=0;
 function added(d,n,label,k){UNDO={d,n};$('tmsg').textContent=`เพิ่ม ${label} +${fmt(k)} kcal`;$('toast').hidden=false;clearTimeout(TT);TT=setTimeout(()=>{$('toast').hidden=true},4000)}
-$('tundo').onclick=()=>{if(UNDO){const L=S.foods[UNDO.d]||[];L.splice(L.length-UNDO.n,UNDO.n);save();renderEaten();UNDO=null}$('toast').hidden=true};
+$('tundo').onclick=()=>{if(UNDO){const L=S.foods[UNDO.d]||[];L.splice(L.length-UNDO.n,UNDO.n);if(UNDO.mj!=null&&MP){delete MP.done[UNDO.mj];S.menu=MP;renderTMenu()}save();renderEaten();UNDO=null}$('toast').hidden=true};
 $('fsum').onclick=()=>$('eatcard').scrollIntoView({behavior:'smooth',block:'start'});
 $('fd').onchange=renderEaten;
 
@@ -936,9 +944,11 @@ function pickSlot(slot,target,st,avoid,used=[]){
   return p[Math.floor(Math.random()*p.length)];
 }
 const mTarget=()=>{const c=calc();return Math.max(c.eat,c.floor)};
-function genMenu(){const t=mTarget(),st=$('mstyle').value;const u=[];MP={v:2,st,p:SL.map(([k,,r])=>{const i=pickSlot(k,t*r,st,-1,u);u.push(i);return i})};S.menu=MP;save();renderMenu()}
+function genMenu(prev){const t=mTarget(),st=$('mstyle').value;const u=[...(prev||[])];MP={v:2,st,d:today(),done:{},p:SL.map(([k,,r])=>{const i=pickSlot(k,t*r,st,-1,u);u.push(i);return i})};S.menu=MP;save();renderMenu()}
 function renderMenu(){
   if(!MP||!MP.p||MP.v!==2||MP.p.some(i=>i>=0&&(!ML[i]||bad(ML[i][7]).length)))return genMenu();
+  if(MP.d!==today()){$('mstyle').value=MP.st||'';return genMenu(MP.p)}
+  MP.done=MP.done||{};renderTMenu();
   $('mstyle').value=MP.st||'';
   const t=mTarget(),tot=MP.p.reduce((a,i)=>a+(i>=0?ML[i][1]:0),0);
   $('msum').textContent=`รวมทั้งวัน ${fmt(tot)} kcal จากเป้า ${fmt(t)} kcal · เหลือไว้ ${fmt(Math.max(0,t-tot))} kcal สำหรับเครื่องปรุงหรือของว่างเพิ่ม`;
@@ -947,9 +957,9 @@ function renderMenu(){
 const drawAlg=()=>{$('alg').innerHTML=ALG.map(([k,n])=>`<button type="button" data-a="${k}" aria-pressed="${S.allergy.includes(k)}">${n}</button>`).join('');
   $('mwarn').innerHTML=S.allergy.length?`<b>คุณแพ้:</b> ${S.allergy.map(k=>AN[k]).join(', ')} — เมนูแนะนำตัดเมนูที่สูตรทั่วไปมักมีสิ่งนี้ออกแล้ว แต่แต่ละร้านใส่ไม่เหมือนกัน และอาจปนเปื้อนจากอุปกรณ์ครัว <b>ถ้าแพ้รุนแรงต้องถามร้านทุกครั้ง</b> และพกยาตามที่แพทย์สั่ง`:'ยังไม่ได้ตั้งค่าแพ้อาหาร ตั้งได้ที่แท็บแผนลดน้ำหนัก'};
 $('alg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.a,i=S.allergy.indexOf(k);i<0?S.allergy.push(k):S.allergy.splice(i,1);save();drawAlg();genMenu();renderFoodList()});
-$('mgen').onclick=genMenu;$('mstyle').onchange=genMenu;
-$('mday').addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b)return;const j=+b.dataset.sw;MP.p[j]=pickSlot(SL[j][0],mTarget()*SL[j][2],MP.st,MP.p[j],MP.p)??MP.p[j];S.menu=MP;save();renderMenu()});
-$('msave').onclick=()=>{const d=today();const L=S.foods[d]||(S.foods[d]=[]);MP.p.forEach(i=>{if(i>=0)L.push({n:ML[i][0],k:ML[i][1],q:1,c:ML[i][2]})});save();renderEaten();renderProgress();$('msave').textContent='บันทึกแล้ว ✓';setTimeout(()=>$('msave').textContent='บันทึกทั้งวันลงบันทึกอาหาร',2000)};
+$('mgen').onclick=()=>genMenu();$('mstyle').onchange=()=>genMenu();
+$('mday').addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b)return;const j=+b.dataset.sw;delete MP.done[j];MP.p[j]=pickSlot(SL[j][0],mTarget()*SL[j][2],MP.st,MP.p[j],MP.p)??MP.p[j];S.menu=MP;save();renderMenu()});
+$('msave').onclick=()=>{const d=today();const L=S.foods[d]||(S.foods[d]=[]);MP.p.forEach((i,j)=>{if(i>=0&&!MP.done[j]){L.push({n:ML[i][0],k:ML[i][1],q:1,c:ML[i][2]});MP.done[j]='ate'}});S.menu=MP;save();renderTMenu();renderEaten();renderProgress();$('msave').textContent='บันทึกแล้ว ✓';setTimeout(()=>$('msave').textContent='บันทึกทั้งวันลงบันทึกอาหาร',2000)};
 $('swaps').innerHTML=SW.map(w=>`<div class="card"><div class="it" style="border:0;padding:0"><div class="l">${fic(w[2],w[0])}<div><b>อยากกิน ${w[0]}</b><div class="k">${fmt(w[1])} kcal</div></div></div></div><p style="margin:10px 0 4px">เปลี่ยนเป็น <b>${w[3]}</b></p><span class="tip">ประหยัด ~${fmt(w[1]-w[4])} kcal</span></div>`).join('');
 
 // ---------- น้ำ ----------
@@ -1251,6 +1261,18 @@ try{const r=JSON.parse(localStorage.getItem('fit_rem')||'null');if(r){$('rw').va
 ['rw','rx'].forEach(k=>$(k).addEventListener('input',rLinks));
 for(const k of ['dpw','min','start'])$(k).addEventListener('input',rLinks);
 rLinks();
+
+function renderTMenu(){
+  if(!MP||!$('tmenu'))return;const t=mTarget();
+  $('tmenu').innerHTML=`<h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">เมนูแนะนำวันนี้<span class="mut" style="font:500 14px Sarabun,sans-serif">เปลี่ยนเองทุกวัน · ไม่ซ้ำเมื่อวาน</span></h3>`+SL.map(([k,n,r],j)=>{const i=MP.p[j],m=ML[i];if(!m)return '';const st=MP.done[j];
+    return `<div class="tm-row${st?' done':''}"><div class="tm-pic">${ficM(m[2],m[0])}</div><div class="tm-txt"><span class="mut">${n}</span><b>${esc(m[0])}</b><span class="mut">${fmt(m[1])} kcal</span></div><div class="tm-act">${st?`<span class="tm-ok">${st==='ate'?'✓ กินแล้ว':'✓ กินอย่างอื่น'}</span><button type="button" class="btn sm ghost" data-tu="${j}">แก้</button>`:`<button type="button" class="btn sm" data-ta="${j}">กินแล้ว</button><button type="button" class="btn sm ghost" data-tr="${j}" aria-label="สุ่ม${n}ใหม่">🔄</button><button type="button" class="btn sm ghost" data-to="${j}">กินอย่างอื่น</button>`}</div></div>`}).join('')+`<p class="mut" style="margin:8px 0 0">ดูรายละเอียดหรือเลือกสไตล์การกินได้ที่ เพิ่มเติม → เมนูแนะนำ</p>`;
+}
+$('tmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!MP)return;const d=today();
+  if(b.dataset.ta){const j=+b.dataset.ta,m=ML[MP.p[j]],L=S.foods[d]||(S.foods[d]=[]);L.push({n:m[0],k:m[1],q:1,c:m[2]});MP.done[j]='ate';S.menu=MP;save();if($('fd').value!==d){$('fd').value=d}renderEaten();renderTMenu();added(d,1,sn(m[0].split('+')[0].trim()),m[1]);UNDO.mj=j}
+  else if(b.dataset.tr){const j=+b.dataset.tr;MP.p[j]=pickSlot(SL[j][0],mTarget()*SL[j][2],MP.st,MP.p[j],MP.p)??MP.p[j];S.menu=MP;save();renderMenu()}
+  else if(b.dataset.to){const j=+b.dataset.to;MP.done[j]='other';S.menu=MP;save();renderTMenu();const q=$('fq');q.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>q.focus({preventScroll:true}),400)}
+  else if(b.dataset.tu){const j=+b.dataset.tu;delete MP.done[j];S.menu=MP;save();renderTMenu()}
+});
 }
 </script>
 </body>
