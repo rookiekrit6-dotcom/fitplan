@@ -280,6 +280,13 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>:not(summ
 .seg button{border:0;background:transparent;color:var(--mut);border-radius:999px;padding:8px 14px;font:600 14px Sarabun,sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:linear-gradient(var(--gold1),var(--gold2));color:#1a1209}
 .tm-sel{width:auto;max-width:100%;min-height:40px;padding:6px 10px;font-size:14px;flex:1 1 160px}
+.wtop{display:flex;align-items:baseline;gap:8px;margin:4px 0 8px}.wtop b{font:700 34px Prompt,sans-serif;color:#7cc4ff}.wtop span{color:var(--mut)}
+.wbar{height:12px;margin-bottom:12px}.wbar i{background:linear-gradient(90deg,#5fb2f5,#9fd6ff)!important}
+.wbtn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wbtn button{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);background:#ffffff08;color:var(--ink);border-radius:14px;padding:10px 4px;cursor:pointer;font:600 15px Sarabun,sans-serif;min-height:96px;justify-content:flex-end}
+.wbtn small{color:var(--mut);font-size:12px}
+.wic{display:block;width:calc(var(--h)*.55);height:var(--h);border:2px solid #7cc4ff;border-radius:4px 4px 6px 6px;background:linear-gradient(transparent 35%,#7cc4ff55 35%);margin-bottom:4px;position:relative}
+.wic.bottle{border-radius:7px 7px 6px 6px}.wic.bottle::before{content:'';position:absolute;left:50%;top:-7px;transform:translateX(-50%);width:40%;height:6px;background:#7cc4ff;border-radius:2px}
+.wcust{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.wcust input{flex:1 1 140px;min-width:0}
 #mday{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .pics{display:flex;gap:10px}
 .pics .fi{width:auto;flex:1 1 0;max-width:180px;height:auto;aspect-ratio:1;border-radius:16px}
@@ -367,7 +374,7 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>:not(summ
     </div>
     <div>
       <div class="card" id="eatcard"><h3>กินวันนี้</h3><div class="bar" hidden><i id="fbar"></i></div><div id="eaten"></div></div>
-      <div class="card" id="watcard" style="margin-top:14px"><h3>น้ำดื่มวันนี้</h3><div class="glass" id="water"></div><div class="mut" id="wsum"></div></div>
+      <div class="card" id="watcard" style="margin-top:14px"><h3>น้ำดื่มวันนี้</h3><div id="water" style="margin-top:6px"></div><div class="mut" id="wsum"></div></div>
       <p class="mut" id="fnote">แคลอรี่เป็นค่าประมาณต่อ 1 ที่/จานทั่วไป ร้านจริงอาจต่างได้ ±20%</p>
     </div>
   </div>
@@ -969,13 +976,22 @@ $('swaps').innerHTML=SW.map(w=>`<div class="card"><div class="it" style="border:
 
 // ---------- น้ำ ----------
 S.water=S.water||{};
-const wGoal=()=>$('sex').value==='f'?7:8; // EFSA: น้ำจากเครื่องดื่ม ชาย 2.0 ลิตร หญิง 1.6 ลิตร/วัน
+const wGoal=()=>$('sex').value==='f'?6.4:8; // EFSA: น้ำจากเครื่องดื่ม ชาย 2.0 ลิตร หญิง 1.6 ลิตร/วัน
+const WC=[['แก้ว','250 มล.',250,'glass'],['ขวดเล็ก','600 มล.',600,'bottle'],['ขวดใหญ่','1.5 ลิตร',1500,'bottle']];
+const wAdds=d=>{S.wadd=S.wadd||{};if(!S.wadd[d]&&S.water[d])S.wadd[d]=Array(Math.round(S.water[d])).fill(250);return S.wadd[d]||(S.wadd[d]=[])};
 function renderWater(){
-  const d=$('fd').value||today(),n=S.water[d]||0,g=wGoal();
-  $('water').innerHTML=Array.from({length:Math.max(g,n+1)},(_,i)=>`<button class="${i<n?'on':''}" data-g="${i}" aria-label="แก้วที่ ${i+1}">${ui('glass')}</button>`).join('');
-  $('wsum').textContent=`${n} / ${g} แก้ว (แก้วละ 250 มล.) ${n>=g?'· ครบแล้ว':''} · เป้าตาม EFSA: ${$('sex').value==='f'?'หญิง 1.6':'ชาย 2.0'} ลิตรต่อวันจากเครื่องดื่ม อากาศร้อนหรือออกกำลังกายต้องดื่มเพิ่ม ผู้ป่วยโรคไตหรือหัวใจให้ทำตามแพทย์ · แตะแก้วเพื่อนับ แตะแก้วล่าสุดซ้ำเพื่อลด`;
+  const d=$('fd').value||today(),L=wAdds(d),ml=L.reduce((a,x)=>a+x,0),g=wGoal(),gml=$('sex').value==='f'?1600:2000,pc=Math.min(1,ml/gml);
+  S.water[d]=ml/250;
+  $('water').innerHTML=`<div class="wtop"><b>${fmt(ml)}</b><span>/ ${fmt(gml)} มล.${ml>=gml?' · ครบแล้ว 🎉':''}</span></div><div class="bar wbar"><i style="width:${pc*100}%"></i></div>
+  <div class="wbtn">${WC.map(([n,sz,v,ic],i)=>`<button type="button" data-wa="${v}"><span class="wic ${ic}" style="--h:${ic==='glass'?26:i===1?34:44}px"></span><b>+ ${n}</b><small>${sz}</small></button>`).join('')}</div>
+  <div class="wcust"><input id="wcv" type="number" inputmode="numeric" placeholder="ขนาดอื่น (มล.)" aria-label="ใส่ปริมาณน้ำเอง เป็นมิลลิลิตร"><button type="button" class="btn sm ghost" id="wcb">เพิ่ม</button>${L.length?`<button type="button" class="btn sm ghost" id="wun">ลบอันล่าสุด (${fmt(L[L.length-1])} มล.)</button>`:''}</div>`;
+  $('wsum').textContent=`เป้าตาม EFSA: ${$('sex').value==='f'?'หญิง 1.6':'ชาย 2.0'} ลิตรต่อวันจากเครื่องดื่ม อากาศร้อนหรือออกกำลังกายต้องดื่มเพิ่ม ผู้ป่วยโรคไตหรือหัวใจให้ทำตามแพทย์`;
 }
-$('water').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const d=$('fd').value||today(),i=+b.dataset.g,n=S.water[d]||0;S.water[d]=i+1===n?i:i+1;save();renderWater();renderProgress()});
+$('water').addEventListener('click',e=>{const d=$('fd').value||today(),L=wAdds(d);const b=e.target.closest('[data-wa]');
+  if(b){L.push(+b.dataset.wa);b.animate&&b.animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:180})}
+  else if(e.target.id==='wcb'){const v=Math.round(+$('wcv').value);if(!(v>=20&&v<=3000)){$('wcv').focus();return}L.push(v)}
+  else if(e.target.id==='wun'){L.pop()}else return;
+  save();renderWater();renderProgress()});
 $('fd').addEventListener('change',renderWater);
 
 // ---------- ความคืบหน้า ----------
