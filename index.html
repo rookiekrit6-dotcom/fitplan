@@ -264,6 +264,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #tmfig{position:relative}#tmfig.rest .fg{opacity:.5;filter:saturate(.6)}
 #tmfig.rest::after{content:'พัก';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#3a9bdc;color:#fff;font:700 26px Prompt,sans-serif;padding:8px 26px;border-radius:999px;box-shadow:0 6px 20px #0008}
 .tmsum{margin:8px 2px 4px;font-size:14px}
+details.fold{margin-top:14px;padding:0}details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;font:600 17px Prompt,sans-serif;min-height:56px}
+details.fold>summary::after{content:'▾';color:var(--gold);transition:transform .2s}details.fold[open]>summary::after{transform:rotate(180deg)}
+details.fold>summary::-webkit-details-marker{display:none}details.fold>:not(summary){margin-left:18px;margin-right:18px}details.fold[open]{padding-bottom:16px}
 #mday{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .pics{display:flex;gap:10px}
 .pics .fi{width:auto;flex:1 1 0;max-width:180px;height:auto;aspect-ratio:1;border-radius:16px}
@@ -359,42 +362,37 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </section>
 
 <section class="view" id="log">
-  <div class="grid">
-    <div class="card">
-      <h2>ชั่งน้ำหนัก</h2>
+  <h2>สัปดาห์นี้เป็นยังไงบ้าง</h2>
+  <div class="stats" id="wk7"></div><p id="wk7n"></p>
+  <details class="card fold" id="bdfold"><summary id="bdsum">🏅 เหรียญรางวัล</summary><div class="badges" id="badges"></div></details>
+  <div class="card" style="margin-top:14px"><h3>ประวัติน้ำหนัก</h3><p class="mut">ชั่งน้ำหนักวันนี้ได้ที่หน้า "แผน" จุดจะขึ้นบนกราฟให้เทียบกับแผน</p><div id="wl"></div>
+    <details class="more" style="margin-top:10px"><summary>+ บันทึกน้ำหนักย้อนหลัง</summary>
       <label for="ld">วันที่</label><input id="ld" type="date">
       <label for="lw">น้ำหนัก (กก.)</label><input id="lw" type="number" step="0.1">
       <button class="btn" id="ladd" style="margin-top:12px;width:100%">บันทึก</button>
       <p class="mut">ชั่งตอนเช้าหลังเข้าห้องน้ำ ก่อนกินอะไร น้ำหนักขึ้นลงวันละ 0.5–1 กก. เป็นเรื่องปกติ ดูแนวโน้มรายสัปดาห์</p>
-    </div>
-    <div class="card"><h3>ประวัติ</h3><div id="wl"></div></div>
-  </div>
-  <div class="grid" style="margin-top:22px">
-    <div class="card"><h2>วัดสัดส่วน (ซม.)</h2>
+    </details></div>
+  <details class="card fold"><summary>📏 วัดสัดส่วน (เอว สะโพก อก)</summary>
       <label for="md">วันที่</label><input id="md" type="date">
       <div class="row2"><div><label for="mwa">รอบเอว (ระดับสะดือ)</label><input id="mwa" type="number" step="0.5"></div><div><label for="mhi">รอบสะโพก</label><input id="mhi" type="number" step="0.5"></div></div>
       <label for="mch">รอบอก</label><input id="mch" type="number" step="0.5">
       <button class="btn" id="madd" style="margin-top:12px;width:100%">บันทึกสัดส่วน</button>
-      <p class="mut">วัดรอบเอวกึ่งกลางระหว่างซี่โครงล่างกับกระดูกสะโพก หายใจออกปกติ ไม่แขม่วท้อง วัดตำแหน่งเดิมทุกครั้ง</p></div>
-    <div class="card"><h3>รอบเอวเทียบส่วนสูง</h3><div id="whtr"></div><div id="ml"></div></div>
-  </div>
-  <h2 style="margin-top:30px">สรุป 7 วันล่าสุด</h2>
-  <div class="stats" id="wk7"></div><p id="wk7n"></p>
-  <h2 style="margin-top:30px">รูปก่อน / หลัง</h2>
-  <div class="card"><p class="mut">รูปเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ถูกส่งไปที่ไหน และไม่รวมในรหัสสำรองข้อมูล (เก็บได้สูงสุด 8 รูป) ถ่ายท่าเดิม แสงเดิม ที่เดิม จะเทียบได้ชัด</p>
+      <p class="mut">วัดรอบเอวกึ่งกลางระหว่างซี่โครงล่างกับกระดูกสะโพก หายใจออกปกติ ไม่แขม่วท้อง วัดตำแหน่งเดิมทุกครั้ง</p>
+      <h3 style="margin-top:16px">รอบเอวเทียบส่วนสูง</h3><div id="whtr"></div><div id="ml"></div>
+  </details>
+  <details class="card fold"><summary>📷 รูปก่อน / หลัง</summary>
+    <p class="mut">รูปเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ถูกส่งไปที่ไหน และไม่รวมในรหัสสำรองข้อมูล (เก็บได้สูงสุด 8 รูป) ถ่ายท่าเดิม แสงเดิม ที่เดิม จะเทียบได้ชัด</p>
     <label class="btn ghost" style="display:inline-flex;align-items:center">เพิ่มรูป<input type="file" id="ph" accept="image/*" hidden></label>
     <div id="phl" class="picks" style="grid-template-columns:repeat(auto-fill,minmax(80px,1fr));margin-top:12px"></div>
-    <div id="cmp"></div></div>
-  <h2 style="margin-top:30px">การ์ดแชร์ความคืบหน้า</h2>
-  <div class="card"><div id="shr"></div><p class="mut">กดค้างที่รูปเพื่อบันทึก แล้วโพสต์ลง Facebook หรือ TikTok ได้เลย</p><div class="tmbtn" style="justify-content:flex-start;flex-wrap:wrap;gap:8px"><button class="btn sm" id="shs">แชร์รูป</button><button class="btn sm ghost" id="shd">บันทึกรูป</button><button class="btn sm ghost" id="shc">คัดลอกข้อความ</button></div><p class="mut" id="shm"></p></div>
-  <h2 style="margin-top:30px">ตั้งเตือนในปฏิทินมือถือ</h2>
-  <div class="card"><p class="mut">เว็บส่งแจ้งเตือนเองตอนปิดอยู่ไม่ได้ เลยใช้ปฏิทินในมือถือเตือนแทน ฟรีและเตือนตรงเวลาแน่นอน ตั้งครั้งเดียวเตือนไปเรื่อย ๆ ลบได้ในแอปปฏิทิน · ชั่งน้ำหนักเตือนทุกวัน ออกกำลังกายเตือนเฉพาะวันที่มีในตาราง</p>
+    <div id="cmp"></div></details>
+  <details class="card fold"><summary>📤 การ์ดแชร์ความคืบหน้า</summary>
+    <div id="shr"></div><p class="mut">กดค้างที่รูปเพื่อบันทึก แล้วโพสต์ลง Facebook หรือ TikTok ได้เลย</p><div class="tmbtn" style="justify-content:flex-start;flex-wrap:wrap;gap:8px"><button class="btn sm" id="shs">แชร์รูป</button><button class="btn sm ghost" id="shd">บันทึกรูป</button><button class="btn sm ghost" id="shc">คัดลอกข้อความ</button></div><p class="mut" id="shm"></p></details>
+  <details class="card fold"><summary>⏰ ตั้งเตือนในปฏิทินมือถือ</summary>
+    <p class="mut">เว็บส่งแจ้งเตือนเองตอนปิดอยู่ไม่ได้ เลยใช้ปฏิทินในมือถือเตือนแทน ฟรีและเตือนตรงเวลาแน่นอน ตั้งครั้งเดียวเตือนไปเรื่อย ๆ ลบได้ในแอปปฏิทิน · ชั่งน้ำหนักเตือนทุกวัน ออกกำลังกายเตือนเฉพาะวันที่มีในตาราง</p>
     <div class="row2"><div><label for="rw">ชั่งน้ำหนัก</label><input id="rw" type="time" value="07:00"></div><div><label for="rx">ออกกำลังกาย</label><input id="rx" type="time" value="18:00"></div></div>
     <div class="tmbtn" style="justify-content:flex-start;flex-wrap:wrap;gap:8px;margin-top:12px"><button class="btn sm" id="rics">เพิ่มลงปฏิทิน (iPhone / ทุกเครื่อง)</button><a class="btn sm ghost" id="rgw" target="_blank" rel="noopener">Google ปฏิทิน: ชั่งน้ำหนัก</a><a class="btn sm ghost" id="rgx" target="_blank" rel="noopener">Google ปฏิทิน: ออกกำลังกาย</a></div>
-    <p class="mut" id="rm"></p></div>
-  <h2 style="margin-top:30px">เหรียญรางวัล</h2>
-  <div class="badges" id="badges"></div>
-  <details class="card" style="margin-top:30px"><summary><b>สำรอง / ย้ายข้อมูลไปเครื่องอื่น</b></summary>
+    <p class="mut" id="rm"></p></details>
+  <details class="card fold"><summary>💾 สำรอง / ย้ายข้อมูลไปเครื่องอื่น</summary>
     <p class="mut">ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น กด "สร้างรหัส" แล้วคัดลอกไปเก็บไว้ (เช่น ส่งไลน์หาตัวเอง) ถ้าเปลี่ยนเครื่องให้วางรหัสแล้วกด "กู้คืน"</p>
     <textarea id="bkt" placeholder="รหัสข้อมูลจะอยู่ตรงนี้ หรือวางรหัสเพื่อกู้คืน"></textarea>
     <div class="tmbtn" style="justify-content:flex-start"><button class="btn sm" id="bk">สร้างรหัส</button><button class="btn sm ghost" id="bkc">คัดลอก</button><button class="btn sm ghost" id="bkr">กู้คืนจากรหัส</button></div>
@@ -987,11 +985,12 @@ function renderProgress(){
   const wn=days.filter(d=>(S.water[d]||0)>=s.g).length;
   $('wk7').innerHTML=[['scale',chg===null?'–':(chg>0?'+':'')+chg.toFixed(1)+' กก.','น้ำหนักเปลี่ยน'],['dumb',exN+' / '+$('dpw').value,'วันออกกำลังกาย (เป้าต่อสัปดาห์)'],['fork',okN+' / '+logged.length,'วันกินไม่เกินเป้า / วันที่บันทึก'],['flame',logged.length?fmt(avg):'–','กินเฉลี่ย kcal/วัน'],['glass',wn+' / 7','วันดื่มน้ำครบ'],['check',s.streak+' วัน','ออกกำลังกายติดกันตอนนี้']].map(([i,b,t])=>`<div class="st">${ui(i)}<b>${b}</b><span>${t}</span></div>`).join('');
   let m=[];
-  if(!logged.length&&!exN)m.push('ยังไม่มีข้อมูลสัปดาห์นี้ เริ่มจากบันทึกอาหารมื้อถัดไป หรือกดเริ่มจับเวลาในตารางออกกำลังกาย');
+  if(!logged.length&&!exN&&!wIn.length)m.push('ยังไม่มีข้อมูลสัปดาห์นี้ เริ่มจากบันทึกอาหารมื้อถัดไป หรือกดเริ่มจับเวลาในตารางออกกำลังกาย');
   else{if(exN<+$('dpw').value)m.push(`ออกกำลังกายขาดอีก ${+$('dpw').value-exN} วันจากเป้า`);else m.push('ออกกำลังกายครบตามเป้าสัปดาห์นี้');
     if(logged.length&&okN<logged.length)m.push(`มี ${logged.length-okN} วันที่กินเกินเป้า ลองดูแท็บเมนูแนะนำหรือเมนูแลกเปลี่ยน`);
     if(chg!==null&&chg>0)m.push('น้ำหนักขึ้นเล็กน้อยเป็นเรื่องปกติจากน้ำและเกลือ ให้ดูแนวโน้ม 2–3 สัปดาห์');}
   $('wk7n').className='mut';$('wk7n').textContent=m.join(' · ');
+  $('bdsum').textContent=`🏅 เหรียญรางวัล · ได้แล้ว ${BD.filter(b=>b[3](s)).length}/${BD.length}`;
   $('badges').innerHTML=BD.map(([i,n,d,f])=>`<div class="bd ${f(s)?'':'off'}"><div class="md">${ui(i)}</div><b>${n}</b><span>${d}</span></div>`).join('');
 }
 
