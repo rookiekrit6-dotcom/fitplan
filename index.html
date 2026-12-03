@@ -772,7 +772,8 @@ function calc(){
 function renderPlan(){
   const c=calc();save();
   const safe=c.def<=c.maxDef&&c.eat>=c.floor;
-  const realDays=c.tiny?0:Math.ceil(Math.max(c.lose*7700/c.maxDef, c.lose*7700/Math.max(1,c.tdee+c.exAvg-c.floor)));
+  const tw0=c.el>=14&&c.lose>0?trendWk():null,projD=tw0!==null&&tw0>=0.1?Math.ceil(c.lose/tw0*7):null;
+  const realDays=c.tiny?0:projD&&!safe?projD:Math.ceil(Math.max(c.lose*7700/c.maxDef, c.lose*7700/Math.max(1,c.tdee+c.exAvg-c.floor)));
   const ST=[
     ['hi',fmt(c.target),'กินได้วันละ (kcal)','fork'],
     ['',fmt(c.tdee),'เผาผลาญต่อวันปกติ','flame'],
@@ -781,9 +782,9 @@ function renderPlan(){
     ['',(safe?c.perWeek:Math.max(0,Math.min(c.maxDef,c.tdee+c.exAvg-c.target))*7/7700).toFixed(2)+' กก.','ลดต่อสัปดาห์','down'],
     ['sm',c.bmi.toFixed(1)+' → '+c.gbmi.toFixed(1),'BMI ตอนนี้ → เป้า','body'],
     ['',Math.round(c.p.w*0.8)+' ก.','โปรตีนขั้นต่ำต่อวัน (0.8 ก./กก.)','check'],
-    ['',(safe||c.lose<=0?c.days:c.tiny?'—':realDays)+' วัน',safe?'เหลือถึงวันเป้าหมาย':'วันถึงเป้าจริง (ตามความปลอดภัย)','cal']
+    ['',(c.lose<=0?'🎉':(safe?c.days:c.tiny?'—':realDays)+' วัน'),safe?'เหลือถึงวันเป้าหมาย':'วันถึงเป้าจริง (ตามความปลอดภัย)','cal']
   ],tile=([k,b,s,i])=>`<div class="st ${k}">${ui(i)}<b>${b}</b><span>${s}</span></div>`,HI=[0,4,7];
-  const HL={0:'kcal ต่อวัน',4:'ลดต่อสัปดาห์',7:safe||c.lose<=0?'วันที่เหลือ':'วันถึงเป้าจริง'};
+  const HL={0:'kcal ต่อวัน',4:'ลดต่อสัปดาห์',7:c.lose<=0?'ถึงเป้าแล้ว':safe?'วันที่เหลือ':projD?'วันถึงเป้า (จากน้ำหนักจริง)':'วันถึงเป้าจริง'};
   if((S.mode||'lose')!=='lose'){const st=stats(),days=Array.from({length:7},(_,i)=>dayStr(i)),exN=days.filter(d=>(S.done[d]||[]).some(k=>!k.includes(':w:'))).length;
     $('phero').innerHTML=(S.mode==='fit'?[['hi',fmt(c.tdee+c.exAvg),'kcal ต่อวัน (รักษาน้ำหนัก)','fork']]:[['hi',exN+'/'+$('dpw').value,'วันออกกำลังกาย 7 วันนี้','dumb']]).concat([['',st.streak+' วัน','ติดต่อกันตอนนี้','check'],['',fmt(exKcalWeek())+'','kcal เผาต่อสัปดาห์ (ตามตาราง)','flame']]).map(tile).join('');
     $('pstats').innerHTML=ST.filter((_,i)=>[1,2,5,6].includes(i)).map(tile).join('');
@@ -791,14 +792,17 @@ function renderPlan(){
   $('phero').innerHTML=HI.map(i=>{const t=[...ST[i]];t[0]=i===0?'hi':'';t[2]=HL[i];if(i===7)t[1]=String(t[1]).replace(' วัน','');return tile(t)}).join('');
   $('pstats').innerHTML=ST.filter((_,i)=>!HI.includes(i)).map(tile).join('');
   let n='';
-  if(c.lose<=0) n=`<div class="note good">น้ำหนักเป้าหมายไม่ต่ำกว่าตอนนี้ กินประมาณ ${fmt(c.tdee+c.exAvg)} kcal/วัน เพื่อรักษาน้ำหนัก</div>`;
+  if(c.lose<=0&&S.wlog.length&&Math.max(...S.wlog.map(x=>x.w))>c.p.goal+0.5) n=`<div class="note good">🎉 <b>ถึงน้ำหนักเป้าหมายแล้ว!</b> จาก ${Math.max(...S.wlog.map(x=>x.w))} เหลือ ${c.p.w} กก. ต่อจากนี้กินประมาณ ${fmt(c.tdee+c.exAvg)} kcal/วัน เพื่อรักษาน้ำหนัก ออกกำลังกายต่อเนื่องช่วยไม่ให้น้ำหนักกลับมา <button class="btn sm" id="tofit">เปลี่ยนเป็นโหมดรักษาน้ำหนัก</button></div>`;
+  else if(c.lose<=0) n=`<div class="note good">น้ำหนักเป้าหมายไม่ต่ำกว่าตอนนี้ กินประมาณ ${fmt(c.tdee+c.exAvg)} kcal/วัน เพื่อรักษาน้ำหนัก</div>`;
   else if(c.tiny) n=`<div class="note warn"><b>กินน้อยลงอย่างเดียวจะลดได้ช้ามาก</b> ร่างกายคุณใช้พลังงานราว ${fmt(c.tdee+c.exAvg)} kcal/วัน ใกล้กับขั้นต่ำที่ไม่ควรกินต่ำกว่า (${fmt(c.floor)} kcal/วัน) แนะนำเพิ่มการเดินและออกกำลังกายตามตาราง ซึ่งช่วยเผาเพิ่มได้จริง และปรึกษาแพทย์หรือนักกำหนดอาหารก่อนกินต่ำกว่า ${fmt(c.floor)} kcal</div>`;
+  else if(!safe&&c.el>=7) n=`<div class="note warn"><b>วันที่เหลือไม่พอจะลดตามแผนเดิมอย่างปลอดภัย</b> เว็บคุมไว้ที่ ${fmt(c.target)} kcal/วัน (ไม่ให้ขาดเกิน 1% ของน้ำหนักตัวต่อสัปดาห์ และไม่ต่ำกว่า ${fmt(c.floor)} kcal) ${projD?`จากน้ำหนักที่ชั่งจริง`:`ถ้าทำแบบนี้ต่อ`}จะถึงเป้าในราว ${realDays} วัน <button class="btn sm" id="fix">ใช้ ${realDays} วัน</button><br><span class="mut">อยากเร็วขึ้นโดยไม่กินน้อยลง: เพิ่มวันหรือนาทีออกกำลังกาย เดินเพิ่มวันละ 20–30 นาที และบันทึกอาหารให้ครบเพื่อให้เว็บคำนวณการเผาผลาญจริงของคุณได้</span></div>`;
   else if(!safe) n=`<div class="note warn"><b>เร็วเกินไป</b> ลดได้ปลอดภัยไม่เกิน 1% ของน้ำหนักตัว และไม่เกินราว 1 กก.ต่อสัปดาห์ (ขาดแคลอรี่ไม่เกิน 1,000 kcal/วัน) และไม่ควรกินต่ำกว่า ${fmt(c.floor)} kcal/วัน ลองตั้งเป็น <b>${realDays} วัน</b> หรือเพิ่มวัน/นาทีออกกำลังกาย <button class="btn sm" id="fix">ใช้ ${realDays} วัน</button></div>`;
   else n=`<div class="note good">แผนนี้อยู่ในเกณฑ์ปลอดภัย เหลือลดอีก ${c.lose.toFixed(1)} กก. ใน ${c.days} วัน (ถึงเป้าประมาณ ${endDate(c.el>0?c.el+c.days:c.days)}) ${c.el>0?'· เป้าแคลอรี่คำนวณใหม่จากน้ำหนักล่าสุดและวันที่เหลือแล้ว':''}</div>`;
   if(c.gbmi<18.5&&c.lose>0) n+=`<div class="note warn">น้ำหนักเป้าหมายทำให้ BMI ต่ำกว่า 18.5 (ผอมเกินเกณฑ์) แนะนำตั้งเป้าที่สูงกว่านี้</div>`;
   n+=`<details class="info"><summary>ⓘ วิธีคิด</summary><p class="mut">${c.p.eatBack?`โควต้ากินรวมแคลอรี่จากออกกำลังกาย ${fmt(c.exAvg)} kcal/วันแล้ว`:`ออกกำลังกายตามตาราง จะช่วยขาดแคลอรี่เพิ่มอีกราว ${fmt(c.exBurn)} kcal/วัน ทำให้ถึงเป้าเร็วขึ้นเล็กน้อย`} · คิดจาก 1 กก. ≈ 7,700 kcal ซึ่งเป็นค่าประมาณ น้ำหนักจริงมักลดช้ากว่ากราฟ โดยเฉพาะหลังเดือนแรก ให้ดูน้ำหนักที่ชั่งจริงเป็นหลัก</p></details>`;
   if(BADIN.length)n=`<div class="note warn"><b>กรอกข้อมูลให้ถูกต้อง:</b> ${BADIN.map(k=>`${NAMES[k]} (${LIM[k][0]}–${LIM[k][1]})`).join(', ')} · ตัวเลขด้านบนยังใช้ค่าก่อนหน้าอยู่${BADIN.includes('age')&&+$('age').value>0&&+$('age').value<18?' · <b>อายุต่ำกว่า 18 ปี ไม่ควรลดน้ำหนักด้วยแผนนี้เอง ควรให้แพทย์หรือนักกำหนดอาหารดูแล</b>':''}</div>`+n;
-  $('pnote').innerHTML=n+realCard()+plateau();
+  $('pnote').innerHTML=n+(safe?progressNote(c):'')+realCard()+plateau();
+  {const f2=$('fix2');if(f2)f2.onclick=()=>{$('days').value=+f2.textContent.match(/\d+/)[0]+Math.max(0,c.el);renderAll()};const tf=$('tofit');if(tf)tf.onclick=()=>{$('mode').value='fit';$('mode').dispatchEvent(new Event('change'))}}
   const f=$('fix');if(f)f.onclick=()=>{$('days').value=realDays+Math.max(0,c.el);renderAll()};
   drawChart();
 }
@@ -846,6 +850,13 @@ function realCard(){
   <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="usereal" style="width:22px;min-height:22px;height:22px;accent-color:var(--c)" ${S.p.useReal?'checked':''}> ใช้ค่าเผาผลาญจริงนี้วางแผนแทนสูตร</label></div>`;
 }
 const bmrNow=()=>{const p=P();return (10*p.w+6.25*p.h-5*p.age+(p.sex==='m'?5:-161))*p.act+exKcalWeek()/7};
+function trendWk(){const t=dnum(today()),W=[...S.wlog].filter(x=>t-dnum(x.d)<=28).sort((a,b)=>a.d.localeCompare(b.d));
+  if(W.length<4||dnum(W[W.length-1].d)-dnum(W[0].d)<14)return null;return -linreg(W.map(x=>({x:dnum(x.d),y:x.w})))*7}
+const dateIn=n=>{const t=new Date(today()+'T00:00');t.setDate(t.getDate()+Math.round(n));return t.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})};
+function progressNote(c){if(c.lose<=0||c.el<14)return'';const tw=trendWk();if(tw===null||tw<0.1)return'';
+  const projD=Math.ceil(c.lose/tw*7),planD=Math.max(0,c.days),late=projD-planD;
+  const r=realEst(),useR=r.real&&!S.p.useReal&&r.real<c.tdee-100;
+  return `<div class="note ${late>14?'warn':'good'}">📉 <b>จากน้ำหนักที่ชั่งจริง 4 สัปดาห์ล่าสุด</b> ลดได้สัปดาห์ละ ${tw.toFixed(2)} กก. ถ้าเป็นแบบนี้ต่อจะถึงเป้าราว <b>${dateIn(projD)}</b>${late>14?` ช้ากว่าแผนประมาณ ${Math.round(late/7)} สัปดาห์ ซึ่งเกิดได้บ่อยเพราะสูตรเป็นค่าประมาณ<ul style="margin:6px 0 0;padding-left:20px">${useR?`<li>ร่างกายคุณเผาผลาญจริงราว ${fmt(r.real)} kcal/วัน ต่ำกว่าสูตร ติ๊ก "ใช้ค่าเผาผลาญจริง" ด้านล่าง เป้าจะแม่นขึ้น</li>`:''}<li>เพิ่มวันหรือนาทีออกกำลังกาย หรือเดินเพิ่มวันละ 20–30 นาที</li><li>เช็กการบันทึกอาหาร โดยเฉพาะน้ำหวาน ของว่าง และน้ำมัน</li><li>หรือขยายเวลาให้ตรงกับความจริง <button class="btn sm" id="fix2">ใช้ ${projD} วัน</button></li></ul>`:' ตรงตามแผน ทำต่อแบบนี้ได้เลย'}</div>`}
 function plateau(){
   const t=dnum(today()),W=[...S.wlog].filter(x=>t-dnum(x.d)<=21).sort((a,b)=>a.d.localeCompare(b.d));
   if(W.length<4||dnum(W[W.length-1].d)-dnum(W[0].d)<14)return'';
