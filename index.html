@@ -287,6 +287,10 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>:not(summ
 .wic{display:block;width:calc(var(--h)*.55);height:var(--h);border:2px solid #7cc4ff;border-radius:4px 4px 6px 6px;background:linear-gradient(transparent 35%,#7cc4ff55 35%);margin-bottom:4px;position:relative}
 .wic.bottle{border-radius:7px 7px 6px 6px}.wic.bottle::before{content:'';position:absolute;left:50%;top:-7px;transform:translateX(-50%);width:40%;height:6px;background:#7cc4ff;border-radius:2px}
 .wcust{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.wcust input{flex:1 1 140px;min-width:0}
+body.m-nl .lose-only{display:none}
+body.m-ex #bnav [data-v=food],body.m-ex header nav [data-v=food],body.m-ex header nav [data-v=menu],body.m-ex header nav [data-v=cook],body.m-ex #sheet [data-v=menu],body.m-ex #sheet [data-v=cook]{display:none}
+body.m-ex #bnav{grid-template-columns:repeat(4,minmax(0,1fr))}
+#ob .seg button{font-size:13px}
 #mday{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .pics{display:flex;gap:10px}
 .pics .fi{width:auto;flex:1 1 0;max-width:180px;height:auto;aspect-ratio:1;border-radius:16px}
@@ -314,11 +318,12 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>:not(summ
   <div class="grid">
     <div class="card">
       <h2>ข้อมูลของคุณ</h2>
+      <label for="mode">เป้าหมาย</label><select id="mode"><option value="lose">ลดน้ำหนัก</option><option value="ex">ออกกำลังกายอย่างเดียว (ไม่นับแคลอรี่)</option><option value="fit">รักษาน้ำหนัก ฟิตขึ้น</option></select>
       <div class="row2"><div><label for="sex">เพศ</label><select id="sex"><option value="m">ชาย</option><option value="f">หญิง</option></select></div>
       <div><label for="age">อายุ (ปี)</label><input id="age" type="number" inputmode="numeric" value="30"></div></div>
       <div class="row2"><div><label for="h">ส่วนสูง (ซม.)</label><input id="h" type="number" value="170"></div>
       <div><label for="w">น้ำหนักตอนนี้ (กก.)</label><input id="w" type="number" step="0.1" value="80"></div></div>
-      <div class="row2"><div><label for="goal">น้ำหนักเป้าหมาย</label><input id="goal" type="number" step="0.1" value="72"></div>
+      <div class="row2 lose-only"><div><label for="goal">น้ำหนักเป้าหมาย</label><input id="goal" type="number" step="0.1" value="72"></div>
       <div><label for="days">ทำกี่วัน</label><input id="days" type="number" value="90"></div></div>
       <label for="act">ชีวิตประจำวัน (ไม่นับออกกำลังกาย)</label>
       <select id="act"><option value="1.2">นั่งทำงานเป็นหลัก (×1.2)</option><option value="1.375">ยืน/เดินบ่อย (×1.375)</option><option value="1.55">งานใช้แรงทั้งวัน (×1.55)</option></select>
@@ -331,7 +336,7 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>:not(summ
       <div class="hero" id="phero"></div>
       <div class="card qw"><label for="qw">ชั่งน้ำหนักวันนี้ (กก.)</label><div class="qwr"><input id="qw" type="number" step="0.1" inputmode="decimal" placeholder="เช่น 71.4"><button class="btn" id="qwb">บันทึก</button></div><div class="mut" id="qwm"></div></div>
       <details class="more"><summary>ⓘ ดูตัวเลขเพิ่ม</summary><div class="stats" id="pstats"></div></details>
-      <div class="card"><h3>เส้นทางน้ำหนัก</h3><div class="mut">เส้นประ = ตามแผน · จุด = ที่ชั่งจริง</div><div class="fig" id="chart"><svg></svg></div></div>
+      <div class="card"><h3>เส้นทางน้ำหนัก</h3><div class="mut"><span class="lose-only">เส้นประ = ตามแผน · </span>จุด = ที่ชั่งจริง</div><div class="fig" id="chart"><svg></svg></div></div>
       <div id="pnote"></div>
     </div>
   </div>
@@ -500,18 +505,18 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>:not(summ
 </main>
 <div class="tm" id="ob" hidden role="dialog" aria-label="ตั้งค่าเริ่มต้น"><div class="tmb" style="text-align:left;max-width:480px">
   <div class="mut" id="obstep"></div>
-  <section data-s="1"><h2>มาเริ่มกันครับ</h2><p class="mut">กรอกข้อมูลจริง เว็บจะคำนวณแผนให้ ข้อมูลเก็บในเครื่องนี้เท่านั้น</p>
+  <section data-s="1"><h2>มาเริ่มกันครับ</h2><label>อยากใช้เว็บนี้เพื่อ</label><div class="seg" id="o_mode" role="group" aria-label="เป้าหมาย"><button type="button" data-om="lose" aria-pressed="true">ลดน้ำหนัก</button><button type="button" data-om="ex" aria-pressed="false">ออกกำลังกายอย่างเดียว</button><button type="button" data-om="fit" aria-pressed="false">รักษาน้ำหนัก ฟิตขึ้น</button></div><p class="mut">กรอกข้อมูลจริง เว็บจะคำนวณแผนให้ ข้อมูลเก็บในเครื่องนี้เท่านั้น</p>
     <div class="row2"><div><label for="o_sex">เพศ</label><select id="o_sex"><option value="m">ชาย</option><option value="f">หญิง</option></select></div><div><label for="o_age">อายุ (ปี)</label><input id="o_age" type="number" inputmode="numeric"></div></div>
     <div class="row2"><div><label for="o_h">ส่วนสูง (ซม.)</label><input id="o_h" type="number" inputmode="decimal"></div><div><label for="o_w">น้ำหนักตอนนี้ (กก.)</label><input id="o_w" type="number" step="0.1" inputmode="decimal"></div></div>
     <p class="note warn" style="font-size:14px">แผนนี้สำหรับผู้ใหญ่อายุ 18 ปีขึ้นไป ถ้าตั้งครรภ์ ให้นมบุตร หรือมีโรคประจำตัว ควรปรึกษาแพทย์ก่อน</p></section>
   <section data-s="2" hidden><h2>เป้าหมาย</h2>
-    <div class="row2"><div><label for="o_goal">น้ำหนักเป้าหมาย (กก.)</label><input id="o_goal" type="number" step="0.1" inputmode="decimal"></div><div><label for="o_days">ทำกี่วัน</label><input id="o_days" type="number" inputmode="numeric"></div></div>
-    <p class="mut" id="o_hint"></p>
+    <div class="row2 lose-o"><div><label for="o_goal">น้ำหนักเป้าหมาย (กก.)</label><input id="o_goal" type="number" step="0.1" inputmode="decimal"></div><div><label for="o_days">ทำกี่วัน</label><input id="o_days" type="number" inputmode="numeric"></div></div>
+    <p class="mut lose-o" id="o_hint"></p>
     <label for="o_act">ชีวิตประจำวัน (ไม่นับออกกำลังกาย)</label><select id="o_act"><option value="1.2">นั่งทำงานเป็นหลัก</option><option value="1.375">ยืน/เดินบ่อย</option><option value="1.55">งานใช้แรงทั้งวัน</option></select></section>
   <section data-s="3" hidden><h2>ออกกำลังกายและอาหาร</h2>
     <div class="row2"><div><label for="o_lvl">ระดับ</label><select id="o_lvl"><option value="1">มือใหม่</option><option value="2">ปานกลาง</option><option value="3">หนัก</option></select></div><div><label for="o_dpw">ออกกี่วัน/สัปดาห์</label><select id="o_dpw"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div></div>
     <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin-top:12px"><input type="checkbox" id="o_soft" style="width:22px;min-height:22px;height:22px;accent-color:var(--c)"> ไม่กระโดด ถนอมเข่า</label>
-    <label>แพ้อาหาร (เลือกได้หลายอย่าง)</label><div class="chips" id="o_alg"></div></section>
+    <div id="o_algw"><label>แพ้อาหาร (เลือกได้หลายอย่าง)</label><div class="chips" id="o_alg"></div></div></section>
   <p class="mut" id="o_err" style="color:var(--bad)"></p>
   <div class="tmbtn" style="justify-content:space-between"><button class="btn ghost" id="o_back">ย้อนกลับ</button><button class="btn" id="o_next">ถัดไป</button></div>
 </div></div>
@@ -732,6 +737,10 @@ function renderPlan(){
     ['',(safe||c.lose<=0?c.days:realDays)+' วัน',safe?'เหลือถึงวันเป้าหมาย':'วันถึงเป้าจริง (ตามความปลอดภัย)','cal']
   ],tile=([k,b,s,i])=>`<div class="st ${k}">${ui(i)}<b>${b}</b><span>${s}</span></div>`,HI=[0,4,7];
   const HL={0:'kcal ต่อวัน',4:'ลดต่อสัปดาห์',7:safe||c.lose<=0?'วันที่เหลือ':'วันถึงเป้าจริง'};
+  if((S.mode||'lose')!=='lose'){const st=stats(),days=Array.from({length:7},(_,i)=>dayStr(i)),exN=days.filter(d=>(S.done[d]||[]).some(k=>!k.includes(':w:'))).length;
+    $('phero').innerHTML=(S.mode==='fit'?[['hi',fmt(c.tdee+c.exAvg),'kcal ต่อวัน (รักษาน้ำหนัก)','fork']]:[['hi',exN+'/'+$('dpw').value,'วันออกกำลังกาย 7 วันนี้','dumb']]).concat([['',st.streak+' วัน','ติดต่อกันตอนนี้','check'],['',fmt(exKcalWeek())+'','kcal เผาต่อสัปดาห์ (ตามตาราง)','flame']]).map(tile).join('');
+    $('pstats').innerHTML=ST.filter((_,i)=>[1,2,5,6].includes(i)).map(tile).join('');
+    $('pnote').innerHTML=`<div class="note good">${S.mode==='ex'?'โหมดออกกำลังกายอย่างเดียว: ไม่ต้องนับแคลอรี่ ทำตามตารางในแท็บออกกำลังให้ครบสัปดาห์ละ '+$('dpw').value+' วัน':'โหมดรักษาน้ำหนัก: กินประมาณ '+fmt(c.tdee+c.exAvg)+' kcal ต่อวัน และออกกำลังกายตามตาราง ชั่งน้ำหนักสัปดาห์ละครั้งเพื่อดูว่าน้ำหนักคงที่'}</div>`;drawChart();return}
   $('phero').innerHTML=HI.map(i=>{const t=[...ST[i]];t[0]=i===0?'hi':'';t[2]=HL[i];if(i===7)t[1]=String(t[1]).replace(' วัน','');return tile(t)}).join('');
   $('pstats').innerHTML=ST.filter((_,i)=>!HI.includes(i)).map(tile).join('');
   let n='';
@@ -752,7 +761,7 @@ function drawChart(){
   const st=new Date(($('start').value||today())+'T00:00');
   const pts=S.wlog.map(x=>({d:(new Date(x.d+'T00:00')-st)/864e5,w:x.w})).filter(x=>x.d>=0);
   const maxD=Math.max(c.endD,...pts.map(x=>x.d),1);
-  const ws=[c.p.w,c.p.goal,...pts.map(x=>x.w)],lo=Math.min(...ws)-1,hi=Math.max(...ws)+1;
+  const ws=[c.p.w,c.p.goal,...pts.map(x=>x.w)];let lo=Math.min(...ws)-1,hi=Math.max(...ws)+1;if(hi-lo<5){const m=(hi+lo)/2;lo=m-2.5;hi=m+2.5}
   const L=W<520?34:44,R=14,T=16,B=30,X=d=>L+d/maxD*(W-L-R),Y=w=>T+(hi-w)/(hi-lo)*(H-T-B);
   let s='';const steps=W<520?3:5;
   for(let i=0;i<=steps;i++){const w=lo+(hi-lo)*i/steps;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(w)}" y2="${Y(w)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(w)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${w.toFixed(0)}</text>`}
@@ -1019,7 +1028,7 @@ function renderProgress(){
   const base=prev||(S.w0&&wIn.length?{w:S.w0}:wIn[0]),last=wIn[wIn.length-1];
   const chg=base&&last&&base!==last?last.w-base.w:null;
   const wn=days.filter(d=>(S.water[d]||0)>=s.g).length;
-  $('wk7').innerHTML=[['scale',chg===null?'–':(chg>0?'+':'')+chg.toFixed(1)+' กก.','น้ำหนักเปลี่ยน'],['dumb',exN+' / '+$('dpw').value,'วันออกกำลังกาย (เป้าต่อสัปดาห์)'],['fork',okN+' / '+logged.length,'วันกินไม่เกินเป้า / วันที่บันทึก'],['flame',logged.length?fmt(avg):'–','กินเฉลี่ย kcal/วัน'],['glass',wn+' / 7','วันดื่มน้ำครบ'],['check',s.streak+' วัน','ออกกำลังกายติดกันตอนนี้']].map(([i,b,t])=>`<div class="st">${ui(i)}<b>${b}</b><span>${t}</span></div>`).join('');
+  $('wk7').innerHTML=[['scale',chg===null?'–':(chg>0?'+':'')+chg.toFixed(1)+' กก.','น้ำหนักเปลี่ยน'],['dumb',exN+' / '+$('dpw').value,'วันออกกำลังกาย (เป้าต่อสัปดาห์)'],['fork',okN+' / '+logged.length,'วันกินไม่เกินเป้า / วันที่บันทึก'],['flame',logged.length?fmt(avg):'–','กินเฉลี่ย kcal/วัน'],['glass',wn+' / 7','วันดื่มน้ำครบ'],['check',s.streak+' วัน','ออกกำลังกายติดกันตอนนี้']].filter(([i])=>S.mode!=='ex'||!['fork','flame'].includes(i)).map(([i,b,t])=>`<div class="st">${ui(i)}<b>${b}</b><span>${t}</span></div>`).join('');
   let m=[];
   if(!logged.length&&!exN&&!wIn.length)m.push('ยังไม่มีข้อมูลสัปดาห์นี้ เริ่มจากบันทึกอาหารมื้อถัดไป หรือกดเริ่มจับเวลาในตารางออกกำลังกาย');
   else{if(exN<+$('dpw').value)m.push(`ออกกำลังกายขาดอีก ${+$('dpw').value-exN} วันจากเป้า`);else m.push('ออกกำลังกายครบตามเป้าสัปดาห์นี้');
@@ -1207,26 +1216,30 @@ if(!standalone&&/iphone|ipad/i.test(navigator.userAgent)&&!/claude/.test(locatio
 
 // ---------- ตั้งค่าครั้งแรก ----------
 let OS=1,OA=[...(S.allergy||[])];
-const obShow=()=>{document.querySelectorAll('#ob section').forEach(x=>x.hidden=+x.dataset.s!==OS);$('obstep').textContent=`ขั้นที่ ${OS} จาก 3`;$('o_back').style.visibility=OS>1?'visible':'hidden';$('o_next').textContent=OS<3?'ถัดไป':'เริ่มแผนเลย';$('o_err').textContent='';
+let OM='lose';
+const obSteps=()=>OM==='ex'?[1,3]:[1,2,3];
+const obShow=()=>{document.querySelectorAll('#o_mode [data-om]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.om===OM));document.querySelectorAll('#ob .lose-o').forEach(x=>x.hidden=OM!=='lose');$('o_algw').hidden=OM==='ex';document.querySelectorAll('#ob section').forEach(x=>x.hidden=+x.dataset.s!==OS);const st=obSteps();$('obstep').textContent=`ขั้นที่ ${st.indexOf(OS)+1} จาก ${st.length}`;$('o_back').style.visibility=OS>1?'visible':'hidden';$('o_next').textContent=OS<3?'ถัดไป':'เริ่มเลย';$('o_err').textContent='';
   $('o_alg').innerHTML=ALG.map(([k,n])=>`<button type="button" data-a="${k}" aria-pressed="${OA.includes(k)}">${n}</button>`).join('');if(OS===2)obHint()};
 function obHint(){const w=+$('o_w').value,g=+$('o_goal').value;if(!(w>0)||!(g>0)||g>=w){$('o_hint').textContent='';return}
   const sx=$('o_sex').value,ag=+$('o_age').value||30,hh=+$('o_h').value||170,tdee=(10*w+6.25*hh-5*ag+(sx==='m'?5:-161))*(+$('o_act').value||1.2),fl=sx==='m'?1500:1200,maxDef=Math.max(1,Math.min(1000,w*11,tdee-fl)),d=Math.ceil((w-g)*7700/maxDef);$('o_hint').dataset.d=Math.max(d,30);$('o_hint').innerHTML=`ลด ${(w-g).toFixed(1)} กก. ให้ปลอดภัย ควรใช้อย่างน้อย <b>${d} วัน</b> (ลดไม่เกิน 1% ของน้ำหนักตัวต่อสัปดาห์ และกินไม่ต่ำกว่า ${fmt(fl)} kcal/วัน) <button class="btn sm ghost" type="button" id="o_use">ใช้ ${Math.max(d,30)} วัน</button>`;$('o_use').onclick=()=>{$('o_days').value=Math.max(d,30)}}
 ['o_w','o_goal','o_act'].forEach(i=>$(i).addEventListener('input',obHint));
 $('o_alg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.a;OA=OA.includes(k)?OA.filter(x=>x!==k):[...OA,k];b.setAttribute('aria-pressed',OA.includes(k))});
 const inR=(v,[a,b])=>v!==''&&isFinite(+v)&&+v>=a&&+v<=b;
-$('o_back').onclick=()=>{if(OS>1){OS--;obShow()}};
+$('o_back').onclick=()=>{if(OS>1){const st=obSteps();OS=st[Math.max(0,st.indexOf(OS)-1)];obShow()}};
+$('o_mode').addEventListener('click',e=>{const b=e.target.closest('[data-om]');if(b){OM=b.dataset.om;obShow()}});
 $('o_soft').addEventListener('change',()=>{$('o_soft').dataset.t=1});
 $('o_next').onclick=()=>{
   if(OS===1){const bad=['o_age','o_h','o_w'].filter((i,j)=>!inR($(i).value,[LIM.age,LIM.h,LIM.w][j]));if(bad.length){$('o_err').textContent=+$('o_age').value>0&&+$('o_age').value<18?'อายุต่ำกว่า 18 ปี ควรให้แพทย์หรือนักกำหนดอาหารวางแผนให้ครับ':'กรอกอายุ (18–100) ส่วนสูง (120–230 ซม.) และน้ำหนัก (30–300 กก.) ให้ครบ';return}}
-  if(OS===2){if(!inR($('o_goal').value,LIM.goal)||!inR($('o_days').value,LIM.days)){$('o_err').textContent='กรอกน้ำหนักเป้าหมาย และจำนวนวัน (7–1,095 วัน)';return}const sd=+($('o_hint').dataset.d||0);if(sd&&+$('o_days').value<sd&&!$('ob').dataset.warned){$('ob').dataset.warned=1;$('o_err').textContent='จำนวนวันน้อยเกินไปสำหรับการลดอย่างปลอดภัย ปรับเป็น '+sd+' วันให้แล้ว (กด "ถัดไป" อีกครั้งถ้าจะใช้ค่านี้)';$('o_days').value=sd;return}}
+  if(OS===2&&OM==='lose'){if(!inR($('o_goal').value,LIM.goal)||!inR($('o_days').value,LIM.days)){$('o_err').textContent='กรอกน้ำหนักเป้าหมาย และจำนวนวัน (7–1,095 วัน)';return}const sd=+($('o_hint').dataset.d||0);if(sd&&+$('o_days').value<sd&&!$('ob').dataset.warned){$('ob').dataset.warned=1;$('o_err').textContent='จำนวนวันน้อยเกินไปสำหรับการลดอย่างปลอดภัย ปรับเป็น '+sd+' วันให้แล้ว (กด "ถัดไป" อีกครั้งถ้าจะใช้ค่านี้)';$('o_days').value=sd;return}}
   if(OS===1&&!$('o_soft').dataset.t){const bmi=+$('o_w').value/((+$('o_h').value/100)**2);$('o_soft').checked=bmi>=30||+$('o_age').value>=60}
-  if(OS<3){OS++;obShow();return}
+  if(OS<3){const st=obSteps();OS=st[st.indexOf(OS)+1];obShow();return}
   [['sex','o_sex'],['age','o_age'],['h','o_h'],['w','o_w'],['goal','o_goal'],['days','o_days'],['act','o_act'],['lvl','o_lvl'],['dpw','o_dpw']].forEach(([a,b])=>$(a).value=$(b).value);
   $('soft').checked=$('o_soft').checked;$('start').value=today();S.allergy=OA;S.onboarded=true;S.w0=+$('w').value;
+  S.mode=OM;$('mode').value=OM;if(OM!=='lose'){$('goal').value=$('w').value;$('days').value=365}
   S.wlog=S.wlog.filter(x=>x.d!==today());S.wlog.push({d:today(),w:+$('o_w').value});
-  $('ob').hidden=true;drawAlg();renderFoodList();renderAll();go('plan');
+  $('ob').hidden=true;applyMode();drawAlg();renderFoodList();renderAll();go(OM==='ex'?'ex':'plan');
 };
-function openOb(){OS=1;OA=[...(S.allergy||[])];['sex','age','h','w','goal','days','act','lvl','dpw'].forEach(k=>{if(!FIRST)$('o_'+k).value=$(k).value});$('o_soft').checked=$('soft').checked;obShow();$('ob').hidden=false}
+function openOb(){OS=1;OM=S.mode||'lose';OA=[...(S.allergy||[])];['sex','age','h','w','goal','days','act','lvl','dpw'].forEach(k=>{if(!FIRST)$('o_'+k).value=$(k).value});$('o_soft').checked=$('soft').checked;obShow();$('ob').hidden=false}
 
 // ---------- เริ่ม ----------
 function renderAll(){S.ex={lvl:$('lvl').value,dpw:$('dpw').value,min:$('min').value,soft:$('soft').checked,prog:$('prog').checked};renderPlan();renderEx();renderEaten();renderLog();renderWater();renderMenu();renderProgress();renderMeas();renderPhotos();renderShare();renderCook()}
@@ -1312,6 +1325,10 @@ $('tmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(b.dataset.to){const j=+b.dataset.to;dm[j]='other';S.menu=MP;save();renderTMenu();const q=$('fq');q.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>q.focus({preventScroll:true}),400)}
   else if(b.dataset.tu){const j=+b.dataset.tu;delete dm[j];S.menu=MP;save();renderTMenu()}
 });
+
+function applyMode(){const m=S.mode||'lose';document.body.classList.toggle('m-ex',m==='ex');document.body.classList.toggle('m-nl',m!=='lose');$('mode').value=m}
+$('mode').addEventListener('change',()=>{const m=$('mode').value,was=S.mode||'lose';S.mode=m;if(m!=='lose'){$('goal').value=$('w').value;$('days').value=365}else if(was!=='lose'){$('goal').value=Math.round((+$('w').value*0.95)*10)/10;$('days').value=120}applyMode();renderAll();save()});
+applyMode();
 }
 </script>
 </body>
