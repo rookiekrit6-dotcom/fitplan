@@ -274,7 +274,12 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>:not(summ
 .tm-txt{display:flex;flex-direction:column;gap:2px;min-width:0}.tm-txt b{font-size:16px;overflow-wrap:anywhere}.tm-txt .mut{font-size:13px}
 .tm-act{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tm-row.done{opacity:.6}.tm-ok{color:#7ddc9a;font-weight:600}
-@media(min-width:701px){.tm-row{grid-template-columns:auto 1fr auto}.tm-act{grid-column:auto}#tmenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}#tmenu>h3,#tmenu>p{grid-column:1/-1}}
+@media(min-width:701px){.tm-row{grid-template-columns:auto 1fr auto}.tm-act{grid-column:auto}#tmenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}#tmenu>h3,#tmenu>p,#tmenu>.seg{grid-column:1/-1}}
+.tm-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}.tm-h .mut{font:500 14px Sarabun,sans-serif}
+.seg{display:flex;gap:6px;background:#0006;border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:6px;grid-column:1/-1;width:max-content;max-width:100%}
+.seg button{border:0;background:transparent;color:var(--mut);border-radius:999px;padding:8px 14px;font:600 14px Sarabun,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:linear-gradient(var(--gold1),var(--gold2));color:#1a1209}
+.tm-sel{width:auto;max-width:100%;min-height:40px;padding:6px 10px;font-size:14px;flex:1 1 160px}
 #mday{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .pics{display:flex;gap:10px}
 .pics .fi{width:auto;flex:1 1 0;max-width:180px;height:auto;aspect-ratio:1;border-radius:16px}
@@ -877,7 +882,7 @@ $('fcat').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!
 $('fmore').onclick=()=>{FLIM+=FSTEP()*2;renderFoodList()};
 let UNDO=null,TT=0;
 function added(d,n,label,k){UNDO={d,n};$('tmsg').textContent=`เพิ่ม ${label} +${fmt(k)} kcal`;$('toast').hidden=false;clearTimeout(TT);TT=setTimeout(()=>{$('toast').hidden=true},4000)}
-$('tundo').onclick=()=>{if(UNDO){const L=S.foods[UNDO.d]||[];L.splice(L.length-UNDO.n,UNDO.n);if(UNDO.mj!=null&&MP){delete MP.done[UNDO.mj];S.menu=MP;renderTMenu()}save();renderEaten();UNDO=null}$('toast').hidden=true};
+$('tundo').onclick=()=>{if(UNDO){const L=S.foods[UNDO.d]||[];L.splice(L.length-UNDO.n,UNDO.n);if(UNDO.mj!=null&&MP){delete doneMap()[UNDO.mj];S.menu=MP;save();renderTMenu()}save();renderEaten();UNDO=null}$('toast').hidden=true};
 $('fsum').onclick=()=>$('eatcard').scrollIntoView({behavior:'smooth',block:'start'});
 $('fd').onchange=renderEaten;
 
@@ -1262,16 +1267,31 @@ try{const r=JSON.parse(localStorage.getItem('fit_rem')||'null');if(r){$('rw').va
 for(const k of ['dpw','min','start'])$(k).addEventListener('input',rLinks);
 rLinks();
 
+S.mmode=S.mmode||'auto';
+function ownState(){const t=today();S.own=S.own||{p:[null,null,null,null]};if(S.own.d!==t){S.own.d=t;S.own.done={}}return S.own}
+function slotItem(j){
+  if(S.mmode==='own'){const v=ownState().p[j];if(!v)return null;if(v.t==='m'){const m=ML[v.i];return m?{n:m[0],k:m[1],c:m[2]}:null}const f=allFood().find(x=>x[0]===v.n);return f?{n:f[0],k:f[1],c:f[3],u:f[2]}:null}
+  const m=ML[MP.p[j]];return m?{n:m[0],k:m[1],c:m[2]}:null}
+function doneMap(){return S.mmode==='own'?ownState().done:(MP.done=MP.done||{})}
+function ownSelect(j){const v=ownState().p[j],cur=v?(v.t==='m'?'m'+v.i:'f'+v.n):'';
+  const ml=ML.map((m,i)=>[m,i]).filter(([m])=>m[3].includes(SL[j][0])&&!bad(m[7]).length);
+  return `<select class="tm-sel" data-os="${j}" aria-label="เลือก${SL[j][1]}"><option value="">${v?'เปลี่ยนเมนู…':'เลือกเมนู…'}</option><optgroup label="ชุดเมนูแนะนำ">${ml.map(([m,i])=>`<option value="m${i}"${cur==='m'+i?' selected':''}>${esc(m[0])} · ${fmt(m[1])} kcal</option>`).join('')}</optgroup><optgroup label="อาหารทั้งหมด">${allFood().map(f=>`<option value="f${esc(f[0])}"${cur==='f'+f[0]?' selected':''}>${esc(f[0])} · ${fmt(f[1])} kcal</option>`).join('')}</optgroup></select>`}
 function renderTMenu(){
-  if(!MP||!$('tmenu'))return;const t=mTarget();
-  $('tmenu').innerHTML=`<h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">เมนูแนะนำวันนี้<span class="mut" style="font:500 14px Sarabun,sans-serif">เปลี่ยนเองทุกวัน · ไม่ซ้ำเมื่อวาน</span></h3>`+SL.map(([k,n,r],j)=>{const i=MP.p[j],m=ML[i];if(!m)return '';const st=MP.done[j];
-    return `<div class="tm-row${st?' done':''}"><div class="tm-pic">${ficM(m[2],m[0])}</div><div class="tm-txt"><span class="mut">${n}</span><b>${esc(m[0])}</b><span class="mut">${fmt(m[1])} kcal</span></div><div class="tm-act">${st?`<span class="tm-ok">${st==='ate'?'✓ กินแล้ว':'✓ กินอย่างอื่น'}</span><button type="button" class="btn sm ghost" data-tu="${j}">แก้</button>`:`<button type="button" class="btn sm" data-ta="${j}">กินแล้ว</button><button type="button" class="btn sm ghost" data-tr="${j}" aria-label="สุ่ม${n}ใหม่">🔄</button><button type="button" class="btn sm ghost" data-to="${j}">กินอย่างอื่น</button>`}</div></div>`}).join('')+`<p class="mut" style="margin:8px 0 0">ดูรายละเอียดหรือเลือกสไตล์การกินได้ที่ เพิ่มเติม → เมนูแนะนำ</p>`;
+  if(!MP||!$('tmenu'))return;const mode=S.mmode||'auto',dm=doneMap();
+  const sw=`<div class="seg" role="group" aria-label="โหมดเมนู">${[['auto','เว็บเลือกให้'],['own','เลือกเอง'],['off','ซ่อน']].map(([k,l])=>`<button type="button" data-mm="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div>`;
+  if(mode==='off'){$('tmenu').innerHTML=`<h3 class="tm-h">เมนูแนะนำ<span class="mut">ซ่อนอยู่</span></h3>${sw}`;return}
+  const note=mode==='auto'?'เปลี่ยนเองทุกวัน · ไม่ซ้ำเมื่อวาน':'เมนูที่เลือกจะอยู่ทุกวัน จนกว่าจะเปลี่ยน';
+  $('tmenu').innerHTML=`<h3 class="tm-h">${mode==='auto'?'เมนูแนะนำวันนี้':'เมนูของฉัน'}<span class="mut">${note}</span></h3>${sw}`+SL.map(([k,n],j)=>{const it=slotItem(j),st=dm[j];
+    if(!it)return `<div class="tm-row"><div class="tm-txt" style="grid-column:1/-1"><span class="mut">${n}</span><b class="mut">ยังไม่ได้เลือก</b></div><div class="tm-act">${ownSelect(j)}</div></div>`;
+    return `<div class="tm-row${st?' done':''}"><div class="tm-pic">${ficM(it.c,it.n)}</div><div class="tm-txt"><span class="mut">${n}</span><b>${esc(it.n)}</b><span class="mut">${fmt(it.k)} kcal${it.u?' / '+esc(it.u):''}</span></div><div class="tm-act">${st?`<span class="tm-ok">${st==='ate'?'✓ กินแล้ว':'✓ กินอย่างอื่น'}</span><button type="button" class="btn sm ghost" data-tu="${j}">แก้</button>`:`<button type="button" class="btn sm" data-ta="${j}">กินแล้ว</button>${mode==='auto'?`<button type="button" class="btn sm ghost" data-tr="${j}" aria-label="สุ่ม${n}ใหม่">🔄</button>`:ownSelect(j)}<button type="button" class="btn sm ghost" data-to="${j}">กินอย่างอื่น</button>`}</div></div>`}).join('')+(mode==='auto'?`<p class="mut" style="margin:8px 0 0">ดูรายละเอียดหรือเลือกสไตล์การกินได้ที่ เพิ่มเติม → เมนูแนะนำ</p>`:'');
 }
-$('tmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!MP)return;const d=today();
-  if(b.dataset.ta){const j=+b.dataset.ta,m=ML[MP.p[j]],L=S.foods[d]||(S.foods[d]=[]);L.push({n:m[0],k:m[1],q:1,c:m[2]});MP.done[j]='ate';S.menu=MP;save();if($('fd').value!==d){$('fd').value=d}renderEaten();renderTMenu();added(d,1,sn(m[0].split('+')[0].trim()),m[1]);UNDO.mj=j}
+$('tmenu').addEventListener('change',e=>{const sel=e.target.closest('[data-os]');if(!sel||!sel.value)return;const j=+sel.dataset.os,v=sel.value,o=ownState();o.p[j]=v[0]==='m'?{t:'m',i:+v.slice(1)}:{t:'f',n:v.slice(1)};delete o.done[j];save();renderTMenu()});
+$('tmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!MP)return;const d=today(),dm=doneMap();
+  if(b.dataset.mm){S.mmode=b.dataset.mm;save();renderTMenu();return}
+  if(b.dataset.ta){const j=+b.dataset.ta,it=slotItem(j),L=S.foods[d]||(S.foods[d]=[]);L.push({n:it.n,k:it.k,q:1,c:it.c});dm[j]='ate';S.menu=MP;save();if($('fd').value!==d)$('fd').value=d;renderEaten();renderTMenu();added(d,1,sn(it.n.split('+')[0].trim()),it.k);UNDO.mj=j}
   else if(b.dataset.tr){const j=+b.dataset.tr;MP.p[j]=pickSlot(SL[j][0],mTarget()*SL[j][2],MP.st,MP.p[j],MP.p)??MP.p[j];S.menu=MP;save();renderMenu()}
-  else if(b.dataset.to){const j=+b.dataset.to;MP.done[j]='other';S.menu=MP;save();renderTMenu();const q=$('fq');q.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>q.focus({preventScroll:true}),400)}
-  else if(b.dataset.tu){const j=+b.dataset.tu;delete MP.done[j];S.menu=MP;save();renderTMenu()}
+  else if(b.dataset.to){const j=+b.dataset.to;dm[j]='other';S.menu=MP;save();renderTMenu();const q=$('fq');q.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>q.focus({preventScroll:true}),400)}
+  else if(b.dataset.tu){const j=+b.dataset.tu;delete dm[j];S.menu=MP;save();renderTMenu()}
 });
 }
 </script>
