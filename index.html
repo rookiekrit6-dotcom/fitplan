@@ -115,7 +115,7 @@ textarea{width:100%;min-height:90px;font:14px/1.4 monospace;padding:10px;border:
   #bnav button .ui{width:24px;height:24px}
   #bnav button{white-space:nowrap}
   #bnav button[aria-current=page]{color:var(--c)}
-  #sheet:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:41;background:light-dark(#fff,#1d2220);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 10px 30px #0004}
+  #sheet:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:55;background:light-dark(#fff,#1d2220);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 10px 30px #0004}
   #sheet button{flex-direction:row;justify-content:flex-start;gap:10px;font-size:16px;color:var(--ink);padding:12px;background:light-dark(#faf4ee,#262c29)}
   #sheet button .ui{color:var(--c)}
   footer{padding-bottom:20px}
@@ -291,6 +291,8 @@ body.m-nl .lose-only{display:none}
 body.m-ex #bnav [data-v=food],body.m-ex header nav [data-v=food],body.m-ex header nav [data-v=menu],body.m-ex header nav [data-v=cook],body.m-ex #sheet [data-v=menu],body.m-ex #sheet [data-v=cook]{display:none}
 body.m-ex #bnav{grid-template-columns:repeat(4,minmax(0,1fr))}
 #ob .seg button{font-size:13px}
+body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{display:none!important}
+#sheet:not([hidden]){background:#1d160e!important;border-color:#d4a64088!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.6),0 -6px 30px #000a!important}
 #mday{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .pics{display:flex;gap:10px}
 .pics .fi{width:auto;flex:1 1 0;max-width:180px;height:auto;aspect-ratio:1;border-radius:16px}
@@ -1261,7 +1263,8 @@ function go(v){document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria
   window.scrollTo(0,0)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.v));
 document.querySelectorAll('#bnav [data-v],#sheet [data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
-$('bmore').onclick=()=>{$('sheet').hidden=!$('sheet').hidden};
+$('bmore').onclick=e=>{e.stopPropagation();$('sheet').hidden=!$('sheet').hidden};
+document.addEventListener('click',e=>{if(!$('sheet').hidden&&!e.target.closest('#sheet,#bmore'))$('sheet').hidden=true});
 document.querySelectorAll('#bnav [data-i],#sheet [data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',ui(b.dataset.i)));
 let cpick='plate';
 const drawPick=()=>{$('cpick').innerHTML=Object.keys(FI).map(k=>`<button type="button" data-c="${k}" aria-pressed="${k===cpick}" title="${FN[k]}" aria-label="${FN[k]}">${fic(k)}</button>`).join('')};
