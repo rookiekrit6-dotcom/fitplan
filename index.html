@@ -911,7 +911,7 @@ function renderFoodList(){
   const more=all.length-list.length;$('fmore').hidden=more<=0;$('fmore').textContent=`ดูเพิ่มอีก ${more} เมนู`;
   $('fcat').innerHTML=FCATS.filter(([k])=>k!=='mine'||S.custom.length).map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${!q&&FCAT===k}">${l}</button>`).join('');
   const wy=((!q&&(FCAT==='all'||FCAT==='drink'))||q&&('เวย์โปรตีนwhey'.includes(q.toLowerCase())||q.includes('เวย์')))?`<button type="button" class="ftile" data-whey="1" title="เวย์โปรตีน · ค่าตามฉลากที่คุณใส่">${fic('can','')}<span class="fn">เวย์โปรตีน</span><b>${S.whey?fmt(S.whey.k):'?'}</b><small>${S.whey?'kcal/1 สกู๊ป':'แตะเพื่อตั้งค่า'}</small></button>`:'';
-  $('flist').innerHTML=(list.length||wy)?wy+list.map(f=>{const bd=bad(f[5]);return `<button type="button" class="ftile${bd.length?' bad':''}" data-f="${esc(f[0])}" title="${esc(f[0])} · ${fmt(f[1])} kcal / ${esc(f[2])}${f[4]==='O'?` · โปรตีน ${f[7]} ก. คาร์บ ${f[8]} ก. ไขมัน ${f[9]} ก.`:''} · ที่มา: ${SRC[f[4]]||'ใส่เอง'}${bd.length?' · มี'+bd.map(k=>AN[k]).join(', '):''}">${fic(f[3],(f[4]==='U'||!EM[f[0]])?'':f[0])}<span class="fn">${esc(sn(f[0]))}</span><b>${fmt(f[1])}</b><small>kcal/${esc(su(f[2]))}</small>${bd.length?`<small style="color:#ff8a80">⚠ มีที่คุณแพ้</small>`:''}</button>`}).join(''):'<p class="mut">ไม่เจอเมนูนี้ เพิ่มเองได้ด้านล่าง</p>';
+  $('flist').innerHTML=(list.length||wy)?wy+list.map(f=>{const bd=bad(f[5]);return `<button type="button" class="ftile${bd.length?' bad':''}" data-f="${esc(f[0])}" title="${esc(f[0])} · ${fmt(f[1])} kcal / ${esc(f[2])}${f[4]==='O'?` · โปรตีน ${f[7]} ก. คาร์บ ${f[8]} ก. ไขมัน ${f[9]} ก.`:''} · ที่มา: ${SRC[f[4]]||'ใส่เอง'}${bd.length?' · มี'+bd.map(k=>AN[k]).join(', '):''}">${fic(f[3],(f[4]==='U'||!EM[f[0]])?'':f[0])}<span class="fn">${esc(sn(f[0]))}</span><b>${fmt(f[1])}</b><small>kcal/${esc(su(f[2]))}</small>${bd.length?`<small style="color:#ff8a80">⚠ มีที่คุณแพ้</small>`:f[4]==='O'&&S.allergy.length?`<small style="color:#ffcc80">⚠ ดูฉลากเรื่องแพ้</small>`:''}</button>`}).join(''):'<p class="mut">ไม่เจอเมนูนี้ เพิ่มเองได้ด้านล่าง</p>';
 }
 function renderEaten(){
   const d=$('fd').value||today(),L=S.foods[d]||[];
@@ -993,12 +993,14 @@ const ML=[
 ['นมขาดมันเนย 240 มล.',80,'milk','s','buy veg hp','','X','m'],
 ['ถั่วลิสง 20 เมล็ด',90,'fruit','s','buy veg','','X','p'],
 ['ข้าวโพดต้ม ครึ่งฝักใหญ่',80,'fruit','s','buy veg','','X','']];
+// เพิ่มจานเดียวจากรายการอาหาร (กรมอนามัย/คำนวณจากสูตร) เข้ามื้อกลางวัน-เย็น ให้มีเมนูหลากหลายขึ้น โดยเฉพาะคนที่แพ้อาหาร
+FD.forEach(f=>{if(/^[AR]$/.test(f[4])&&f[1]>=200&&f[1]<=650&&!ML.some(m=>m[0]===f[0]))ML.push([f[0],f[1],f[3],'ld','buy'+(/เจ/.test(f[0])?' veg':''),'',f[4],f[5]])});
 const SL=[['b','อาหารเช้า',.25],['l','อาหารกลางวัน',.35],['d','อาหารเย็น',.3],['s','ของว่าง',.1]];
 const SW=[['เส้นใหญ่ผัดซีอิ๊ว',633,'noodle','ก๋วยเตี๋ยวเส้นหมี่ลูกชิ้น น้ำใส',244],['ข้าวราดไข่เจียวหมูสับ',808,'egg','ข้าวราดยำมะเขือยาวกับไข่ต้ม',289],['หอยทอด',812,'egg','สุกี้รวมมิตร น้ำ',207],['ก๋วยเตี๋ยวเส้นเล็กแห้งหมู',717,'noodle','ก๋วยเตี๋ยวเส้นเล็กน้ำ หมูเรียง',401],['ข้าวมันไก่',619,'plate','ข้าวราดแกงเขียวหวานไก่',313],['ข้าวผัดหมู',581,'plate','ข้าวราดผัดผักรวม',332],['สุกี้รวมมิตร แห้ง',399,'noodle','สุกี้รวมมิตร น้ำ',207],['นมจืดไขมันเต็ม 240 มล.',150,'milk','นมขาดมันเนย 240 มล.',80]];
 let MP=null;try{MP=S.menu||null}catch(e){}
 const pool=(slot,st)=>ML.map((m,i)=>i).filter(i=>ML[i][3].includes(slot)&&(!st||ML[i][4].includes(st))&&!bad(ML[i][7]).length);
 function pickSlot(slot,target,st,avoid,used=[]){
-  let p=pool(slot,st);if(!p.length)p=pool(slot,'');if(!p.length)return -1;
+  let p=pool(slot,st);if(!p.length)p=pool(slot,'');if(!p.length&&slot!=='s')p=[...pool('l',st),...pool('d',st)];if(!p.length&&slot!=='s')p=[...pool('l',''),...pool('d','')];if(!p.length)return -1;
   const base=i=>ML[i]?ML[i][0].split('+').map(x=>x.trim().split(' ')[0]).sort().join('|'):'';const ub=new Set(used.filter(i=>i>=0).map(base));
   const all=p;p=p.filter(i=>i!==avoid&&!used.includes(i));const p2=p.filter(i=>!ub.has(base(i)));if(p2.length)p=p2;if(!p.length)p=all.sort((a,b)=>Math.abs(ML[a][1]-target)-Math.abs(ML[b][1]-target)).slice(0,5);
   return p[Math.floor(Math.random()*p.length)];
@@ -1031,7 +1033,7 @@ const DN=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
 const dLbl=(d,i,ti)=>{const x=new Date(d+'T12:00:00');return i===ti?'วันนี้':i===ti+1?'พรุ่งนี้':`${DN[x.getDay()]} ${x.getDate()}`};
 const isOut=m=>!m[6].includes('X')&&!m[6].includes('I');
 // แยกรายการที่บอกปริมาณ เช่น "ข้าวสวย 2 ทัพพี" "ไข่ไก่ต้ม 100 ก." ออกมารวมเป็นลิสต์ซื้อของ
-const SHN={'ไข่ไก่ต้ม':'ไข่ไก่','เนื้อปลาสุก':'เนื้อปลา','กุ้งสุก':'กุ้ง','ข้าวโพดต้ม':'ข้าวโพด','มันเทศต้ม':'มันเทศ','ข้าวต้มเปล่า':'ข้าวสวย (ไว้ต้มข้าวต้ม)','ข้าวเหนียว':'ข้าวเหนียวนึ่ง'};
+const SHN={'ไข่ไก่ต้ม':'ไข่ไก่','เนื้อปลาสุก':'เนื้อปลา','กุ้งสุก':'กุ้ง','ข้าวโพดต้ม':'ข้าวโพด','มันเทศต้ม':'มันเทศ','ข้าวเหนียว':'ข้าวเหนียวนึ่ง'};
 function shopList(){const w=S.wk,ti=Math.max(0,wkIdx()),Q={},CK={},OUT={};
   for(let i=ti;i<7;i++)w.d[i].forEach(x=>{const m=ML[x];if(!m)return;const dl=dLbl(dAdd(w.s,i),i,ti);
     if(isOut(m)){(OUT[m[0]]=OUT[m[0]]||[]).push(dl);return}
@@ -1040,7 +1042,8 @@ function shopList(){const w=S.wk,ti=Math.max(0,wkIdx()),Q={},CK={},OUT={};
   const it=Object.entries(Q).map(([k,q])=>{const [n,u]=k.split('|');let t;
     if(n==='ไข่ไก่'&&u==='ก.')t=`ไข่ไก่ ${Math.ceil(q/50)} ฟอง`;else if(u==='มล.')t=`${n} ${fmt(q)} มล.${q>=1000?` (ราว ${(q/1000).toFixed(1)} ลิตร)`:''}`;else t=`${n} ${Math.round(q*10)/10} ${u}`;return [k,t]});
   return {it,CK,OUT,last:dLbl(dAdd(w.s,6),6,ti)}}
-function renderWeek(){const w=S.wk;if(!w||!$('wkp'))return;const ti=wkIdx();
+function renderWeek(){const w=S.wk;if(!w||!$('wkp'))return;const ti=wkIdx();let ch=0;
+  w.d.forEach((p,i)=>p.forEach((x,j)=>{if(x>=0&&(!ML[x]||bad(ML[x][7]).length)){p[j]=pickSlot(SL[j][0],mTarget()*SL[j][2],w.st,x,p);ch=1}}));if(ch){if(ti>=0&&MP&&MP.d===today()){MP.p=w.d[ti].slice();S.menu=MP}save()}
   $('wkp').innerHTML=w.d.map((p,i)=>{const d=dAdd(w.s,i),tot=p.reduce((a,x)=>a+(ML[x]?ML[x][1]:0),0);
     return `<div class="wkd${i===ti?' now':i<ti?' past':''}"><div class="wkh"><b>${dLbl(d,i,ti)}</b><span class="mut">${fmt(tot)} kcal</span>${i>=ti?`<button type="button" class="btn sm ghost" data-wd="${i}" aria-label="สุ่ม${dLbl(d,i,ti)}ใหม่ทั้งวัน">🔄</button>`:''}</div>${p.map((x,j)=>{const m=ML[x];return `<button type="button" class="wkm" data-wm="${i}:${j}"${i<ti?' disabled':''}><span class="mut">${SL[j][1].replace('อาหาร','มื้อ')}</span>${m?esc(m[0]):'—'}${m&&isOut(m)?'<i class="wko">ซื้อกิน</i>':''}</button>`}).join('')}</div>`}).join('');
   const s=shopList(),got=w.got||(w.got={});
@@ -1386,7 +1389,7 @@ function renderTMenu(){
   if(mode==='off'){$('tmenu').innerHTML=`<h3 class="tm-h">เมนูแนะนำ<span class="mut">ซ่อนอยู่</span></h3>${sw}`;return}
   const note=mode==='auto'?'ตามแพลน 7 วัน · ดูทั้งสัปดาห์ในเมนูแนะนำ':'เมนูที่เลือกจะอยู่ทุกวัน จนกว่าจะเปลี่ยน';
   $('tmenu').innerHTML=`<h3 class="tm-h">${mode==='auto'?'เมนูแนะนำวันนี้':'เมนูของฉัน'}<span class="mut">${note}</span></h3>${sw}`+SL.map(([k,n],j)=>{const it=slotItem(j),st=dm[j];
-    if(!it)return `<div class="tm-row"><div class="tm-txt" style="grid-column:1/-1"><span class="mut">${n}</span><b class="mut">ยังไม่ได้เลือก</b></div><div class="tm-act">${ownSelect(j)}</div></div>`;
+    if(!it)return `<div class="tm-row"><div class="tm-txt" style="grid-column:1/-1"><span class="mut">${n}</span><b class="mut">${mode==='auto'?'ไม่มีเมนูแนะนำที่ไม่มีสิ่งที่คุณแพ้ เลือกเองได้':'ยังไม่ได้เลือก'}</b></div><div class="tm-act">${ownSelect(j)}</div></div>`;
     return `<div class="tm-row${st?' done':''}"><div class="tm-pic">${ficM(it.c,it.n)}</div><div class="tm-txt"><span class="mut">${n}</span><b>${esc(it.n)}</b><span class="mut">${fmt(it.k)} kcal${it.u?' / '+esc(it.u):''}</span></div><div class="tm-act">${st?`<span class="tm-ok">${st==='ate'?'✓ กินแล้ว':'✓ กินอย่างอื่น'}</span><button type="button" class="btn sm ghost" data-tu="${j}">แก้</button>`:`<button type="button" class="btn sm" data-ta="${j}">กินแล้ว</button>${mode==='auto'?`<button type="button" class="btn sm ghost" data-tr="${j}" aria-label="สุ่ม${n}ใหม่">🔄</button>`:ownSelect(j)}<button type="button" class="btn sm ghost" data-to="${j}">กินอย่างอื่น</button>`}</div></div>`}).join('')+(mode==='auto'?`<p class="mut" style="margin:8px 0 0">ดูรายละเอียดหรือเลือกสไตล์การกินได้ที่ เพิ่มเติม → เมนูแนะนำ</p>`:'');
 }
 $('tmenu').addEventListener('change',e=>{const sel=e.target.closest('[data-os]');if(!sel||!sel.value)return;const j=+sel.dataset.os,v=sel.value,o=ownState();o.p[j]=v[0]==='m'?{t:'m',i:+v.slice(1)}:{t:'f',n:v.slice(1)};delete o.done[j];save();renderTMenu()});
