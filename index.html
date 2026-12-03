@@ -294,6 +294,11 @@ body.m-ex #bnav{grid-template-columns:repeat(4,minmax(0,1fr))}
 body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{display:none!important}
 #sheet:not([hidden]){background:#1d160e!important;border-color:#d4a64088!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.6),0 -6px 30px #000a!important}
 #eaten .ecombo{flex:none;display:block}#eaten .ecombo .pics{gap:4px;display:flex}#eaten .it .l{min-width:0}#eaten .it .l>div{min-width:0;overflow-wrap:anywhere}#eaten .ecombo .pics .fi{width:44px;height:44px;max-width:none;flex:none;border-radius:10px}
+.fqrow{display:flex;gap:8px}.fqrow input{flex:1;min-width:0}.fqrow .btn{flex:none;white-space:nowrap}
+#bc .bcbox{width:min(520px,94vw);max-height:92vh;overflow:auto;background:#1d160e;border:1px solid #d4a64088;border-radius:20px;padding:18px}
+#bccam{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;margin:8px 0}#bccam[hidden]{display:none}#bcv{width:100%;height:100%;object-fit:cover}
+.bcline{position:absolute;left:10%;right:10%;top:50%;height:2px;background:#ff5a4a;box-shadow:0 0 12px #ff5a4a}
+#bcres .card{margin-top:12px;padding:14px}#bcres label{margin-top:8px}
 #mday{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .pics{display:flex;gap:10px}
 .pics .fi{width:auto;flex:1 1 0;max-width:180px;height:auto;aspect-ratio:1;border-radius:16px}
@@ -368,7 +373,7 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
     <div class="card">
       <h2>แตะเพื่อเพิ่ม</h2>
       <label for="fd">วันที่</label><input id="fd" type="date">
-      <label for="fq">ค้นหาเมนู</label><input id="fq" placeholder="เช่น กะเพรา ก๋วยเตี๋ยว นม">
+      <label for="fq">ค้นหาเมนู</label><div class="fqrow"><input id="fq" placeholder="เช่น กะเพรา ก๋วยเตี๋ยว นม"><button type="button" class="btn ghost" id="bcopen" aria-label="สแกนบาร์โค้ดของในห่อ">▥ สแกน</button></div>
       <div class="card wy" id="wsetup" hidden><b>ตั้งค่าเวย์โปรตีน (ทำครั้งเดียว)</b><p class="mut">ดูแคลอรี่ต่อ 1 สกู๊ปจากฉลากหลังกระปุก แต่ละยี่ห้อไม่เท่ากัน</p><div class="row2"><div><label for="wk">แคลอรี่ต่อ 1 สกู๊ป</label><input id="wk" type="number" inputmode="numeric" placeholder="เช่น 120"></div><div><label for="wm">ชงกับ</label><select id="wm"><option value="">น้ำเปล่า (0 kcal)</option><option value="นมขาดมันเนย">นมขาดมันเนย 240 มล.</option><option value="นมพร่องมันเนย">นมพร่องมันเนย 240 มล.</option><option value="นมจืดไขมันเต็ม">นมจืดไขมันเต็ม 240 มล.</option></select></div></div><div class="tmbtn" style="justify-content:flex-start;gap:8px;margin-top:10px"><button class="btn sm" id="wsave">บันทึก</button><button class="btn sm ghost" id="wcancel">ยกเลิก</button></div><p class="mut" id="wmsg"></p></div>
       <div class="chips" id="fcat" role="group" aria-label="หมวดอาหาร"></div>
       <div class="fgrid" id="flist" style="margin-top:8px"></div>
@@ -387,7 +392,15 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
     </div>
   </div>
   <button type="button" id="fsum" aria-label="ดูรายการที่กินวันนี้"></button>
-  <div id="toast" role="status" aria-live="polite" hidden><span id="tmsg"></span><button type="button" id="tundo">เลิกทำ</button></div>
+  <div id="bc" class="tm" role="dialog" aria-label="สแกนบาร์โค้ด" hidden><div class="bcbox">
+  <h2>สแกนบาร์โค้ดของในห่อ</h2>
+  <div id="bccam"><video id="bcv" playsinline muted></video><div class="bcline"></div></div>
+  <p class="mut" id="bchint">หันกล้องไปที่บาร์โค้ดหลังห่อ หรือพิมพ์ตัวเลขใต้บาร์โค้ด</p>
+  <div class="fqrow"><input id="bcn" inputmode="numeric" placeholder="เลขบาร์โค้ด เช่น 8850999..." aria-label="เลขบาร์โค้ด"><button type="button" class="btn" id="bcgo">ค้นหา</button></div>
+  <div id="bcres"></div>
+  <div class="tmbtn" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn ghost" id="bcx">ปิด</button></div>
+</div></div>
+<div id="toast" role="status" aria-live="polite" hidden><span id="tmsg"></span><button type="button" id="tundo">เลิกทำ</button></div>
 </section>
 
 <section class="view" id="log">
@@ -474,6 +487,7 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
   <h2>ตัวเลขในเว็บนี้มาจากไหน</h2>
   <p class="mut">ทุกตัวเลขเป็นค่าประมาณจากแหล่งทางการด้านล่าง ร้านแต่ละร้านใส่น้ำมัน น้ำตาล และขนาดจานไม่เท่ากัน ร่างกายแต่ละคนเผาผลาญไม่เท่ากัน ใช้เป็นแนวทาง ไม่ใช่คำวินิจฉัยทางการแพทย์</p>
   <h3>อาหาร</h3><ul>
+  <li><b>สแกนบาร์โค้ด</b> — ค้นจาก <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ฐานข้อมูลเปิด ODbL ที่ผู้ใช้ทั่วโลกช่วยกันใส่) ตัวเลขอาจผิดได้ ให้เทียบกับฉลากจริงก่อนบันทึก</li>
   <li><b>ผลไม้และขนม (อาหารแลกเปลี่ยน ศิริราช)</b> — <a href="https://www.si.mahidol.ac.th/th/division/hph/admin/download_files/161_49_1CxjIwl.pdf" target="_blank" rel="noopener">ศูนย์เบาหวานศิริราช</a>: ผลไม้ 1 ส่วน = 60 kcal ตามปริมาณของแต่ละชนิด ขนมคิดจากจำนวนส่วนที่ระบุ (ข้าว-แป้ง 1 ส่วน = 80 kcal, ไขมัน 1 ส่วน = 45 kcal)</li>
   <li><b>เครื่องดื่มชงตามร้าน</b> — ค่าเฉลี่ยที่สื่อสุขภาพเผยแพร่ (เช่น <a href="https://multimedia.anamai.moph.go.th/news/news260862-2/" target="_blank" rel="noopener">กรมอนามัย: ชานมไข่มุก 240–360 kcal ต่อแก้ว</a>) แต่ละร้านต่างกันมาก ใช้เป็นค่าประมาณ ถ้าเป็นขวดหรือกล่องให้ดูฉลากแล้วเพิ่มเมนูเองจะแม่นกว่า</li>
   <li><b>คำนวณจากสูตร (อาหารอีสาน)</b> — ยังไม่มีค่าต่อจานจากหน่วยงานรัฐ เลยคำนวณจากวัตถุดิบตามสูตรมาตรฐานด้วยค่าจาก USDA FoodData Central และ INMU ม.มหิดล (หมูสับ) ไม่รวมผักแนมเพราะพลังงานน้อยมาก ร้านจริงอาจต่างได้มาก
@@ -1334,6 +1348,36 @@ $('tmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 function applyMode(){const m=S.mode||'lose';document.body.classList.toggle('m-ex',m==='ex');document.body.classList.toggle('m-nl',m!=='lose');$('mode').value=m}
 $('mode').addEventListener('change',()=>{const m=$('mode').value,was=S.mode||'lose';S.mode=m;if(m!=='lose'){if(was==='lose')S.lg={g:$('goal').value,d:$('days').value};$('goal').value=$('w').value;$('days').value=365}else if(was!=='lose'){const r=S.lg&&+S.lg.g<+$('w').value?S.lg:null;$('goal').value=r?r.g:Math.round((+$('w').value*0.95)*10)/10;$('days').value=r?r.d:120}applyMode();renderAll();save()});
 applyMode();
+
+// ---------- สแกนบาร์โค้ด (Open Food Facts) ----------
+let BCS=null,BCT=0;
+const bcStop=()=>{clearInterval(BCT);if(BCS){BCS.getTracks().forEach(t=>t.stop());BCS=null}};
+async function bcOpen(){$('bc').hidden=false;$('bcres').innerHTML='';$('bcn').value='';$('bccam').hidden=true;
+  if(!('BarcodeDetector' in window)||!navigator.mediaDevices){$('bchint').textContent='เครื่องนี้สแกนด้วยกล้องไม่ได้ พิมพ์ตัวเลขใต้บาร์โค้ดแทนได้เลย';return}
+  try{const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});BCS=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    $('bcv').srcObject=BCS;await $('bcv').play();$('bccam').hidden=false;$('bchint').textContent='หันกล้องไปที่บาร์โค้ดหลังห่อ หรือพิมพ์ตัวเลขใต้บาร์โค้ด';
+    BCT=setInterval(async()=>{try{const r=await det.detect($('bcv'));if(r[0]){const c=r[0].rawValue;bcStop();$('bccam').hidden=true;$('bcn').value=c;beep&&beep(880,120);bcLook(c)}}catch(e){}},400);
+  }catch(e){$('bchint').textContent='เปิดกล้องไม่ได้ (อาจยังไม่อนุญาตกล้อง) พิมพ์ตัวเลขใต้บาร์โค้ดแทนได้'}}
+const bcClose=()=>{bcStop();$('bc').hidden=true};
+function bcForm(code,name,k,unit,note){
+  $('bcres').innerHTML=`<div class="card"><p class="mut">${note}</p><label for="bcnm">ชื่อสินค้า</label><input id="bcnm" value="${esc(name||'')}" placeholder="เช่น แซนด์วิชทูน่า"><div class="row2"><div><label for="bck">แคลอรี่ (kcal)</label><input id="bck" type="number" inputmode="numeric" value="${k?Math.round(k):''}" placeholder="ดูจากฉลาก"></div><div><label for="bcu">ต่อ</label><input id="bcu" value="${esc(unit||'1 ห่อ')}"></div></div><div class="tmbtn" style="justify-content:flex-start;gap:8px;margin-top:10px"><button type="button" class="btn" id="bcadd" data-code="${code}">บันทึกและเพิ่มกินวันนี้</button></div><p class="mut" id="bcmsg"></p></div>`}
+async function bcLook(code){code=String(code).replace(/\D/g,'');if(code.length<8){$('bcres').innerHTML='<p class="mut">เลขบาร์โค้ดต้องมี 8–13 หลัก</p>';return}
+  S.bc=S.bc||{};const mine=S.bc[code];
+  if(mine){const d=$('fd').value||today();(S.foods[d]||(S.foods[d]=[])).push({n:mine.n,k:mine.k,q:1,c:'can'});save();bcClose();renderEaten();added(d,1,mine.n,mine.k);return}
+  $('bcres').innerHTML='<p class="mut">กำลังค้นหา…</p>';
+  try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_th,brands,nutriments,serving_size,serving_quantity,product_quantity,quantity`);const j=await r.json();
+    if(j.status!==1||!j.product)throw 0;const p=j.product,nu=p.nutriments||{},nm=[p.product_name_th||p.product_name,p.brands].filter(Boolean).join(' · ');
+    let k=nu['energy-kcal_serving'],u=p.serving_size||'1 ที่';
+    if(!k&&nu['energy-kcal_100g']!=null){const q=+p.serving_quantity||+p.product_quantity;if(q){k=nu['energy-kcal_100g']*q/100;u=p.serving_quantity?(p.serving_size||q+' ก.'):(p.quantity||q+' ก.')}}
+    bcForm(code,nm,k,u,k?'เจอใน Open Food Facts ข้อมูลมาจากผู้ใช้ทั่วโลก <b>เทียบกับฉลากจริงก่อน</b> ถ้าไม่ตรงแก้ตัวเลขได้':'เจอสินค้า แต่ไม่มีแคลอรี่ ใส่ตัวเลขจากฉลากได้เลย');
+  }catch(e){bcForm(code,'',0,'1 ห่อ','ยังไม่มีสินค้านี้ในฐานข้อมูล (หรือเน็ตหลุด) ใส่ชื่อและแคลอรี่จากฉลากครั้งเดียว ครั้งหน้าสแกนเจอเลย')}}
+$('bcopen').onclick=bcOpen;$('bcx').onclick=bcClose;
+$('bcgo').onclick=()=>{bcStop();$('bccam').hidden=true;bcLook($('bcn').value)};
+$('bcn').addEventListener('keydown',e=>{if(e.key==='Enter')$('bcgo').click()});
+$('bcres').addEventListener('click',e=>{if(e.target.id!=='bcadd')return;const code=e.target.dataset.code,n=$('bcnm').value.trim(),k=Math.round(+$('bck').value),u=$('bcu').value.trim()||'1 ห่อ';
+  if(!n||!(k>0&&k<5000)){$('bcmsg').textContent='ใส่ชื่อและแคลอรี่ให้ครบ';return}
+  S.bc=S.bc||{};S.bc[code]={n,k,u};const ex=S.custom.findIndex(c=>c[0]===n);if(ex>=0)S.custom.splice(ex,1);S.custom.unshift([n,k,u,'can','U','']);
+  const d=$('fd').value||today();(S.foods[d]||(S.foods[d]=[])).push({n,k,q:1,c:'can'});save();bcClose();renderFoodList();renderEaten();added(d,1,n,k)});
 }
 </script>
 </body>
