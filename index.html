@@ -240,6 +240,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
  #flist .ftile .fi{width:96px;height:96px;border-radius:18px}#flist .ftile{font-size:15px;padding:12px 8px}}
 #eaten .fi{width:60px;height:60px;border-radius:14px}
 #swaps .fi{width:72px;height:72px;border-radius:16px}
+#wsetup{margin:10px 0;padding:14px}
 #mday{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .pics{display:flex;gap:10px}
 .pics .fi{width:auto;flex:1 1 0;max-width:180px;height:auto;aspect-ratio:1;border-radius:16px}
@@ -313,12 +314,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       <h2>แตะเพื่อเพิ่ม</h2>
       <label for="fd">วันที่</label><input id="fd" type="date">
       <label for="fq">ค้นหาเมนู</label><input id="fq" placeholder="เช่น กะเพรา ก๋วยเตี๋ยว นม">
+      <div class="card wy" id="wsetup" hidden><b>ตั้งค่าเวย์โปรตีน (ทำครั้งเดียว)</b><p class="mut">ดูแคลอรี่ต่อ 1 สกู๊ปจากฉลากหลังกระปุก แต่ละยี่ห้อไม่เท่ากัน</p><div class="row2"><div><label for="wk">แคลอรี่ต่อ 1 สกู๊ป</label><input id="wk" type="number" inputmode="numeric" placeholder="เช่น 120"></div><div><label for="wm">ชงกับ</label><select id="wm"><option value="">น้ำเปล่า (0 kcal)</option><option value="นมขาดมันเนย">นมขาดมันเนย 240 มล.</option><option value="นมพร่องมันเนย">นมพร่องมันเนย 240 มล.</option><option value="นมจืดไขมันเต็ม">นมจืดไขมันเต็ม 240 มล.</option></select></div></div><div class="tmbtn" style="justify-content:flex-start;gap:8px;margin-top:10px"><button class="btn sm" id="wsave">บันทึก</button><button class="btn sm ghost" id="wcancel">ยกเลิก</button></div><p class="mut" id="wmsg"></p></div>
       <div class="fgrid" id="flist" style="margin-top:8px"></div>
       <details style="margin-top:12px"><summary>เพิ่มเมนูเอง</summary>
         <label for="cn">ชื่อเมนู</label><input id="cn">
         <label for="ck">แคลอรี่ต่อที่</label><input id="ck" type="number">
         <label>เลือกไอคอน</label><div class="picks" id="cpick"></div>
-        <button class="btn sm" id="cadd" style="margin-top:8px">บันทึกเมนู</button>
+        <button class="btn sm" id="cadd" style="margin-top:8px">บันทึกเมนู</button> <button type="button" class="btn sm ghost" id="wedit" style="margin-top:8px">แก้ค่าเวย์โปรตีน</button>
       </details>
     </div>
     <div>
@@ -789,7 +791,8 @@ const allFood=()=>[...S.custom,...FD];
 function renderFoodList(){
   const q=$('fq').value.trim();
   const list=allFood().filter(f=>!q||f[0].includes(q)).slice(0,60);
-  $('flist').innerHTML=list.length?list.map(f=>{const bd=bad(f[5]);return `<button type="button" class="ftile${bd.length?' bad':''}" data-f="${esc(f[0])}" title="${esc(f[0])} · ${fmt(f[1])} kcal / ${esc(f[2])} · ที่มา: ${SRC[f[4]]||'ใส่เอง'}${bd.length?' · มี'+bd.map(k=>AN[k]).join(', '):''}">${fic(f[3],f[4]==='U'?'':f[0])}<span class="fn">${esc(sn(f[0]))}</span><b>${fmt(f[1])}</b><small>kcal/${esc(su(f[2]))}</small>${bd.length?`<small style="color:#ff8a80">⚠ มีที่คุณแพ้</small>`:''}</button>`}).join(''):'<p class="mut">ไม่เจอเมนูนี้ เพิ่มเองได้ด้านล่าง</p>';
+  const wy=(!q||'เวย์โปรตีนwhey'.includes(q.toLowerCase())||q.includes('เวย์'))?`<button type="button" class="ftile" data-whey="1" title="เวย์โปรตีน · ค่าตามฉลากที่คุณใส่">${fic('can','')}<span class="fn">เวย์โปรตีน</span><b>${S.whey?fmt(S.whey.k):'?'}</b><small>${S.whey?'kcal/1 สกู๊ป':'แตะเพื่อตั้งค่า'}</small></button>`:'';
+  $('flist').innerHTML=(list.length||wy)?wy+list.map(f=>{const bd=bad(f[5]);return `<button type="button" class="ftile${bd.length?' bad':''}" data-f="${esc(f[0])}" title="${esc(f[0])} · ${fmt(f[1])} kcal / ${esc(f[2])} · ที่มา: ${SRC[f[4]]||'ใส่เอง'}${bd.length?' · มี'+bd.map(k=>AN[k]).join(', '):''}">${fic(f[3],f[4]==='U'?'':f[0])}<span class="fn">${esc(sn(f[0]))}</span><b>${fmt(f[1])}</b><small>kcal/${esc(su(f[2]))}</small>${bd.length?`<small style="color:#ff8a80">⚠ มีที่คุณแพ้</small>`:''}</button>`}).join(''):'<p class="mut">ไม่เจอเมนูนี้ เพิ่มเองได้ด้านล่าง</p>';
 }
 function renderEaten(){
   const d=$('fd').value||today(),L=S.foods[d]||[];
@@ -800,6 +803,11 @@ function renderEaten(){
   $('fbar').style.width=Math.min(100,sum/target*100)+'%';$('fbar').style.background=left<0?'var(--bad)':'var(--c)';
   $('eaten').innerHTML=L.length?L.map((x,i)=>`<div class="it"><div class="l">${fic(x.c||(allFood().find(f=>f[0]===x.n)||[])[3],EM[x.n]?x.n:'')}<div>${esc(x.n)}<div class="k">${fmt(x.k)} × ${x.q} = ${fmt(x.k*x.q)} kcal</div></div></div><div style="display:flex;gap:6px"><button class="btn sm ghost" data-q="${i}" data-dq="-0.5" aria-label="ลด">−</button><button class="btn sm ghost" data-q="${i}" data-dq="0.5" aria-label="เพิ่ม">+</button></div></div>`).join(''):'<p class="mut">ยังไม่ได้บันทึก แตะรูปอาหารเพื่อเพิ่ม</p>';
 }
+$('flist').addEventListener('click',e=>{const w=e.target.closest('[data-whey]');if(!w)return;if(!S.whey){openWhey();return}const d=$('fd').value||today(),L=S.foods[d]||(S.foods[d]=[]);L.push({n:'เวย์โปรตีน',k:S.whey.k,q:1,c:'can'});if(S.whey.m){const m=FD.find(x=>x[0]===S.whey.m);if(m)L.push({n:m[0],k:m[1],q:1,c:m[3]})}w.animate&&w.animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:180});save();renderEaten()});
+function openWhey(){$('wsetup').hidden=false;$('wk').value=S.whey?S.whey.k:'';$('wm').value=S.whey?S.whey.m:'';$('wmsg').textContent='';$('wk').focus()}
+$('wedit').onclick=()=>{openWhey();$('wsetup').scrollIntoView({block:'center',behavior:'smooth'})};
+$('wcancel').onclick=()=>{$('wsetup').hidden=true};
+$('wsave').onclick=()=>{const k=Math.round(+$('wk').value);if(!(k>=20&&k<=600)){$('wmsg').textContent='ใส่แคลอรี่ต่อ 1 สกู๊ปตามฉลาก (ปกติประมาณ 100–150)';return}S.whey={k,m:$('wm').value};save();$('wsetup').hidden=true;renderFoodList();$('wmsg').textContent=''};
 $('flist').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const n=b.dataset.f;b.animate&&b.animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:180});const f=allFood().find(x=>x[0]===n);const d=$('fd').value||today();(S.foods[d]||(S.foods[d]=[])).push({n:f[0],k:f[1],q:1,c:f[3]});save();renderEaten()});
 $('eaten').addEventListener('click',e=>{const i=e.target.dataset.q;if(i===undefined)return;const d=$('fd').value||today(),L=S.foods[d];L[i].q=Math.round((L[i].q+ +e.target.dataset.dq)*2)/2;if(L[i].q<=0)L.splice(i,1);save();renderEaten()});
 $('cadd').onclick=()=>{const n=$('cn').value.trim(),k=+$('ck').value;if(!n||!k)return;S.custom.unshift([n,k,'ที่',cpick,'U','']);$('cn').value='';$('ck').value='';save();$('fq').value=n;renderFoodList()};
@@ -1116,6 +1124,9 @@ for(const k of PF)if(S.p[k]!==undefined&&S.p[k]!=='')$(k).value=S.p[k];
 for(const k of ['lvl','dpw','min'])if(S.ex[k])$(k).value=S.ex[k];
 if(!$('start').value)$('start').value=today();
 $('fd').value=$('ld').value=$('md').value=today();
+let DAY=today();
+const dayCheck=()=>{const t=today();if(t===DAY)return;for(const k of ['fd','ld','md'])if($(k).value===DAY)$(k).value=t;DAY=t;renderAll()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});addEventListener('focus',dayCheck);addEventListener('pageshow',dayCheck);setInterval(dayCheck,60000);
 $('eatback').checked=!!S.p.eatBack;
 for(const k of [...PF,'lvl','dpw','min','soft','prog','eatback'])$(k).addEventListener('input',renderAll);
 $('soft').checked=!!S.ex.soft;$('prog').checked=S.ex.prog!==false;
