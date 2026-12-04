@@ -226,7 +226,7 @@ details.day[open]>summary{margin-bottom:6px}
 .mv>.fg.md .pl:after{left:20px;top:15px;border-width:11px;border-left-width:16px}
 .slot .it{display:block}
 .slot .it .l{flex-direction:column;align-items:stretch;gap:10px}
-main .qw{margin:14px 0;padding:14px 18px}.qwr{display:flex;gap:10px}.qwr input{flex:1}.qwr .btn{flex:none;min-width:110px}
+.tdo{padding:14px 16px;margin:0 0 12px}.tdh{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 4px}.tdh .mut{font-size:14px;font-weight:600}.tdi{display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 2px;color:var(--ink);font:inherit;cursor:pointer;min-height:54px;white-space:normal}.tdi:first-of-type{border-top:0}.tdc{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:14px;color:#1a1408}.tdi.ok .tdc{background:var(--gold);border-color:var(--gold)}.tdi.bad .tdc{border-color:var(--bad);color:var(--bad)}.tdx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.tdx b{font-size:16px}.tdx small{color:var(--mut);font-size:13px;line-height:1.45}.tdi.ok .tdx b{color:var(--mut)}.tda{flex:none;color:var(--mut);font-size:22px;line-height:1}.tdn{margin:6px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--mut);line-height:1.55}.tdn b{color:var(--gold)}.xook{margin-top:12px;padding:12px 14px;border:1px solid var(--gold);border-radius:14px;background:rgba(232,196,106,.07)}.xook b{color:var(--gold)}.xook p{margin:6px 0 0;font-size:14px;color:var(--ink);line-height:1.5}.xook .xobt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.xook .xobt .btn{flex:1 1 140px}.tmn2{margin-top:14px;text-align:left;border-top:1px solid var(--line);padding-top:12px;color:var(--ink)}.tmn2 ul{margin:6px 0 10px;padding-left:20px;line-height:1.6}.tmn2 .btn{width:100%}main .qw{margin:14px 0;padding:14px 18px}.qwr{display:flex;gap:10px}.qwr input{flex:1}.qwr .btn{flex:none;min-width:110px}
 .fg.an .b{position:absolute;inset:0;animation:anb 2.4s ease-in-out infinite}
 @keyframes anb{0%,35%{opacity:0}50%,85%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.fg.an .b{animation:none}}
@@ -364,6 +364,7 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
     </div>
     <div>
       <div class="hero" id="phero"></div>
+      <div class="card tdo" id="tdo"></div>
       <div class="card qw"><label for="qw">ชั่งน้ำหนักวันนี้ (กก.)</label><div class="qwr"><input id="qw" type="number" step="0.1" inputmode="decimal" placeholder="เช่น 71.4"><button class="btn" id="qwb">บันทึก</button></div><div class="mut" id="qwm"></div></div>
       <button type="button" class="btn ghost" id="qex" style="width:100%;margin:-4px 0 12px">+ บันทึกออกกำลังกายที่ทำเอง</button>
       <details class="more"><summary>ⓘ ดูตัวเลขเพิ่ม</summary><div class="stats" id="pstats"></div></details>
@@ -389,6 +390,7 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
       <p class="mut" style="margin:6px 0 0">ใช้ตัวเลข "แคลอรี่ใช้งาน / Active / Move" ไม่ใช่ "รวม / Total" เพราะค่ารวมนับพลังงานตอนพักด้วย ซึ่งเว็บคิดไว้แล้ว</p></div>
     <p class="mut" id="xoprev" style="margin:8px 0 0"></p>
     <button class="btn" id="xoadd" style="margin-top:10px;width:100%">บันทึก</button>
+    <div class="xook" id="xook" hidden></div>
     <div id="xolist" style="margin-top:10px"></div></div>
   <details class="card more et-plan" style="margin-top:16px"><summary>⚙ ตั้งค่าตาราง (ระดับ วันต่อสัปดาห์ เวลา)</summary>
     <div class="row2" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
@@ -1175,11 +1177,15 @@ const lvl=m=>m<3?'เบา':m<=6?'ปานกลาง':'หนัก';
 function xoInfo(){const c=$('xoact').value,a=XOM[c];if(!a){$('xoinfo').textContent='เลือกกิจกรรมทางซ้ายก่อน';return}
   $('xoinfo').innerHTML=`<b>${a[2]}</b>${XOD[c]||''}<br>ประมาณ ${fmt(xoK(c,30))} kcal ต่อ 30 นาที<br><span class="lv">ความหนัก: ${lvl(a[1])}</span>`}
 $('xolst').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;$('xoact').value=b.dataset.c;$('xolst').querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-selected',x===b));xoInfo();xoPrev();if(+$('xomin').value>0)xoGo()});
-const xoPrev=()=>{const m=+$('xomin').value,c=$('xoact').value;$('xoprev').textContent=XMODE==='a'&&c&&m>0&&m<=600?`เผาเพิ่มประมาณ ${fmt(xoK(c,m))} kcal`:''};
+function xoDone(it,d){const st=stats(),lose=(S.mode||'lose')==='lose',dpw=+$('dpw').value,exN=Array.from({length:7},(_,i)=>dayStr(i)).filter(st.ex).length,nm=it.c==='watch'?'จากนาฬิกา':XOM[it.c][2],cnt=st.ex(d),t=today(),dl=d===t?'วันนี้':d===dayStr(1)?'เมื่อวาน':'2 วันก่อน';
+  $('xook').innerHTML=`<b>✓ บันทึกแล้ว (${dl}): ${esc(nm)}${it.m?' '+it.m+' นาที':''} ≈ ${fmt(it.k)} kcal</b>`+(cnt?`<p>7 วันล่าสุดออกกำลังกายแล้ว ${exN}/${dpw} วัน${exN>=dpw?' · ครบเป้าแล้ว 🎉':''}</p>`:`<p>${dl}ยังไม่นับเป็นวันออกกำลังกาย (ต้องมีกิจกรรมอย่างน้อย 10 นาที หรือ 50 kcal) แต่แคลอรี่ถูกบันทึกไว้แล้ว</p>`)+(lose?(S.p&&S.p.eatBack?`<p>${dl}กินเพิ่มได้ +${fmt(Math.round(it.k*0.5))} kcal (เว็บนับให้ครึ่งเดียว เผื่อประเมินเกินจริง)</p>`:'<p>ไม่ต้องกินเพิ่ม ส่วนที่เผานี้ช่วยให้ลดได้เร็วขึ้น</p>'):'')+(lose&&d===t?`<p>วันนี้กินได้อีก ${fmt(Math.max(0,tLeft(t)))} kcal</p>`:'')+`<div class="xobt">${lose?'<button type="button" class="btn sm ghost" data-to="food">บันทึกอาหาร</button>':''}<button type="button" class="btn sm ghost" data-to="plan">ดูว่าวันนี้เหลืออะไร</button></div>`;$('xook').hidden=false;xoGo($('xook'))}
+$('xook').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)goTo(b.dataset.to)});
+const xoPrev=()=>{if($('xomin').value||$('xoact').value)$('xook').hidden=true;const m=+$('xomin').value,c=$('xoact').value;$('xoprev').textContent=XMODE==='a'&&c&&m>0&&m<=600?`เผาเพิ่มประมาณ ${fmt(xoK(c,m))} kcal`:''};
 $('xosrc').textContent=XO.flatMap(([,L])=>L).map(a=>`${a[2]} ${a[0]} = ${a[1]}`).join(', ');
 $('xomin').oninput=()=>{$('xomc').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.mn===$('xomin').value));xoPrev()};
+$('xokc').addEventListener('input',()=>{if($('xokc').value)$('xook').hidden=true});
 $('xomc').addEventListener('click',e=>{const c=e.target.closest('[data-mn]');if(!c)return;$('xomin').value=c.dataset.mn;$('xomin').oninput();xoGo()});
-function xoGo(){requestAnimationFrame(()=>{const b=$('xoadd'),r=b.getBoundingClientRect(),nav=$('bnav'),nh=nav&&getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().height:0,lim=innerHeight-nh-12;if(r.bottom>lim||r.top<0)scrollBy({top:r.bottom-lim,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})}
+function xoGo(el){requestAnimationFrame(()=>{const b=el||$('xoadd'),r=b.getBoundingClientRect(),nav=$('bnav'),nh=nav&&getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().height:0,lim=innerHeight-nh-12;if(r.bottom>lim||r.top<0)scrollBy({top:r.bottom-lim,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})}
 $('xomin').addEventListener('change',()=>{if(+$('xomin').value>0)xoGo()});$('xokc').addEventListener('change',()=>{if(+$('xokc').value>0)xoGo()});
 ['xomin','xokc','xowm'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();xoGo()}}));
 (()=>{const l=$('xolst'),w=l.parentNode,f=()=>{if(l.clientHeight)w.classList.toggle('end',l.scrollTop+l.clientHeight>=l.scrollHeight-4)};l.addEventListener('scroll',f,{passive:true});addEventListener('resize',f);setTimeout(f);window.xoEnd=f})();
@@ -1190,7 +1196,7 @@ $('xoadd').onclick=()=>{const d=xoD();let it;
   if(XMODE==='a'){const c=$('xoact').value,m=Math.round(+$('xomin').value);if(!c){$('xoprev').textContent='เลือกกิจกรรมก่อน';return}if(!(m>=1&&m<=600)){$('xoprev').textContent='ใส่จำนวนนาที 1–600';return}it={c,m,k:xoK(c,m)}}
   else{const k=Math.round(+$('xokc').value),m=Math.round(+$('xowm').value)||0;if(!(k>=1&&k<=3000)){$('xoprev').textContent='ใส่แคลอรี่ 1–3,000';return}if(m&&!(m>=1&&m<=600)){$('xoprev').textContent='นาทีต้องอยู่ระหว่าง 1–600';return}
     if(m&&k/m>20){$('xoprev').textContent=`${fmt(k)} kcal ใน ${m} นาที สูงเกินจริง (เกิน 20 kcal/นาที) ตรวจว่าใช้ค่า Active ไม่ใช่ Total`;return}it={c:'watch',m,k}}
-  S.xo=S.xo||{};(S.xo[d]=S.xo[d]||[]).push(it);save();$('xomin').value='';$('xomin').oninput();$('xoact').value='';$('xolst').querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-selected','false'));xoInfo();$('xokc').value='';$('xowm').value='';$('xoprev').textContent='บันทึกแล้ว ✓';renderAll()};
+  S.xo=S.xo||{};(S.xo[d]=S.xo[d]||[]).push(it);save();$('xomin').value='';$('xomin').oninput();$('xoact').value='';$('xolst').querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-selected','false'));xoInfo();$('xokc').value='';$('xowm').value='';$('xoprev').textContent='';renderAll();xoDone(it,d)};
 $('xolist').addEventListener('click',e=>{const b=e.target.closest('[data-xd]');if(!b)return;const d=xoD(),L=S.xo[d];L.splice(+b.dataset.xd,1);if(!L.length)delete S.xo[d];save();renderAll()});
 function renderXO(){const D=xoD(),L=xoDay(D),dl=['วันนี้','เมื่อวาน','2 วันก่อน'][+$('xod').value||0];
   $('xolist').innerHTML=(L.length?L.map((x,i)=>`<div class="it"><div class="l"><div>${x.c==='watch'?'จากนาฬิกา':esc(XOM[x.c]?XOM[x.c][2]:'ออกกำลังกาย')}${x.m?` · ${x.m} นาที`:''}<div class="k">${fmt(x.k)} kcal</div></div></div><button class="btn sm ghost" data-xd="${i}" aria-label="ลบรายการนี้">ลบ</button></div>`).join('')+`<p class="mut" style="margin:8px 0 0">${dl}เผาเพิ่มจากกิจกรรมอื่น ${fmt(xoSum(D))} kcal${S.p&&S.p.eatBack?` · เพิ่มโควต้ากินให้ครึ่งเดียว +${fmt(xoBonus(D))} kcal`:' · ไม่ได้เพิ่มโควต้ากิน (ช่วยให้ลดเร็วขึ้น)'}</p>`:'')+(+$('age').value>=60?'<p class="mut" style="margin:8px 0 0">อายุ 60 ปีขึ้นไป ค่าที่คำนวณอาจคลาดเคลื่อนจากจริงได้ ให้ใช้ดูคร่าว ๆ</p>':'')}
@@ -1385,7 +1391,7 @@ function tick(){
 function finish(){
   clearInterval(T.iv);T.done=1;wakeOff();
   $('tmph').textContent='เสร็จแล้ว';$('tmph').className='ph';$('tmfig').className='';$('tmfig').innerHTML=`<div class="bd" style="border:0;background:none"><div class="md" style="width:120px;height:120px">${ui('medal')}</div></div>`;
-  $('tmname').textContent='เยี่ยมมาก จบวันนี้แล้ว';$('tmt').textContent='~'+fmt(T.kc)+' kcal';$('tmnext').textContent=T.did.size?`ติ๊กให้อัตโนมัติแล้ว ${T.did.size} ท่า (ท่าที่ข้ามไม่ติ๊ก)`:'ข้ามทุกท่า เลยยังไม่ได้ติ๊กให้';$('tmbar').style.width='100%';
+  $('tmname').textContent='เยี่ยมมาก จบวันนี้แล้ว';$('tmt').textContent='~'+fmt(T.kc)+' kcal';$('tmnext').textContent=T.did.size?`ติ๊กให้อัตโนมัติแล้ว ${T.did.size} ท่า (ท่าที่ข้ามไม่ติ๊ก)`:'ข้ามทุกท่า เลยยังไม่ได้ติ๊กให้';{const lose=(S.mode||'lose')==='lose',t=today(),l=tLeft(t),n=(S.foods[t]||[]).length;$('tmnext').insertAdjacentHTML('beforeend',`<div class="tmn2"><b>ต่อจากนี้</b><ul><li>จิบน้ำ 1–2 แก้ว</li>${lose?`<li>${n?(l>=0?`วันนี้กินได้อีก ${fmt(l)} kcal`:`วันนี้เกินเป้า ${fmt(-l)} kcal แล้ว ไม่ต้องกินเพิ่ม`):`วันนี้กินได้ ${fmt(l)} kcal ดูเมนูแนะนำได้ที่หน้าอาหาร`}</li><li>ไม่ต้องกินเพิ่มเพราะออกกำลังกาย ตารางนี้รวมไว้ในโควต้าแล้ว</li>`:''}<li>พรุ่งนี้: ${tmrw()}</li></ul><button type="button" class="btn ghost" id="tmgo">ดูว่าวันนี้เหลืออะไร</button></div>`);$('tmgo').onclick=()=>{closeT();goTo('plan')}}$('tmbar').style.width='100%';
   $('tmp').textContent='ปิด';$('tms').hidden=$('tmx').hidden=true;say('เยี่ยมมาก จบแล้ว');renderEx();renderProgress();renderShare();
 }
 const closeT=()=>{if(T){clearInterval(T.iv);if(!T.done){credit();if(T.did.size){renderEx();renderProgress();renderShare()}}}T=null;wakeOff();$('tm').hidden=true;$('tms').hidden=$('tmx').hidden=false;try{speechSynthesis.cancel()}catch(e){}};
@@ -1443,7 +1449,26 @@ $('nudge').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.nzx){S.nz[b.dataset.nzx]=today();save();renderNudge();return}
   if(b.dataset.nz==='w'){go('plan');setTimeout(()=>{const q=$('qw');q.scrollIntoView({behavior:'smooth',block:'center'});q.focus({preventScroll:true})},250)}
   if(b.dataset.nz==='b'){go('log');const f=$('bkt').closest('details');f.open=true;$('bk').click();setTimeout(()=>f.scrollIntoView({behavior:'smooth',block:'start'}),250)}});
-function renderAll(){renderNudge();setTimeout(renderXO);S.ex={lvl:$('lvl').value,dpw:$('dpw').value,min:$('min').value,soft:$('soft').checked,prog:$('prog').checked};renderPlan();renderEx();renderEaten();renderLog();renderWater();renderMenu();renderProgress();renderMeas();renderPhotos();renderShare();renderCook()}
+const tmrw=()=>{const wk=buildWeek(),d=wk[((new Date().getDay()+6)%7+1)%7],m=Math.round(planDay(d).secs/60);return d.rest?`วันพัก (ยืดเหยียด ${m} นาที ถ้าอยากทำ)`:`${d.focus} ${m} นาที`};
+const tLeft=d=>calc().target+xoBonus(d)-daySum(d);
+function renderToday(){const el=$('tdo');if(!el)return;const t=today(),st=stats(),lose=(S.mode||'lose')==='lose',wk=buildWeek(),d=wk[(new Date().getDay()+6)%7];
+  const wd=(S.wlog||[]).find(x=>x.d===t),xs=xoSum(t),webDone=(S.done[t]||[]).some(k=>!k.includes(':w:')),exOk=st.ex(t),I=[];
+  I.push({k:'w',ok:!!wd,t:'ชั่งน้ำหนัก',s:wd?`ชั่งแล้ว ${(+wd.w).toFixed(1)} กก.`:'ตอนเช้า หลังเข้าห้องน้ำ ก่อนกินอะไร'});
+  if(exOk)I.push({k:'ex',ok:1,t:'ออกกำลังกาย',s:[webDone?'ทำตามตารางแล้ว':'',xs?`ทำเอง ~${fmt(xs)} kcal`:''].filter(Boolean).join(' · ')||'ทำแล้ว'});
+  else if(d.rest)I.push({k:'ex',ok:1,t:'วันพัก',s:'เดินเล่นหรือยืดเหยียดเบา ๆ ได้ ไม่บังคับ'});
+  else I.push({k:'ex',ok:0,t:'ออกกำลังกาย',s:`ตามตาราง: ${d.focus} ${Math.round(planDay(d).secs/60)} นาที`+(xs?` · ทำเองแล้ว ~${fmt(xs)} kcal (ยังไม่ถึง 10 นาที)`:' · หรือไปทำกิจกรรมอื่นแล้วบันทึก')});
+  if(lose){const n=(S.foods[t]||[]).length,l=tLeft(t);
+    I.push(!n?{k:'food',ok:0,t:'บันทึกอาหาร',s:`ยังไม่ได้บันทึก · วันนี้กินได้ ${fmt(calc().target+xoBonus(t))} kcal`}:l>=0?{k:'food',ok:1,t:'บันทึกอาหาร',s:`ยังไม่เกินเป้า · กินได้อีก ${fmt(l)} kcal`}:{k:'food',ok:0,bad:1,t:'บันทึกอาหาร',s:`เกินเป้า ${fmt(-l)} kcal · ไม่ต้องอดชดเชย พรุ่งนี้กลับมาตามแผน`})}
+  const ml=wAdds(t).reduce((a,x)=>a+x,0),gml=$('sex').value==='f'?1600:2000;
+  I.push({k:'water',ok:ml>=gml,t:'ดื่มน้ำ',s:`${fmt(ml)} / ${fmt(gml)} มล.`});
+  const n=I.filter(x=>x.ok).length,all=n===I.length;
+  el.innerHTML=`<h3 class="tdh"><span>วันนี้ต้องทำ</span><span class="mut">${n}/${I.length}</span></h3>${I.map(x=>`<button type="button" class="tdi${x.ok?' ok':''}${x.bad?' bad':''}" data-to="${x.k}"><span class="tdc" aria-hidden="true">${x.ok?'✓':x.bad?'!':''}</span><span class="tdx"><b>${x.t}</b><small>${x.s}</small></span><span class="tda" aria-hidden="true">›</span></button>`).join('')}<p class="tdn">${all?'<b>ครบแล้ววันนี้ 🎉</b> ':''}พรุ่งนี้: ${tmrw()}${wd?'':''}</p>`}
+function goTo(k){const t=today();if(k==='w'){go('plan');const q=$('qw');q.closest('.card').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>q.focus({preventScroll:true}),350);return}
+  if(k==='ex'){go('ex');return}
+  if(k==='food'||k==='water'){$('fd').value=t;go('food');renderEaten();renderWater();setTimeout(()=>(k==='water'?$('water'):$('fstats')).scrollIntoView({behavior:'smooth',block:'start'}),60);return}
+  if(k==='plan'){go('plan');scrollTo({top:0,behavior:'smooth'})}}
+$('tdo').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)goTo(b.dataset.to)});
+function renderAll(){renderNudge();setTimeout(renderXO);S.ex={lvl:$('lvl').value,dpw:$('dpw').value,min:$('min').value,soft:$('soft').checked,prog:$('prog').checked};renderPlan();renderEx();renderEaten();renderLog();renderWater();renderMenu();renderProgress();renderMeas();renderPhotos();renderShare();renderCook();renderToday()}
 for(const k of PF)if(S.p[k]!==undefined&&S.p[k]!=='')$(k).value=S.p[k];
 for(const k of ['lvl','dpw','min'])if(S.ex[k])$(k).value=S.ex[k];
 if(!$('start').value)$('start').value=today();
@@ -1454,7 +1479,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()
 $('eatback').checked=!!S.p.eatBack;
 for(const k of [...PF,'lvl','dpw','min','soft','prog','eatback'])$(k).addEventListener('input',renderAll);
 $('soft').checked=!!S.ex.soft;$('prog').checked=S.ex.prog!==false;
-function go(v){if(v==='ex')setTimeout(()=>window.xoEnd&&xoEnd(),50);document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));
+function go(v){if(v==='plan')setTimeout(renderToday);if(v==='ex')setTimeout(()=>window.xoEnd&&xoEnd(),50);document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));
   document.querySelectorAll('#bnav [data-v]').forEach(x=>x.setAttribute('aria-current',x.dataset.v===v?'page':'false'));
   const inMore=['menu','cook','lib','src'].includes(v);$('bmore').setAttribute('aria-current',inMore?'page':'false');$('sheet').hidden=true;
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));
