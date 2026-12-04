@@ -373,6 +373,7 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
   <div class="card" id="xocard" style="margin-top:16px"><h3>ออกกำลังกายอื่น / จากนาฬิกา</h3>
     <p class="mut" style="margin:4px 0 10px">วิ่ง ว่ายน้ำ เล่นกีฬา เข้ายิม ที่ไม่ได้ทำผ่านตัวจับเวลาในเว็บ · ไม่ต้องบันทึกท่าที่ทำด้วยตัวจับเวลาแล้ว จะนับซ้ำ</p>
     <div class="seg" id="xomode" style="margin-bottom:10px"><button type="button" aria-pressed="true" data-xm="a">เลือกกิจกรรม</button><button type="button" aria-pressed="false" data-xm="w">ใส่แคลอรี่จากนาฬิกา</button></div>
+    <label for="xod">วันไหน</label><select id="xod"><option value="0">วันนี้</option><option value="1">เมื่อวาน</option><option value="2">2 วันก่อน</option></select>
     <div id="xoa"><label for="xoact">กิจกรรม</label><select id="xoact"></select>
       <label for="xomin">กี่นาที (ไม่นับช่วงพักนาน ๆ)</label><input id="xomin" type="number" inputmode="numeric" min="1" max="600" placeholder="เช่น 30"></div>
     <div id="xow" hidden><label for="xokc">แคลอรี่ "ใช้งาน (Active)" จากนาฬิกา</label><input id="xokc" type="number" inputmode="numeric" min="1" max="3000" placeholder="เช่น 250">
@@ -1145,8 +1146,8 @@ const XO=[['เดิน',[['17160',3.5,'เดินเล่นสบาย �
  ['วิ่ง',[['12020',7.5,'วิ่งเหยาะ ตามสบาย'],['12030',8.5,'วิ่ง ราว 8 กม./ชม. (7:30 นาที/กม.)'],['12050',9.3,'วิ่ง ราว 10 กม./ชม. (6:00 นาที/กม.)']]],
  ['ปั่นจักรยาน',[['01010',4.0,'ปั่นเล่น ช้ากว่า 16 กม./ชม.'],['01020',6.8,'ปั่น 16–19 กม./ชม.'],['01030',8.0,'ปั่น 19–22 กม./ชม.'],['01200',6.8,'จักรยานอยู่กับที่ ทั่วไป']]],
  ['ว่ายน้ำ',[['18310',6.0,'ว่ายน้ำเล่น ไม่ได้ว่ายเป็นรอบ'],['18240',5.8,'ว่ายฟรีสไตล์เป็นรอบ ช้า ๆ'],['18265',5.3,'ว่ายท่ากบ สบาย ๆ']]],
- ['กีฬา',[['15030',5.5,'แบดมินตัน ตีเล่น'],['15055',7.5,'บาสเกตบอล'],['15610',7.0,'ฟุตบอล เตะเล่น'],['15195',7.8,'ฟุตซอล'],['15660',4.0,'ปิงปอง'],['15710',4.0,'วอลเลย์บอล'],['15110',5.8,'ชกกระสอบทราย'],['15430',10.3,'มวยไทย ศิลปะป้องกันตัว (จังหวะปานกลาง)']]],
- ['ยิม / คลาส',[['02054',3.5,'เล่นเวท หลายท่า 8–15 ครั้ง'],['02050',6.0,'เล่นเวท หนัก (เพาเวอร์/เพาะกาย)'],['02048',5.0,'เครื่องเดินวงรี (Elliptical) ปานกลาง'],['02071',5.0,'เครื่องพายเรือ ปานกลาง'],['02068',11.0,'กระโดดเชือก'],['02150',2.3,'โยคะ (หฐะโยคะ)'],['02105',2.8,'พิลาทิส'],['02005',4.8,'แอโรบิก แรงกระแทกต่ำ'],['02310',6.5,'ซุมบ้า'],['02210',7.0,'HIIT ปานกลาง'],['02020',7.5,'บอดี้เวท หนัก (วิดพื้น ซิทอัพ กระโดดตบ)']]]];
+ ['กีฬา',[['15030',5.5,'แบดมินตัน ตีเล่น'],['15055',7.5,'บาสเกตบอล'],['15610',7.0,'ฟุตบอล เตะเล่น'],['15195',7.8,'ฟุตซอล'],['15660',4.0,'ปิงปอง'],['15710',4.0,'วอลเลย์บอล'],['15110',5.8,'ชกกระสอบทราย'],['15425',5.3,'มวยไทย ศิลปะป้องกันตัว มือใหม่ ฝึกช้า ๆ'],['15457',7.3,'คิกบ็อกซิ่ง'],['15430',10.3,'มวยไทย ศิลปะป้องกันตัว คนฝึกประจำ จังหวะปานกลาง']]],
+ ['ยิม / คลาส',[['02054',3.5,'เล่นเวท หลายท่า 8–15 ครั้ง'],['02050',6.0,'เล่นเวท หนัก (เพาเวอร์/เพาะกาย)'],['02048',5.0,'เครื่องเดินวงรี (Elliptical) ปานกลาง'],['02071',5.0,'เครื่องพายเรือ ปานกลาง'],['02068',11.0,'กระโดดเชือก (นับเฉพาะเวลาที่กระโดด)'],['02150',2.3,'โยคะ (หฐะโยคะ)'],['02105',2.8,'พิลาทิส'],['02005',4.8,'แอโรบิก แรงกระแทกต่ำ'],['02310',6.5,'ซุมบ้า'],['02210',7.0,'HIIT ปานกลาง'],['02020',7.5,'บอดี้เวท หนัก (วิดพื้น ซิทอัพ กระโดดตบ)']]]];
 const XOM={};XO.forEach(([,L])=>L.forEach(a=>XOM[a[0]]=a));
 const xoK=(code,min)=>Math.round(Math.max(0,XOM[code][1]-1)*3.5*(+$('w').value||70)/200*min);
 const xoDay=d=>(S.xo&&S.xo[d])||[];
@@ -1158,14 +1159,16 @@ $('xoact').innerHTML='<option value="">— เลือกกิจกรรม 
 const xoPrev=()=>{const m=+$('xomin').value,c=$('xoact').value;$('xoprev').textContent=XMODE==='a'&&c&&m>0&&m<=600?`ประมาณ ${fmt(xoK(c,m))} kcal ที่เผาเพิ่ม (คิดจากน้ำหนัก ${+$('w').value||70} กก.)`:''};
 $('xoact').onchange=xoPrev;$('xomin').oninput=xoPrev;
 $('xomode').addEventListener('click',e=>{const b=e.target.closest('[data-xm]');if(!b)return;XMODE=b.dataset.xm;$('xomode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('xoa').hidden=XMODE!=='a';$('xow').hidden=XMODE!=='w';xoPrev()});
-$('xoadd').onclick=()=>{const d=today();let it;
+$('xod').onchange=()=>renderXO();
+const xoD=()=>dayStr(+$('xod').value||0);
+$('xoadd').onclick=()=>{const d=xoD();let it;
   if(XMODE==='a'){const c=$('xoact').value,m=Math.round(+$('xomin').value);if(!c){$('xoprev').textContent='เลือกกิจกรรมก่อน';return}if(!(m>=1&&m<=600)){$('xoprev').textContent='ใส่จำนวนนาที 1–600';return}it={c,m,k:xoK(c,m)}}
   else{const k=Math.round(+$('xokc').value),m=Math.round(+$('xowm').value)||0;if(!(k>=1&&k<=3000)){$('xoprev').textContent='ใส่แคลอรี่ 1–3,000';return}if(m&&!(m>=1&&m<=600)){$('xoprev').textContent='นาทีต้องอยู่ระหว่าง 1–600';return}
     if(m&&k/m>20){$('xoprev').textContent=`${fmt(k)} kcal ใน ${m} นาที สูงเกินจริง (เกิน 20 kcal/นาที) ตรวจว่าใช้ค่า Active ไม่ใช่ Total`;return}it={c:'watch',m,k}}
   S.xo=S.xo||{};(S.xo[d]=S.xo[d]||[]).push(it);save();$('xomin').value='';$('xokc').value='';$('xowm').value='';$('xoprev').textContent='บันทึกแล้ว ✓';renderAll()};
-$('xolist').addEventListener('click',e=>{const b=e.target.closest('[data-xd]');if(!b)return;const L=S.xo[today()];L.splice(+b.dataset.xd,1);if(!L.length)delete S.xo[today()];save();renderAll()});
-function renderXO(){const L=xoDay(today());
-  $('xolist').innerHTML=L.length?L.map((x,i)=>`<div class="it"><div class="l"><div>${x.c==='watch'?'จากนาฬิกา':esc(XOM[x.c][2])}${x.m?` · ${x.m} นาที`:''}<div class="k">${fmt(x.k)} kcal${x.c!=='watch'?` · MET ${XOM[x.c][1]} (Compendium ${x.c})`:''}</div></div></div><button class="btn sm ghost" data-xd="${i}" aria-label="ลบรายการนี้">ลบ</button></div>`).join('')+`<p class="mut" style="margin:8px 0 0">วันนี้เผาเพิ่มจากกิจกรรมอื่น ${fmt(xoSum(today()))} kcal${S.p&&S.p.eatBack?` · เพิ่มโควต้ากินให้ครึ่งเดียว +${fmt(xoBonus(today()))} kcal`:' · ไม่ได้เพิ่มโควต้ากิน (ช่วยให้ลดเร็วขึ้น)'}</p>`:''}
+$('xolist').addEventListener('click',e=>{const b=e.target.closest('[data-xd]');if(!b)return;const d=xoD(),L=S.xo[d];L.splice(+b.dataset.xd,1);if(!L.length)delete S.xo[d];save();renderAll()});
+function renderXO(){const D=xoD(),L=xoDay(D),dl=['วันนี้','เมื่อวาน','2 วันก่อน'][+$('xod').value||0];
+  $('xolist').innerHTML=(L.length?L.map((x,i)=>`<div class="it"><div class="l"><div>${x.c==='watch'?'จากนาฬิกา':esc(XOM[x.c][2])}${x.m?` · ${x.m} นาที`:''}<div class="k">${fmt(x.k)} kcal${x.c!=='watch'?` · MET ${XOM[x.c][1]} (Compendium ${x.c})`:''}</div></div></div><button class="btn sm ghost" data-xd="${i}" aria-label="ลบรายการนี้">ลบ</button></div>`).join('')+`<p class="mut" style="margin:8px 0 0">${dl}เผาเพิ่มจากกิจกรรมอื่น ${fmt(xoSum(D))} kcal${S.p&&S.p.eatBack?` · เพิ่มโควต้ากินให้ครึ่งเดียว +${fmt(xoBonus(D))} kcal`:' · ไม่ได้เพิ่มโควต้ากิน (ช่วยให้ลดเร็วขึ้น)'}</p>`:'')+(+$('age').value>=60?'<p class="mut" style="margin:8px 0 0">อายุ 60 ปีขึ้นไป ค่าที่คำนวณอาจคลาดเคลื่อนจากจริงได้ ให้ใช้ดูคร่าว ๆ</p>':'')}
 // ---------- ความคืบหน้า ----------
 const dayStr=o=>{const d=new Date(today()+'T00:00');d.setDate(d.getDate()-o);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 const daySum=d=>(S.foods[d]||[]).reduce((a,x)=>a+x.k*x.q,0);
