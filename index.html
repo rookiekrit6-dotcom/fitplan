@@ -283,6 +283,7 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>:not(summ
 .xolst h4{margin:8px 8px 4px;font-size:12px;color:var(--mut);font-weight:600}.xolst button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;color:var(--ink);font:500 15px Sarabun,sans-serif;padding:9px 10px;cursor:pointer}
 .xolst button[aria-selected=true]{background:linear-gradient(var(--gold1),var(--gold2));color:#1a1209;font-weight:700}.xodet .chips{display:flex;flex-wrap:wrap;gap:6px}.xodet .chips button{min-width:44px}
 #xoinfo b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}#xoinfo .lv{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:12px;margin-top:6px}
+#ex[data-et=plan] .et-own,#ex[data-et=own] .et-plan{display:none}
 #nudge:empty{display:none}#nudge{max-width:1180px;margin:12px auto 0;padding:0 16px;display:grid;gap:8px}
 .nz{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid #d4a64088;background:#2a1f10;border-radius:12px;padding:8px 12px;font-size:14px}.nz span{flex:1;min-width:180px}.nz .btn{padding:6px 12px;min-height:36px}@media(max-width:700px){.nz span{flex-basis:100%}}
 .fillw{color:#ff8a80}.tm-row.fill .tm-txt b{color:var(--gold)}
@@ -364,6 +365,7 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
     <div>
       <div class="hero" id="phero"></div>
       <div class="card qw"><label for="qw">ชั่งน้ำหนักวันนี้ (กก.)</label><div class="qwr"><input id="qw" type="number" step="0.1" inputmode="decimal" placeholder="เช่น 71.4"><button class="btn" id="qwb">บันทึก</button></div><div class="mut" id="qwm"></div></div>
+      <button type="button" class="btn ghost" id="qex" style="width:100%;margin:-4px 0 12px">+ บันทึกออกกำลังกายที่ทำเอง</button>
       <details class="more"><summary>ⓘ ดูตัวเลขเพิ่ม</summary><div class="stats" id="pstats"></div></details>
       <div class="card"><h3>เส้นทางน้ำหนัก</h3><div class="mut"><span class="lose-only">เส้นประ = ตามแผน · </span>จุด = ที่ชั่งจริง</div><div class="fig" id="chart"><svg></svg></div></div>
       <div id="pnote"></div>
@@ -372,10 +374,12 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
 </section>
 
 <section class="view" id="ex">
-  <p class="mut" id="exsum" style="margin:0 0 10px"></p>
+  <div class="seg" id="extab" style="margin:0 0 14px"><button type="button" data-et="plan" aria-pressed="true">ตารางของเว็บ</button><button type="button" data-et="own" aria-pressed="false">ออกกำลังกายเอง</button></div>
+  <div class="et-plan"><p class="mut" id="exsum" style="margin:0 0 10px"></p>
   <div class="days" id="week"></div>
-  <div class="card" id="xocard" style="margin-top:16px"><h3>ออกกำลังกายอื่น / จากนาฬิกา</h3>
-    <p class="mut" style="margin:4px 0 10px">วิ่ง ว่ายน้ำ เล่นกีฬา เข้ายิม ที่ไม่ได้ทำผ่านตัวจับเวลาในเว็บ · ไม่ต้องบันทึกท่าที่ทำด้วยตัวจับเวลาแล้ว จะนับซ้ำ</p>
+  <p class="mut" style="margin:14px 0 0">ไปวิ่ง ว่ายน้ำ เล่นกีฬา หรือเข้ายิมเอง? <a href="#" id="toown" style="color:var(--gold1)">บันทึกที่แท็บ "ออกกำลังกายเอง" →</a></p></div>
+  <div class="card et-own" id="xocard"><h3>บันทึกออกกำลังกายเอง</h3>
+    <p class="mut" style="margin:4px 0 10px">วิ่ง ว่ายน้ำ เล่นกีฬา เข้ายิม หรือตัวเลขจากนาฬิกา · ท่าที่ทำด้วยตัวจับเวลาของเว็บนับให้แล้ว ไม่ต้องบันทึกซ้ำ</p>
     <div class="seg" id="xomode" style="margin-bottom:10px"><button type="button" aria-pressed="true" data-xm="a">เลือกกิจกรรม</button><button type="button" aria-pressed="false" data-xm="w">ใส่แคลอรี่จากนาฬิกา</button></div>
     <label for="xod">วันไหน</label><select id="xod"><option value="0">วันนี้</option><option value="1">เมื่อวาน</option><option value="2">2 วันก่อน</option></select>
     <div id="xoa" class="xogrid"><div class="xolst" id="xolst" role="listbox" aria-label="เลือกกิจกรรม"></div><div class="xodet"><input type="hidden" id="xoact"><div id="xoinfo" class="mut">เลือกกิจกรรมทางซ้ายก่อน</div>
@@ -386,7 +390,7 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
     <p class="mut" id="xoprev" style="margin:8px 0 0"></p>
     <button class="btn" id="xoadd" style="margin-top:10px;width:100%">บันทึก</button>
     <div id="xolist" style="margin-top:10px"></div></div>
-  <details class="card more" style="margin-top:16px"><summary>⚙ ตั้งค่าตาราง (ระดับ วันต่อสัปดาห์ เวลา)</summary>
+  <details class="card more et-plan" style="margin-top:16px"><summary>⚙ ตั้งค่าตาราง (ระดับ วันต่อสัปดาห์ เวลา)</summary>
     <div class="row2" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
       <div><label for="lvl">ระดับ</label><select id="lvl"><option value="1">มือใหม่</option><option value="2">ปานกลาง</option><option value="3">หนัก</option></select></div>
       <div><label for="dpw">ออกกี่วัน/สัปดาห์</label><select id="dpw"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
@@ -1161,6 +1165,11 @@ const xoSum=d=>xoDay(d).reduce((a,x)=>a+x.k,0);
 // ถ้าเลือกนับแคลอรี่ออกกำลังกายเป็นโควต้ากิน: นับให้แค่ครึ่งเดียว เผื่อค่าคลาดเคลื่อนของนาฬิกาและการประมาณ
 const xoBonus=d=>S.p&&S.p.eatBack?Math.round(xoSum(d)*0.5):0;
 let XMODE='a';
+function setExTab(t){S.exTab=t;save();$('ex').dataset.et=t;$('extab').querySelectorAll('[data-et]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.et===t))}
+$('ex').dataset.et=S.exTab||'plan';setTimeout(()=>setExTab(S.exTab||'plan'));
+$('extab').addEventListener('click',e=>{const b=e.target.closest('[data-et]');if(b){setExTab(b.dataset.et);scrollTo({top:0,behavior:'smooth'})}});
+$('toown').onclick=e=>{e.preventDefault();setExTab('own');scrollTo({top:0,behavior:'smooth'})};
+$('qex').onclick=()=>{setExTab('own');go('ex');scrollTo({top:0})};
 $('xolst').innerHTML=XO.map(([g,L])=>`<h4>${g}</h4>${L.map(a=>`<button type="button" role="option" aria-selected="false" data-c="${a[0]}">${a[2]}</button>`).join('')}`).join('');
 const lvl=m=>m<3?'เบา':m<=6?'ปานกลาง':'หนัก';
 function xoInfo(){const c=$('xoact').value,a=XOM[c];if(!a){$('xoinfo').textContent='เลือกกิจกรรมทางซ้ายก่อน';return}
