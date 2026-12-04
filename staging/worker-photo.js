@@ -54,6 +54,31 @@ function parseOut(r) {
   try { return JSON.parse(t.slice(a, b + 1)); } catch { return null; }
 }
 
+const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
+async function askGemini(env, img) {
+  const key = env.GEMINI_KEY;
+  if (!key) return null;
+  const [head, data] = img.split(',');
+  const mime = (head.match(/data:([^;]+)/) || [])[1] || 'image/jpeg';
+  const list = env.GEMINI_MODEL ? [env.GEMINI_MODEL] : GEMINI_MODELS;
+  for (const m of list) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: buildPrompt() }, { inline_data: { mime_type: mime, data } }] }],
+        generationConfig: { temperature: 0.1, maxOutputTokens: 2048, responseMimeType: 'application/json' },
+      }),
+    });
+    if (!r.ok) { if (r.status === 429 || r.status === 404 || r.status >= 500) continue; return null; }
+    const j = await r.json();
+    const t = (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
+    const out = parseOut({ response: t });
+    if (out) return { out, model: m };
+  }
+  return null;
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
@@ -72,24 +97,26 @@ export default {
     const c = await countIp(request);
     if (c.n >= PER_IP_PER_DAY) return json({ error: 'limit', limit: PER_IP_PER_DAY }, 429, origin);
 
-    const model = MODELS[body.model] || MODELS[DEFAULT_MODEL];
-    const messages = [{ role: 'user', content: [
-      { type: 'text', text: buildPrompt() },
-      { type: 'image_url', image_url: { url: img } },
-    ] }];
-    let out;
+    let out, used = '';
     try {
-      const r = await env.AI.run(model, { messages, max_tokens: model.includes('gemma') ? 2000 : 400, temperature: 0.1 });
-      out = parseOut(r);
-      if (!out) return json({ error: 'parse' }, 502, origin);
-    } catch (e) {
-      const m = String(e && e.message || e);
-      const quota = /neuron|quota|limit|4006|capacity/i.test(m);
-      return json({ error: quota ? 'quota' : 'ai', detail: m.slice(0, 200) }, quota ? 429 : 502, origin);
+      const g = body.model ? null : await askGemini(env, img);
+      if (g) { out = g.out; used = g.model; }
+    } catch (e) { out = null; }
+    if (!out) {
+      const model = MODELS[body.model] || MODELS[DEFAULT_MODEL];
+      try {
+        const r = await env.AI.run(model, { messages: [{ role: 'user', content: [{ type: 'text', text: buildPrompt() }, { type: 'image_url', image_url: { url: img } }] }], max_tokens: model.includes('gemma') ? 2000 : 400, temperature: 0.1 });
+        out = parseOut(r); used = model;
+        if (!out) return json({ error: 'parse' }, 502, origin);
+      } catch (e) {
+        const m = String(e && e.message || e);
+        const quota = /neuron|quota|limit|4006|capacity/i.test(m);
+        return json({ error: quota ? 'quota' : 'ai', detail: m.slice(0, 200) }, quota ? 429 : 502, origin);
+      }
     }
     await c.save(c.n + 1);
     const all = Array.isArray(out.items) ? out.items : [];
     const items = all.map((x) => ({ seen: String(x.seen || '').slice(0, 40), q: Math.min(5, Math.max(0.5, Math.round((+x.q || 1) * 2) / 2)), c: Math.min(1, Math.max(0, +x.c || 0)) })).filter((x) => x.seen).slice(0, 8);
-    return json({ food: out.food !== false || items.length > 0, packaged: !!out.packaged, items, other: [], left: PER_IP_PER_DAY - c.n - 1, model }, 200, origin);
+    return json({ food: out.food !== false || items.length > 0, packaged: !!out.packaged, items, other: [], left: PER_IP_PER_DAY - c.n - 1, model: used, by: used.startsWith('gemini') ? 'google' : 'cloudflare' }, 200, origin);
   },
 };

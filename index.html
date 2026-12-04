@@ -441,7 +441,7 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
 </div></div>
 <div id="fph" class="tm" role="dialog" aria-label="ถ่ายรูปอาหาร" hidden><div class="bcbox">
   <h2>📷 ถ่ายรูปอาหาร</h2>
-  <div id="phok" hidden><p>AI จะดูรูปแล้วบอกว่าเป็นเมนูอะไร จากรายการอาหารในเว็บ</p><ul class="phl"><li>รูปถูกส่งไปให้ AI ของ Cloudflare วิเคราะห์ แล้วทิ้งทันที เว็บไม่เก็บรูป</li><li>แคลอรี่ใช้ค่าจากฐานข้อมูลของเว็บ ไม่ใช่ตัวเลขที่ AI เดา</li><li>AI ดูปริมาณได้ไม่แม่น เช็กจำนวนก่อนกดบันทึกเสมอ</li><li>จำกัดจำนวนรูปต่อวัน ถ้าครบแล้วเลือกอาหารเองได้ตามปกติ</li></ul><div class="tmbtn" style="justify-content:flex-end"><button type="button" class="btn ghost" id="phno">ไม่ใช้</button><button type="button" class="btn" id="phyes">ตกลง เลือกรูป</button></div></div>
+  <div id="phok" hidden><p>AI จะดูรูปแล้วบอกว่าเป็นเมนูอะไร จากรายการอาหารในเว็บ</p><ul class="phl"><li>รูปถูกส่งไปให้ AI วิเคราะห์ (Google Gemini ถ้าโควต้าเต็มจะใช้ AI ของ Cloudflare แทน) เว็บไม่เก็บรูป แต่ Gemini แบบฟรี Google อาจนำข้อมูลไปใช้ปรับปรุงบริการ อย่าถ่ายติดหน้าคนหรือเอกสารส่วนตัว</li><li>แคลอรี่ใช้ค่าจากฐานข้อมูลของเว็บ ไม่ใช่ตัวเลขที่ AI เดา</li><li>AI ดูปริมาณได้ไม่แม่น เช็กจำนวนก่อนกดบันทึกเสมอ</li><li>จำกัดจำนวนรูปต่อวัน ถ้าครบแล้วเลือกอาหารเองได้ตามปกติ</li></ul><div class="tmbtn" style="justify-content:flex-end"><button type="button" class="btn ghost" id="phno">ไม่ใช้</button><button type="button" class="btn" id="phyes">ตกลง เลือกรูป</button></div></div>
   <div id="phbody"><img id="phimg" alt="รูปอาหารที่เลือก" hidden><p class="mut" id="phst"></p><div id="phres"></div></div>
   <div class="tmbtn" style="justify-content:space-between;margin-top:12px"><button type="button" class="btn ghost" id="phx">ปิด</button><span><button type="button" class="btn ghost" id="phagain" hidden>รูปใหม่</button> <button type="button" class="btn" id="phsave" hidden>บันทึกทั้งหมด</button></span></div>
 </div></div>
@@ -566,7 +566,7 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
   <li>น้ำดื่ม ตาม <b>EFSA (European Food Safety Authority) 2010</b>: ผู้ใหญ่ควรได้น้ำจากเครื่องดื่มวันละ 2.0 ลิตร (ชาย) และ 1.6 ลิตร (หญิง) หรือ 80% ของน้ำทั้งหมดต่อวัน ส่วนที่เหลือได้จากอาหาร <a href="https://www.efsa.europa.eu/en/efsajournal/pub/1459">อ่านเพิ่ม</a></li>
   <li>รอบเอวต่อส่วนสูง ตาม <b>NICE สหราชอาณาจักร (NG246)</b>: ควรรักษารอบเอวให้น้อยกว่าครึ่งหนึ่งของส่วนสูง (ต่ำกว่า 0.5) ใช้กับผู้ใหญ่ที่ BMI ต่ำกว่า 35 <a href="https://www.nice.org.uk/guidance/NG246/chapter/identifying-and-assessing-overweight-obesity-and-central-adiposity">อ่านเพิ่ม</a></li></ul>
   <h3>ถ่ายรูปอาหาร</h3><ul>
-  <li>AI (Workers AI ของ Cloudflare) ทำหน้าที่แค่บอกว่ารูปเป็นเมนูไหนในรายการของเว็บ แคลอรี่ใช้ค่าจากฐานข้อมูลของเว็บเสมอ เพราะงานวิจัยพบว่า AI แยกชนิดอาหารจากรูปได้ดี (GPT-4 ระบุชนิดอาหารถูก 93% จากรูป 114 รูป, O'Hara และคณะ, Nutrients 2025) แต่ประเมินแคลอรี่เองคลาดเฉลี่ยราว 36–37% (Fridolfsson และคณะ, Current Developments in Nutrition 2025) <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12513282/">อ่านเพิ่ม</a> · รูปถูกส่งไปวิเคราะห์แล้วทิ้ง เว็บไม่เก็บรูป</li>
+  <li>AI (Google Gemini และ Workers AI ของ Cloudflare เป็นตัวสำรอง) ทำหน้าที่แค่บอกว่าในรูปมีเมนูอะไร แล้วเว็บจับคู่กับรายการของเว็บเอง แคลอรี่ใช้ค่าจากฐานข้อมูลของเว็บเสมอ เพราะงานวิจัยพบว่า AI แยกชนิดอาหารจากรูปได้ดี (GPT-4 ระบุชนิดอาหารถูก 93% จากรูป 114 รูป, O'Hara และคณะ, Nutrients 2025) แต่ประเมินแคลอรี่เองคลาดเฉลี่ยราว 36–37% (Fridolfsson และคณะ, Current Developments in Nutrition 2025) <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12513282/">อ่านเพิ่ม</a> · รูปถูกส่งไปวิเคราะห์แล้วทิ้ง เว็บไม่เก็บรูป</li>
   </ul>
   <h3>แพ้อาหาร</h3><ul>
   <li>ป้าย "มักมี" อ้างอิงจากสูตรทั่วไปของแต่ละเมนู เช่น อาหารไทยคาวเกือบทุกอย่างมีน้ำปลา ผัดส่วนใหญ่มีซอสหอยนางรม ซีอิ๊วมีทั้งถั่วเหลืองและแป้งสาลี เว็บนี้ตัดเมนูแบบเผื่อไว้ก่อน แต่ <b>ไม่สามารถรับประกันได้ 100%</b> ถ้าแพ้รุนแรงต้องถามร้านทุกครั้ง</li></ul>
@@ -1625,9 +1625,9 @@ function phMatch(j){const items=[],other=[];const add=(i,q,c,seen)=>{const ex=it
   (j.other||[]).forEach(o=>{const [bi,bs]=phBest(o);if(bi>=0&&bs>=.95)add(bi,1,.8,o);else if(o&&!other.includes(o))other.push(o)});
   const rice=items.find(x=>x.f[0]==='ข้าวสวย'),dish=items.some(x=>x.f[0]!=='ข้าวสวย'&&/^ข้าว/.test(x.f[0]));if(rice&&dish){rice.c=Math.min(rice.c,.3);rice.dup=1}
   return {items,other:other.slice(0,5)}}
-const phShow=()=>{$('fph').hidden=false;$('phok').hidden=!!S.phOk;$('phbody').hidden=!S.phOk;$('phsave').hidden=true;$('phagain').hidden=true};
-$('phopen').onclick=()=>{phShow();if(S.phOk)$('phfile').click()};
-$('phyes').onclick=()=>{S.phOk=1;save();$('phok').hidden=true;$('phbody').hidden=false;$('phst').textContent='เลือกหรือถ่ายรูปอาหาร';$('phfile').click()};
+const phShow=()=>{$('fph').hidden=false;$('phok').hidden=S.phOk>=2;$('phbody').hidden=!(S.phOk>=2);$('phsave').hidden=true;$('phagain').hidden=true};
+$('phopen').onclick=()=>{phShow();if(S.phOk>=2)$('phfile').click()};
+$('phyes').onclick=()=>{S.phOk=2;save();$('phok').hidden=true;$('phbody').hidden=false;$('phst').textContent='เลือกหรือถ่ายรูปอาหาร';$('phfile').click()};
 $('phno').onclick=$('phx').onclick=()=>{$('fph').hidden=true;$('phfile').value=''};
 $('phagain').onclick=()=>$('phfile').click();
 function phShrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=768,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>420000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
