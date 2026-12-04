@@ -1609,12 +1609,12 @@ $('bcopen').onclick=bcOpen;$('bcx').onclick=bcClose;
 const PH_API='https://fitplan-photo.rookiekrit6.workers.dev/';let PHI=[];
 const phNames=()=>FD.map(f=>`${f[0]} (${f[2]})`);
 // จับคู่ชื่อที่ AI เห็นกับรายการของเว็บอีกชั้น เพื่อไม่ให้ AI เลือกเมนูที่แค่คล้าย
-const PHSYN=[[/กระเพรา|กะเพา/g,'กะเพรา'],[/ผัดไทย/g,'ผัดไท'],[/ซีอิ้ว|ซีอิว/g,'ซีอิ๊ว'],[/ส้มตำ(?!ไทย)/g,'ส้มตำไทย'],[/ไข่ต้ม/g,'ไข่ไก่ต้ม'],[/ข้าวเปล่า/g,'ข้าวสวย']];
+const PHSYN=[[/กระเพรา|กะเพา/g,'กะเพรา'],[/ผัดไทย/g,'ผัดไท'],[/ซีอิ้ว|ซีอิว/g,'ซีอิ๊ว'],[/ส้มตำ(?!ไทย)/g,'ส้มตำไทย'],[/ไข่ต้ม/g,'ไข่ไก่ต้ม'],[/ข้าวเปล่า/g,'ข้าวสวย'],[/^(ข้าว)?(ราด)?กะเพรา/,'$1ผัดกะเพรา']];
 const PHGEN=/ข้าวราด|ก๋วยเตี๋ยว|เส้นเล็ก|เส้นใหญ่|เส้นหมี่|บะหมี่/g;
 const phNorm=t=>{t=String(t||'').replace(/\([^)]*\)/g,'').replace(/[\s+·,]/g,'');PHSYN.forEach(([r,v])=>t=t.replace(r,v));return t};
 const phLcs=(a,b)=>{let m=0;const p=new Array(b.length+1).fill(0);for(let i=1;i<=a.length;i++){let prev=0;for(let j=1;j<=b.length;j++){const t=p[j];p[j]=a[i-1]===b[j-1]?prev+1:0;if(p[j]>m)m=p[j];prev=t}}return m};
 const PHNOOD=/ก๋วยเตี๋ยว|เส้น|บะหมี่|หมี่|ผัดซีอิ๊ว|ผัดไท|ราดหน้า|สุกี้|เย็นตาโฟ|ขนมจีน|เกี๊ยว|วุ้นเส้น|ก๋วยจั๊บ/;
-const phSim=(a,b)=>{a=phNorm(a);b=phNorm(b);if(!a||!b)return 0;if(a===b)return 1;if(PHNOOD.test(a)!==PHNOOD.test(b))return 0;const a2=a.replace(PHGEN,''),b2=b.replace(PHGEN,'');if(a2&&b2){if(a2===b2)return .95;a=a2;b=b2}const l=phLcs(a,b);if(l<5&&!(b.includes(a)&&a.length>=3))return 0;return (l/a.length)*(l/b.length)};
+const phSim=(a,b)=>{a=phNorm(a);b=phNorm(b);if(!a||!b)return 0;if(a===b)return 1;if(PHNOOD.test(a)!==PHNOOD.test(b))return 0;const a2=a.replace(PHGEN,''),b2=b.replace(PHGEN,'');if(a2&&b2){if(a2===b2)return .95;a=a2;b=b2}const l=phLcs(a,b);if(l<5&&!(b.startsWith(a)&&a.length>=3))return 0;if(b.includes(a)&&!b.startsWith(a)&&a.length/b.length<.75)return 0;return (l/a.length)*(l/b.length)};
 const phBest=seen=>{let bi=-1,bs=0;FD.forEach((f,i)=>{const v=phSim(seen,f[0]);if(v>bs){bs=v;bi=i}});return [bi,bs]};
 const phQ=(f,q)=>/จาน|ชาม|แก้ว|ถ้วย|ทัพพี|กล่อง/.test(f[2])?q:1;
 function phMatch(j){const items=[],other=[];const add=(i,q,c,seen)=>{const ex=items.find(x=>x.f===FD[i]);if(ex){ex.q=Math.min(5,ex.q+q);return}items.push({f:FD[i],q:phQ(FD[i],q),c,seen})};
