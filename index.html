@@ -993,7 +993,7 @@ function renderLog(){
   const L=[...S.wlog].sort((a,b)=>b.d.localeCompare(a.d));
   $('wl').innerHTML=L.length?L.map((x,i)=>{const prev=L[i+1];const df=prev?x.w-prev.w:0;return `<div class="it"><div>${new Date(x.d+'T00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})}<div class="k">${prev?(df<=0?'▼ ':'▲ ')+Math.abs(df).toFixed(1)+' กก.':'ครั้งแรก'}</div></div><div style="display:flex;gap:10px;align-items:center"><b>${x.w.toFixed(1)} กก.</b><button class="btn sm ghost" data-del="${x.d}" aria-label="ลบ">ลบ</button></div></div>`}).join(''):'<p class="mut">ยังไม่มีบันทึก</p>';
 }
-$('ladd').onclick=()=>{const d=$('ld').value||today(),w=+$('lw').value;if(!w)return;S.wlog=S.wlog.filter(x=>x.d!==d);S.wlog.push({d,w});$('w').value=[...S.wlog].sort((a,b)=>b.d.localeCompare(a.d))[0].w;save();renderAll()};
+$('ladd').onclick=()=>{const d=$('ld').value||today(),w=+$('lw').value;if(!w)return;S.wlog=S.wlog.filter(x=>x.d!==d);S.wlog.push({d,w,real:1});$('w').value=[...S.wlog].sort((a,b)=>b.d.localeCompare(a.d))[0].w;save();renderAll()};
 $('wl').addEventListener('click',e=>{const d=e.target.dataset.del;if(!d)return;S.wlog=S.wlog.filter(x=>x.d!==d);save();renderAll()});
 
 // ---------- คลังท่า ----------
@@ -1432,7 +1432,7 @@ $('o_next').onclick=()=>{
   [['sex','o_sex'],['age','o_age'],['h','o_h'],['w','o_w'],['goal','o_goal'],['days','o_days'],['act','o_act'],['lvl','o_lvl'],['dpw','o_dpw']].forEach(([a,b])=>$(a).value=$(b).value);
   $('soft').checked=$('o_soft').checked;$('start').value=today();S.allergy=OA;S.onboarded=true;S.w0=+$('w').value;
   S.mode=OM;$('mode').value=OM;if(OM!=='lose'){$('goal').value=$('w').value;$('days').value=365}
-  S.wlog=S.wlog.filter(x=>x.d!==today());S.wlog.push({d:today(),w:+$('o_w').value});
+  S.wlog=S.wlog.filter(x=>x.d!==today());S.wlog.push({d:today(),w:+$('o_w').value,ob:1});
   $('ob').hidden=true;applyMode();drawAlg();renderFoodList();renderAll();go(OM==='ex'?'ex':'plan');
 };
 function openOb(){OS=1;OM=S.mode||'lose';OA=[...(S.allergy||[])];['sex','age','h','w','goal','days','act','lvl','dpw'].forEach(k=>{if(!FIRST)$('o_'+k).value=$(k).value});$('o_soft').checked=$('soft').checked;obShow();$('ob').hidden=false}
@@ -1449,20 +1449,21 @@ $('nudge').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.nzx){S.nz[b.dataset.nzx]=today();save();renderNudge();return}
   if(b.dataset.nz==='w'){go('plan');setTimeout(()=>{const q=$('qw');q.scrollIntoView({behavior:'smooth',block:'center'});q.focus({preventScroll:true})},250)}
   if(b.dataset.nz==='b'){go('log');const f=$('bkt').closest('details');f.open=true;$('bk').click();setTimeout(()=>f.scrollIntoView({behavior:'smooth',block:'start'}),250)}});
+const obW=x=>x&&(x.ob||(S.wlog.length===1&&x.d===today()&&!S.wlog[0].real&&$('start').value===today()));
 const tmrw=()=>{const wk=buildWeek(),d=wk[((new Date().getDay()+6)%7+1)%7],m=Math.round(planDay(d).secs/60);return d.rest?`วันพัก (ยืดเหยียด ${m} นาที ถ้าอยากทำ)`:`${d.focus} ${m} นาที`};
 const tLeft=d=>calc().target+xoBonus(d)-daySum(d);
 function renderToday(){const el=$('tdo');if(!el)return;const t=today(),st=stats(),lose=(S.mode||'lose')==='lose',wk=buildWeek(),d=wk[(new Date().getDay()+6)%7];
   const wd=(S.wlog||[]).find(x=>x.d===t),xs=xoSum(t),webDone=(S.done[t]||[]).some(k=>!k.includes(':w:')),exOk=st.ex(t),I=[];
-  I.push({k:'w',ok:!!wd,t:'ชั่งน้ำหนัก',s:wd?`ชั่งแล้ว ${(+wd.w).toFixed(1)} กก.`:'ตอนเช้า หลังเข้าห้องน้ำ ก่อนกินอะไร'});
+  I.push(obW(wd)?{k:'w',ok:0,t:'ชั่งน้ำหนัก',s:`วันนี้ใช้ค่าตอนตั้งค่า ${(+wd.w).toFixed(1)} กก. · เริ่มชั่งจริงพรุ่งนี้เช้า`}:{k:'w',ok:!!wd,t:'ชั่งน้ำหนัก',s:wd?`ชั่งแล้ว ${(+wd.w).toFixed(1)} กก.`:'ตอนเช้า หลังเข้าห้องน้ำ ก่อนกินอะไร'});
   if(exOk)I.push({k:'ex',ok:1,t:'ออกกำลังกาย',s:[webDone?'ทำตามตารางแล้ว':'',xs?`ทำเอง ~${fmt(xs)} kcal`:''].filter(Boolean).join(' · ')||'ทำแล้ว'});
   else if(d.rest)I.push({k:'ex',ok:1,t:'วันพัก',s:'เดินเล่นหรือยืดเหยียดเบา ๆ ได้ ไม่บังคับ'});
   else I.push({k:'ex',ok:0,t:'ออกกำลังกาย',s:`ตามตาราง: ${d.focus} ${Math.round(planDay(d).secs/60)} นาที`+(xs?` · ทำเองแล้ว ~${fmt(xs)} kcal (ยังไม่ถึง 10 นาที)`:' · หรือไปทำกิจกรรมอื่นแล้วบันทึก')});
-  if(lose){const n=(S.foods[t]||[]).length,l=tLeft(t);
-    I.push(!n?{k:'food',ok:0,t:'บันทึกอาหาร',s:`ยังไม่ได้บันทึก · วันนี้กินได้ ${fmt(calc().target+xoBonus(t))} kcal`}:l>=0?{k:'food',ok:1,t:'บันทึกอาหาร',s:`ยังไม่เกินเป้า · กินได้อีก ${fmt(l)} kcal`}:{k:'food',ok:0,bad:1,t:'บันทึกอาหาร',s:`เกินเป้า ${fmt(-l)} kcal · ไม่ต้องอดชดเชย พรุ่งนี้กลับมาตามแผน`})}
+  if(lose){const n=(S.foods[t]||[]).length,l=tLeft(t),tg=calc().target+xoBonus(t),late=new Date().getHours()>=20,fl=$('sex').value==='f'?1200:1500;
+    I.push(!n?{k:'food',ok:0,t:'บันทึกอาหาร',s:`ยังไม่ได้บันทึก · วันนี้กินได้ ${fmt(tg)} kcal`}:l>=0?(late&&daySum(t)>=fl?{k:'food',ok:1,t:'บันทึกอาหาร',s:`จบวันไม่เกินเป้า · เหลือ ${fmt(l)} kcal`}:late?{k:'food',ok:0,p:Math.min(1,daySum(t)/tg),t:'บันทึกอาหาร',s:`บันทึกครบทุกมื้อหรือยัง? ตอนนี้ ${fmt(daySum(t))} kcal ถ้ากินแค่นี้ทั้งวันน้อยเกินไป ควรได้อย่างน้อย ${fmt(fl)} kcal`}:{k:'food',ok:0,p:Math.min(1,daySum(t)/tg),t:'บันทึกอาหาร',s:`บันทึกแล้ว ${n} อย่าง · กินได้อีก ${fmt(l)} kcal (ติ๊กตอน 2 ทุ่มถ้าไม่เกิน)`}):{k:'food',ok:0,bad:1,t:'บันทึกอาหาร',s:`เกินเป้า ${fmt(-l)} kcal · ไม่ต้องอดชดเชย พรุ่งนี้กลับมาตามแผน`})}
   const ml=wAdds(t).reduce((a,x)=>a+x,0),gml=$('sex').value==='f'?1600:2000;
-  I.push({k:'water',ok:ml>=gml,t:'ดื่มน้ำ',s:`${fmt(ml)} / ${fmt(gml)} มล.`});
+  I.push({k:'water',ok:ml>=gml,p:Math.min(1,ml/gml),t:'ดื่มน้ำ',s:`${fmt(ml)} / ${fmt(gml)} มล.`});
   const n=I.filter(x=>x.ok).length,all=n===I.length;
-  el.innerHTML=`<h3 class="tdh"><span>วันนี้ต้องทำ</span><span class="mut">${n}/${I.length}</span></h3>${I.map(x=>`<button type="button" class="tdi${x.ok?' ok':''}${x.bad?' bad':''}" data-to="${x.k}"><span class="tdc" aria-hidden="true">${x.ok?'✓':x.bad?'!':''}</span><span class="tdx"><b>${x.t}</b><small>${x.s}</small></span><span class="tda" aria-hidden="true">›</span></button>`).join('')}<p class="tdn">${all?'<b>ครบแล้ววันนี้ 🎉</b> ':''}พรุ่งนี้: ${tmrw()}${wd?'':''}</p>`}
+  try{qwInfo()}catch(e){}el.innerHTML=`<h3 class="tdh"><span>วันนี้ต้องทำ</span><span class="mut">${n}/${I.length}</span></h3>${I.map(x=>`<button type="button" class="tdi${x.ok?' ok':''}${x.bad?' bad':''}" data-to="${x.k}"><span class="tdc" aria-hidden="true"${!x.ok&&!x.bad&&x.p>0?` style="background:conic-gradient(var(--gold) ${Math.round(x.p*100)}%,transparent 0)"`:''}>${x.ok?'✓':x.bad?'!':''}</span><span class="tdx"><b>${x.t}</b><small>${x.s}</small></span><span class="tda" aria-hidden="true">›</span></button>`).join('')}<p class="tdn">${all?'<b>ครบแล้ววันนี้ 🎉</b> ':''}พรุ่งนี้: ${tmrw()}${wd?'':''}</p>`}
 function goTo(k){const t=today();if(k==='w'){go('plan');const q=$('qw');q.closest('.card').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>q.focus({preventScroll:true}),350);return}
   if(k==='ex'){go('ex');return}
   if(k==='food'||k==='water'){$('fd').value=t;go('food');renderEaten();renderWater();setTimeout(()=>(k==='water'?$('water'):$('fstats')).scrollIntoView({behavior:'smooth',block:'start'}),60);return}
@@ -1475,7 +1476,7 @@ if(!$('start').value)$('start').value=today();
 $('fd').value=$('ld').value=$('md').value=today();
 let DAY=today();
 const dayCheck=()=>{const t=today();if(t===DAY)return;for(const k of ['fd','ld','md'])if($(k).value===DAY)$(k).value=t;DAY=t;renderAll()};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});addEventListener('focus',dayCheck);addEventListener('pageshow',dayCheck);setInterval(dayCheck,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){dayCheck();renderToday()}});addEventListener('focus',dayCheck);addEventListener('pageshow',dayCheck);setInterval(dayCheck,60000);
 $('eatback').checked=!!S.p.eatBack;
 for(const k of [...PF,'lvl','dpw','min','soft','prog','eatback'])$(k).addEventListener('input',renderAll);
 $('soft').checked=!!S.ex.soft;$('prog').checked=S.ex.prog!==false;
@@ -1499,8 +1500,8 @@ document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matche
 document.addEventListener('click',e=>{const f=e.target.closest('.mv > .fg.md');if(!f)return;const id=f.parentElement.querySelector('details[data-mv]')?.dataset.mv;if(id&&MVV.has(id)&&!f.querySelector('video')){f.innerHTML=`<video src="mv/${id}.mp4" poster="mv/${id}.jpg" autoplay muted loop playsinline></video>`}else{const v=f.querySelector('video');if(v)v.paused?v.play():v.pause()}});
 drawPick();drawAlg();drawIngSel();renderFoodList();renderAll();
 $('reob').onclick=openOb;if(FIRST)openOb();
-$('qwb').onclick=()=>{const w=+$('qw').value;if(!(w>20&&w<400)){$('qwm').textContent='ใส่น้ำหนักเป็นกิโลกรัม เช่น 71.4';return}const d=today();S.wlog=S.wlog.filter(x=>x.d!==d);S.wlog.push({d,w});$('w').value=[...S.wlog].sort((a,b)=>b.d.localeCompare(a.d))[0].w;$('qw').value='';save();renderAll();qwInfo()};
-function qwInfo(){const l=[...(S.wlog||[])].sort((a,b)=>b.d.localeCompare(a.d))[0];$('qwm').textContent=l?(l.d===today()?`บันทึกวันนี้แล้ว ${l.w} กก. · ชั่งซ้ำได้ ระบบจะแทนค่าเดิม`:`ชั่งล่าสุด ${l.w} กก. (${l.d}) · ชั่งตอนเช้าหลังเข้าห้องน้ำ`):'ชั่งตอนเช้าหลังเข้าห้องน้ำ ก่อนกินอะไร แล้วจุดจะขึ้นบนกราฟ'}
+$('qwb').onclick=()=>{const w=+$('qw').value;if(!(w>20&&w<400)){$('qwm').textContent='ใส่น้ำหนักเป็นกิโลกรัม เช่น 71.4';return}const d=today();S.wlog=S.wlog.filter(x=>x.d!==d);S.wlog.push({d,w,real:1});$('w').value=[...S.wlog].sort((a,b)=>b.d.localeCompare(a.d))[0].w;$('qw').value='';save();renderAll();qwInfo()};
+function qwInfo(){const l=[...(S.wlog||[])].sort((a,b)=>b.d.localeCompare(a.d))[0];$('qwm').textContent=l?(l.d===today()?(obW(l)?`ใช้น้ำหนักตอนตั้งค่า ${l.w} กก. เป็นจุดเริ่ม · ชั่งจริงพรุ่งนี้เช้าหลังเข้าห้องน้ำ`:`บันทึกวันนี้แล้ว ${l.w} กก. · ชั่งซ้ำได้ ระบบจะแทนค่าเดิม`):`ชั่งล่าสุด ${l.w} กก. (${l.d}) · ชั่งตอนเช้าหลังเข้าห้องน้ำ`):'ชั่งตอนเช้าหลังเข้าห้องน้ำ ก่อนกินอะไร แล้วจุดจะขึ้นบนกราฟ'}
 qwInfo();
 
 // ---------- ตั้งเตือนในปฏิทิน ----------
