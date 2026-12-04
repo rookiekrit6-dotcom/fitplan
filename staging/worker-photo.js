@@ -4,13 +4,12 @@
 
 const ORIGINS = ['https://fit.thaimapgame.com'];
 const MODELS = {
-  glm: '@cf/zai-org/glm-5.3-flash',
   gemma: '@cf/google/gemma-4-26b-a4b-it',
   scout: '@cf/meta/llama-4-scout-17b-16e-instruct',
   qwen: '@cf/qwen/qwen3.8-27b',
 };
-const DEFAULT_MODEL = 'gemma';
-const PER_IP_PER_DAY = 15;
+const DEFAULT_MODEL = 'scout';
+const PER_IP_PER_DAY = 60;
 const MAX_BODY = 450 * 1024;
 
 const cors = (origin) => ({
@@ -27,7 +26,7 @@ async function countIp(request) {
   // นับต่อ IP ต่อวัน ด้วย Cache API (ไม่ต้องตั้งค่าเพิ่ม) นับแยกตามศูนย์ข้อมูล จึงเป็นค่าประมาณ
   const ip = request.headers.get('CF-Connecting-IP') || 'x';
   const day = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
-  const key = new Request(`https://count.local/${day}/${encodeURIComponent(ip)}`);
+  const key = new Request(`https://count.local/v2/${day}/${encodeURIComponent(ip)}`);
   const cache = caches.default;
   const hit = await cache.match(key);
   const n = hit ? +(await hit.text()) : 0;
@@ -36,12 +35,13 @@ async function countIp(request) {
 
 function buildPrompt(names) {
   const list = names.map((n, i) => `${i}: ${n}`).join('\n');
-  return `คุณคือผู้ช่วยดูรูปอาหารไทย ดูรูปแล้วบอกว่ามีเมนูอะไรบ้าง โดยเลือกจากรายการด้านล่างเท่านั้น
+  return `ดูรูปอาหารแล้วตอบเป็น JSON เท่านั้น รูปแบบ {"food":true|false,"packaged":true|false,"items":[{"seen":"ชื่อเมนูที่เห็นจริงในรูป ภาษาไทย","i":เลขในรายการที่เป็นเมนูเดียวกัน หรือ -1 ถ้าไม่มี,"q":จำนวนเทียบกับหน่วยในรายการ (0.5, 1, 1.5, 2, 3),"c":ความมั่นใจ 0-1}]}
 กติกา:
-- ตอบเป็น JSON เท่านั้น รูปแบบ {"food":true|false,"packaged":true|false,"items":[{"i":เลขในรายการ,"q":จำนวนจานหรือหน่วยตามรายการ (0.5, 1, 1.5, 2, 3),"c":ความมั่นใจ 0-1}],"other":["ชื่ออาหารที่เห็นแต่ไม่มีในรายการ"]}
-- food=false ถ้ารูปไม่ใช่อาหาร packaged=true ถ้าเป็นของในห่อ ขวด กล่อง ที่มีฉลาก
-- เลือกเมนูที่ตรงที่สุด ถ้าไม่แน่ใจให้ใส่ c ต่ำ ถ้าไม่มีในรายการจริงๆ ให้ใส่ใน other ห้ามเดาเลขที่ไม่ตรง
-- q คือจำนวนเทียบกับหน่วยในรายการ เช่น ข้าวสวย 1 ทัพพี เห็นข้าวประมาณ 2 ทัพพี q=2
+- 1 item ต่อ 1 เมนูที่เห็น ถ้าข้าวอยู่ในจานข้าวราด ข้าวผัด ข้าวมันไก่ อยู่แล้ว ห้ามแยกข้าวสวยออกมาอีก แต่ถ้ามีถ้วยหรือจานข้าวแยกต่างหากให้ใส่ข้าวสวย
+- ผลไม้หรือของหวานในจานเดียวกันให้แยกเป็นอีก item เช่น ข้าวเหนียวมะม่วง = ข้าวเหนียวนึ่ง + มะม่วงสุก
+- i ต้องเป็นเมนูเดียวกันจริง ถ้ารายการไม่มีเมนูนั้น เช่น เห็นข้าวขาหมูหรือต้มยำกุ้งแต่รายการไม่มี ให้ i=-1 ห้ามเลือกเมนูอื่นแทน
+- ถ้าเป็นเมนูเดียวกันแต่เนื้อสัตว์ไม่ตรง เช่น เห็นกะเพราหมูกรอบ รายการมีแค่กะเพราไก่ ให้เลือกเมนูนั้นได้แต่ c ไม่เกิน 0.5
+- food=false ถ้ารูปไม่ใช่อาหาร packaged=true ถ้าเป็นของในห่อหรือขวดที่มีฉลาก
 - ไม่ต้องบอกแคลอรี่ ห้ามมีข้อความอื่นนอก JSON
 รายการ:
 ${list}`;
@@ -83,19 +83,19 @@ export default {
     ] }];
     let out;
     try {
-      const r = await env.AI.run(model, { messages, max_tokens: 400, temperature: 0.1 });
+      const r = await env.AI.run(model, { messages, max_tokens: model.includes('gemma') ? 2000 : 500, temperature: 0.1 });
       out = parseOut(r);
+      if (!out) return json({ error: 'parse' }, 502, origin);
     } catch (e) {
       const m = String(e && e.message || e);
       const quota = /neuron|quota|limit|4006|capacity/i.test(m);
       return json({ error: quota ? 'quota' : 'ai', detail: m.slice(0, 200) }, quota ? 429 : 502, origin);
     }
     await c.save(c.n + 1);
-    if (!out) return json({ error: 'parse' }, 502, origin);
-    const items = (Array.isArray(out.items) ? out.items : [])
-      .map((x) => ({ i: Math.round(+x.i), q: Math.min(5, Math.max(0.5, Math.round((+x.q || 1) * 2) / 2)), c: Math.min(1, Math.max(0, +x.c || 0)) }))
-      .filter((x) => Number.isInteger(x.i) && x.i >= 0 && x.i < names.length)
-      .slice(0, 8);
-    return json({ food: out.food !== false, packaged: !!out.packaged, items, other: (out.other || []).slice(0, 5).map(String), left: PER_IP_PER_DAY - c.n - 1, model }, 200, origin);
+    const all = Array.isArray(out.items) ? out.items : [];
+    const ok = (x) => Number.isInteger(Math.round(+x.i)) && +x.i >= 0 && +x.i < names.length;
+    const items = all.filter(ok).map((x) => ({ i: Math.round(+x.i), q: Math.min(5, Math.max(0.5, Math.round((+x.q || 1) * 2) / 2)), c: Math.min(1, Math.max(0, +x.c || 0)), seen: String(x.seen || '').slice(0, 40) })).slice(0, 8);
+    const other = all.filter((x) => !ok(x)).map((x) => String(x.seen || '').slice(0, 40)).filter(Boolean).concat((out.other || []).map(String)).slice(0, 5);
+    return json({ food: out.food !== false, packaged: !!out.packaged, items, other, left: PER_IP_PER_DAY - c.n - 1, model }, 200, origin);
   },
 };
