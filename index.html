@@ -279,7 +279,7 @@ details.fold>summary::-webkit-details-marker{display:none}details.fold>:not(summ
 .wkm{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;font-size:14px;padding:7px 2px;cursor:pointer;line-height:1.35}
 .wkm .mut{display:block;font-size:12px}.wko{font-style:normal;white-space:nowrap;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;opacity:.8}
 .shop{list-style:none;padding:0;margin:8px 0}.shop li{padding:7px 0;border-top:1px solid var(--line)}.shop label{display:flex;gap:10px;align-items:center;cursor:pointer;margin:0}.shop input{width:20px;height:20px;flex:none}.shop .got{text-decoration:line-through;opacity:.5}
-.xogrid{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:12px;align-items:start}.xolst{max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;padding:4px}
+.xogrid{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:12px;align-items:start}.xolw{position:relative;min-width:0}.xolw:after{content:"";position:absolute;left:1px;right:1px;bottom:1px;height:64px;border-radius:0 0 12px 12px;background:linear-gradient(transparent,var(--card) 70%);pointer-events:none;transition:opacity .2s}.xolw.end:after{opacity:0}.xomore{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;white-space:nowrap;font-size:12px;font-weight:600;color:var(--gold);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 10px;pointer-events:none;z-index:1;transition:opacity .2s}.xolw.end .xomore{opacity:0}.xolst{max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;padding:4px}
 .xolst h4{margin:8px 8px 4px;font-size:12px;color:var(--mut);font-weight:600}.xolst button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;color:var(--ink);font:500 15px Sarabun,sans-serif;padding:9px 10px;cursor:pointer}
 .xolst button[aria-selected=true]{background:linear-gradient(var(--gold1),var(--gold2));color:#1a1209;font-weight:700}.xodet .chips{display:flex;flex-wrap:wrap;gap:6px}.xodet .chips button{min-width:44px}
 #xoinfo b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}#xoinfo .lv{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:12px;margin-top:6px}
@@ -382,8 +382,8 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
     <p class="mut" style="margin:4px 0 10px">วิ่ง ว่ายน้ำ เล่นกีฬา เข้ายิม หรือตัวเลขจากนาฬิกา · ท่าที่ทำด้วยตัวจับเวลาของเว็บนับให้แล้ว ไม่ต้องบันทึกซ้ำ</p>
     <div class="seg" id="xomode" style="margin-bottom:10px"><button type="button" aria-pressed="true" data-xm="a">เลือกกิจกรรม</button><button type="button" aria-pressed="false" data-xm="w">ใส่แคลอรี่จากนาฬิกา</button></div>
     <label for="xod">วันไหน</label><select id="xod"><option value="0">วันนี้</option><option value="1">เมื่อวาน</option><option value="2">2 วันก่อน</option></select>
-    <div id="xoa" class="xogrid"><div class="xolst" id="xolst" role="listbox" aria-label="เลือกกิจกรรม"></div><div class="xodet"><input type="hidden" id="xoact"><div id="xoinfo" class="mut">เลือกกิจกรรมทางซ้ายก่อน</div>
-      <label for="xomin">ทำไปกี่นาที</label><div class="chips" id="xomc"><button type="button" class="chip" data-mn="10">10</button><button type="button" class="chip" data-mn="15">15</button><button type="button" class="chip" data-mn="20">20</button><button type="button" class="chip" data-mn="30">30</button><button type="button" class="chip" data-mn="45">45</button><button type="button" class="chip" data-mn="60">60</button><button type="button" class="chip" data-mn="90">90</button></div><input id="xomin" type="number" inputmode="numeric" min="1" max="600" placeholder="หรือพิมพ์เอง" style="margin-top:8px"></div></div>
+    <div id="xoa" class="xogrid"><div class="xolw"><div class="xolst" id="xolst" role="listbox" aria-label="เลือกกิจกรรม"></div><div class="xomore" id="xomore" aria-hidden="true">เลื่อนดูอีก ↓</div></div><div class="xodet"><input type="hidden" id="xoact"><div id="xoinfo" class="mut">เลือกกิจกรรมทางซ้ายก่อน</div>
+      <label for="xomin">ทำไปกี่นาที</label><div class="chips" id="xomc"><button type="button" class="chip" data-mn="10">10</button><button type="button" class="chip" data-mn="15">15</button><button type="button" class="chip" data-mn="20">20</button><button type="button" class="chip" data-mn="30">30</button><button type="button" class="chip" data-mn="45">45</button><button type="button" class="chip" data-mn="60">60</button><button type="button" class="chip" data-mn="90">90</button></div><label for="xomin" class="mut" style="display:block;margin-top:10px;font-size:13px">หรือพิมพ์จำนวนนาทีเอง</label><input id="xomin" type="number" inputmode="numeric" min="1" max="600" placeholder="เช่น 40" style="margin-top:4px"></div></div>
     <div id="xow" hidden><label for="xokc">แคลอรี่ "ใช้งาน (Active)" จากนาฬิกา</label><input id="xokc" type="number" inputmode="numeric" min="1" max="3000" placeholder="เช่น 250">
       <label for="xowm">กี่นาที (ไม่บังคับ)</label><input id="xowm" type="number" inputmode="numeric" min="1" max="600" placeholder="เช่น 40">
       <p class="mut" style="margin:6px 0 0">ใช้ตัวเลข "แคลอรี่ใช้งาน / Active / Move" ไม่ใช่ "รวม / Total" เพราะค่ารวมนับพลังงานตอนพักด้วย ซึ่งเว็บคิดไว้แล้ว</p></div>
@@ -567,7 +567,7 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
 <div class="tm" id="ob" hidden role="dialog" aria-label="ตั้งค่าเริ่มต้น"><div class="tmb" style="text-align:left;max-width:480px">
   <div class="mut" id="obstep"></div>
   <section data-s="1"><h2>มาเริ่มกันครับ</h2><label>อยากใช้เว็บนี้เพื่อ</label><div class="seg" id="o_mode" role="group" aria-label="เป้าหมาย"><button type="button" data-om="lose" aria-pressed="true">ลดน้ำหนัก</button><button type="button" data-om="ex" aria-pressed="false">ออกกำลังกายอย่างเดียว</button><button type="button" data-om="fit" aria-pressed="false">รักษาน้ำหนัก ฟิตขึ้น</button></div><p class="mut">กรอกข้อมูลจริง เว็บจะคำนวณแผนให้ ข้อมูลเก็บในเครื่องนี้เท่านั้น</p>
-    <div class="row2"><div><label for="o_sex">เพศ</label><select id="o_sex"><option value="m">ชาย</option><option value="f">หญิง</option></select></div><div><label for="o_age">อายุ (ปี)</label><input id="o_age" type="number" inputmode="numeric"></div></div>
+    <div class="row2"><div><label for="o_sex">เพศ</label><select id="o_sex"><option value="" disabled selected>— เลือก —</option><option value="m">ชาย</option><option value="f">หญิง</option></select></div><div><label for="o_age">อายุ (ปี)</label><input id="o_age" type="number" inputmode="numeric"></div></div>
     <div class="row2"><div><label for="o_h">ส่วนสูง (ซม.)</label><input id="o_h" type="number" inputmode="decimal"></div><div><label for="o_w">น้ำหนักตอนนี้ (กก.)</label><input id="o_w" type="number" step="0.1" inputmode="decimal"></div></div>
     <p class="note warn" style="font-size:14px">แผนนี้สำหรับผู้ใหญ่อายุ 18 ปีขึ้นไป ถ้าตั้งครรภ์ ให้นมบุตร หรือมีโรคประจำตัว ควรปรึกษาแพทย์ก่อน</p></section>
   <section data-s="2" hidden><h2>เป้าหมาย</h2>
@@ -1165,7 +1165,7 @@ const xoSum=d=>xoDay(d).reduce((a,x)=>a+x.k,0);
 // ถ้าเลือกนับแคลอรี่ออกกำลังกายเป็นโควต้ากิน: นับให้แค่ครึ่งเดียว เผื่อค่าคลาดเคลื่อนของนาฬิกาและการประมาณ
 const xoBonus=d=>S.p&&S.p.eatBack?Math.round(xoSum(d)*0.5):0;
 let XMODE='a';
-function setExTab(t){S.exTab=t;save();$('ex').dataset.et=t;$('extab').querySelectorAll('[data-et]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.et===t))}
+function setExTab(t){S.exTab=t;save();$('ex').dataset.et=t;if(t==='own')setTimeout(()=>window.xoEnd&&xoEnd());$('extab').querySelectorAll('[data-et]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.et===t))}
 $('ex').dataset.et=S.exTab||'plan';setTimeout(()=>setExTab(S.exTab||'plan'));
 $('extab').addEventListener('click',e=>{const b=e.target.closest('[data-et]');if(b){setExTab(b.dataset.et);scrollTo({top:0,behavior:'smooth'})}});
 $('toown').onclick=e=>{e.preventDefault();setExTab('own');scrollTo({top:0,behavior:'smooth'})};
@@ -1174,11 +1174,15 @@ $('xolst').innerHTML=XO.map(([g,L])=>`<h4>${g}</h4>${L.map(a=>`<button type="but
 const lvl=m=>m<3?'เบา':m<=6?'ปานกลาง':'หนัก';
 function xoInfo(){const c=$('xoact').value,a=XOM[c];if(!a){$('xoinfo').textContent='เลือกกิจกรรมทางซ้ายก่อน';return}
   $('xoinfo').innerHTML=`<b>${a[2]}</b>${XOD[c]||''}<br>ประมาณ ${fmt(xoK(c,30))} kcal ต่อ 30 นาที<br><span class="lv">ความหนัก: ${lvl(a[1])}</span>`}
-$('xolst').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;$('xoact').value=b.dataset.c;$('xolst').querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-selected',x===b));xoInfo();xoPrev()});
+$('xolst').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;$('xoact').value=b.dataset.c;$('xolst').querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-selected',x===b));xoInfo();xoPrev();if(+$('xomin').value>0)xoGo()});
 const xoPrev=()=>{const m=+$('xomin').value,c=$('xoact').value;$('xoprev').textContent=XMODE==='a'&&c&&m>0&&m<=600?`เผาเพิ่มประมาณ ${fmt(xoK(c,m))} kcal`:''};
 $('xosrc').textContent=XO.flatMap(([,L])=>L).map(a=>`${a[2]} ${a[0]} = ${a[1]}`).join(', ');
 $('xomin').oninput=()=>{$('xomc').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.mn===$('xomin').value));xoPrev()};
-$('xomc').addEventListener('click',e=>{const c=e.target.closest('[data-mn]');if(!c)return;$('xomin').value=c.dataset.mn;$('xomin').oninput()});
+$('xomc').addEventListener('click',e=>{const c=e.target.closest('[data-mn]');if(!c)return;$('xomin').value=c.dataset.mn;$('xomin').oninput();xoGo()});
+function xoGo(){requestAnimationFrame(()=>{const b=$('xoadd'),r=b.getBoundingClientRect(),nav=$('bnav'),nh=nav&&getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().height:0,lim=innerHeight-nh-12;if(r.bottom>lim||r.top<0)scrollBy({top:r.bottom-lim,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})}
+$('xomin').addEventListener('change',()=>{if(+$('xomin').value>0)xoGo()});$('xokc').addEventListener('change',()=>{if(+$('xokc').value>0)xoGo()});
+['xomin','xokc','xowm'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();xoGo()}}));
+(()=>{const l=$('xolst'),w=l.parentNode,f=()=>{if(l.clientHeight)w.classList.toggle('end',l.scrollTop+l.clientHeight>=l.scrollHeight-4)};l.addEventListener('scroll',f,{passive:true});addEventListener('resize',f);setTimeout(f);window.xoEnd=f})();
 $('xomode').addEventListener('click',e=>{const b=e.target.closest('[data-xm]');if(!b)return;XMODE=b.dataset.xm;$('xomode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('xoa').hidden=XMODE!=='a';$('xow').hidden=XMODE!=='w';xoPrev()});
 $('xod').onchange=()=>renderXO();
 const xoD=()=>dayStr(+$('xod').value||0);
@@ -1414,6 +1418,7 @@ $('o_back').onclick=()=>{if(OS>1){const st=obSteps();OS=st[Math.max(0,st.indexOf
 $('o_mode').addEventListener('click',e=>{const b=e.target.closest('[data-om]');if(b){OM=b.dataset.om;obShow()}});
 $('o_soft').addEventListener('change',()=>{$('o_soft').dataset.t=1});
 $('o_next').onclick=()=>{
+  if(OS===1&&!$('o_sex').value){$('o_err').textContent='เลือกเพศก่อนครับ (ใช้คำนวณแคลอรี่ ชาย/หญิงต่างกันประมาณ 160–200 kcal ต่อวัน)';$('o_sex').focus();return}
   if(OS===1){const bad=['o_age','o_h','o_w'].filter((i,j)=>!inR($(i).value,[LIM.age,LIM.h,LIM.w][j]));if(bad.length){$('o_err').textContent=+$('o_age').value>0&&+$('o_age').value<18?'อายุต่ำกว่า 18 ปี ควรให้แพทย์หรือนักกำหนดอาหารวางแผนให้ครับ':'กรอกอายุ (18–100) ส่วนสูง (120–230 ซม.) และน้ำหนัก (30–300 กก.) ให้ครบ';return}}
   if(OS===2&&OM==='lose'){if(!inR($('o_goal').value,LIM.goal)||!inR($('o_days').value,LIM.days)){$('o_err').textContent='กรอกน้ำหนักเป้าหมาย และจำนวนวัน (7–1,095 วัน)';return}const sd=+($('o_hint').dataset.d||0);if(sd&&+$('o_days').value<sd&&!$('ob').dataset.warned){$('ob').dataset.warned=1;$('o_err').textContent='จำนวนวันน้อยเกินไปสำหรับการลดอย่างปลอดภัย ปรับเป็น '+sd+' วันให้แล้ว (กด "ถัดไป" อีกครั้งถ้าจะใช้ค่านี้)';$('o_days').value=sd;return}}
   if(OS===1&&!$('o_soft').dataset.t){const bmi=+$('o_w').value/((+$('o_h').value/100)**2);$('o_soft').checked=bmi>=30||+$('o_age').value>=60}
@@ -1449,7 +1454,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()
 $('eatback').checked=!!S.p.eatBack;
 for(const k of [...PF,'lvl','dpw','min','soft','prog','eatback'])$(k).addEventListener('input',renderAll);
 $('soft').checked=!!S.ex.soft;$('prog').checked=S.ex.prog!==false;
-function go(v){document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));
+function go(v){if(v==='ex')setTimeout(()=>window.xoEnd&&xoEnd(),50);document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));
   document.querySelectorAll('#bnav [data-v]').forEach(x=>x.setAttribute('aria-current',x.dataset.v===v?'page':'false'));
   const inMore=['menu','cook','lib','src'].includes(v);$('bmore').setAttribute('aria-current',inMore?'page':'false');$('sheet').hidden=true;
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));
