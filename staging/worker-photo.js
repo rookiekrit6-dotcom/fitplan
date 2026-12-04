@@ -1,0 +1,101 @@
+// ฟิตเอง ลดเอง — ตัวกลางวิเคราะห์รูปอาหาร (Cloudflare Worker + Workers AI แบบฟรี)
+// ไม่มีคีย์ลับในโค้ดนี้ ใช้ binding ชื่อ AI ของ Cloudflare เอง
+// ไม่เก็บรูป ไม่บันทึกอะไรไว้ รับรูป -> ถาม AI -> ส่งคำตอบกลับ แล้วทิ้ง
+
+const ORIGINS = ['https://fit.thaimapgame.com'];
+const MODELS = {
+  glm: '@cf/zai-org/glm-5.3-flash',
+  gemma: '@cf/google/gemma-4-26b-a4b-it',
+  scout: '@cf/meta/llama-4-scout-17b-16e-instruct',
+  qwen: '@cf/qwen/qwen3.8-27b',
+};
+const DEFAULT_MODEL = 'gemma';
+const PER_IP_PER_DAY = 15;
+const MAX_BODY = 450 * 1024;
+
+const cors = (origin) => ({
+  'Access-Control-Allow-Origin': origin,
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Max-Age': '86400',
+  'Vary': 'Origin',
+});
+const json = (obj, status, origin) =>
+  new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(origin) } });
+
+async function countIp(request) {
+  // นับต่อ IP ต่อวัน ด้วย Cache API (ไม่ต้องตั้งค่าเพิ่ม) นับแยกตามศูนย์ข้อมูล จึงเป็นค่าประมาณ
+  const ip = request.headers.get('CF-Connecting-IP') || 'x';
+  const day = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+  const key = new Request(`https://count.local/${day}/${encodeURIComponent(ip)}`);
+  const cache = caches.default;
+  const hit = await cache.match(key);
+  const n = hit ? +(await hit.text()) : 0;
+  return { n, save: (v) => cache.put(key, new Response(String(v), { headers: { 'Cache-Control': 'max-age=90000' } })) };
+}
+
+function buildPrompt(names) {
+  const list = names.map((n, i) => `${i}: ${n}`).join('\n');
+  return `คุณคือผู้ช่วยดูรูปอาหารไทย ดูรูปแล้วบอกว่ามีเมนูอะไรบ้าง โดยเลือกจากรายการด้านล่างเท่านั้น
+กติกา:
+- ตอบเป็น JSON เท่านั้น รูปแบบ {"food":true|false,"packaged":true|false,"items":[{"i":เลขในรายการ,"q":จำนวนจานหรือหน่วยตามรายการ (0.5, 1, 1.5, 2, 3),"c":ความมั่นใจ 0-1}],"other":["ชื่ออาหารที่เห็นแต่ไม่มีในรายการ"]}
+- food=false ถ้ารูปไม่ใช่อาหาร packaged=true ถ้าเป็นของในห่อ ขวด กล่อง ที่มีฉลาก
+- เลือกเมนูที่ตรงที่สุด ถ้าไม่แน่ใจให้ใส่ c ต่ำ ถ้าไม่มีในรายการจริงๆ ให้ใส่ใน other ห้ามเดาเลขที่ไม่ตรง
+- q คือจำนวนเทียบกับหน่วยในรายการ เช่น ข้าวสวย 1 ทัพพี เห็นข้าวประมาณ 2 ทัพพี q=2
+- ไม่ต้องบอกแคลอรี่ ห้ามมีข้อความอื่นนอก JSON
+รายการ:
+${list}`;
+}
+
+function parseOut(r) {
+  let t = r && (r.response ?? r.result?.response ?? r.choices?.[0]?.message?.content ?? '');
+  if (typeof t === 'object') return t;
+  t = String(t);
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a < 0 || b < a) return null;
+  try { return JSON.parse(t.slice(a, b + 1)); } catch { return null; }
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get('Origin') || '';
+    const okOrigin = ORIGINS.includes(origin) ? origin : ORIGINS[0];
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(okOrigin) });
+    if (request.method !== 'POST') return json({ error: 'method' }, 405, okOrigin);
+    if (!ORIGINS.includes(origin)) return json({ error: 'origin' }, 403, okOrigin);
+    const len = +(request.headers.get('Content-Length') || 0);
+    if (len > MAX_BODY) return json({ error: 'too_big' }, 413, origin);
+
+    let body;
+    try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400, origin); }
+    const img = String(body.image || '');
+    const names = Array.isArray(body.names) ? body.names.slice(0, 700).map((x) => String(x).slice(0, 60)) : [];
+    if (!/^data:image\/(jpeg|webp|png);base64,/.test(img) || img.length > MAX_BODY) return json({ error: 'bad_image' }, 400, origin);
+    if (!names.length) return json({ error: 'no_names' }, 400, origin);
+
+    const c = await countIp(request);
+    if (c.n >= PER_IP_PER_DAY) return json({ error: 'limit', limit: PER_IP_PER_DAY }, 429, origin);
+
+    const model = MODELS[body.model] || MODELS[DEFAULT_MODEL];
+    const messages = [{ role: 'user', content: [
+      { type: 'text', text: buildPrompt(names) },
+      { type: 'image_url', image_url: { url: img } },
+    ] }];
+    let out;
+    try {
+      const r = await env.AI.run(model, { messages, max_tokens: 400, temperature: 0.1 });
+      out = parseOut(r);
+    } catch (e) {
+      const m = String(e && e.message || e);
+      const quota = /neuron|quota|limit|4006|capacity/i.test(m);
+      return json({ error: quota ? 'quota' : 'ai', detail: m.slice(0, 200) }, quota ? 429 : 502, origin);
+    }
+    await c.save(c.n + 1);
+    if (!out) return json({ error: 'parse' }, 502, origin);
+    const items = (Array.isArray(out.items) ? out.items : [])
+      .map((x) => ({ i: Math.round(+x.i), q: Math.min(5, Math.max(0.5, Math.round((+x.q || 1) * 2) / 2)), c: Math.min(1, Math.max(0, +x.c || 0)) }))
+      .filter((x) => Number.isInteger(x.i) && x.i >= 0 && x.i < names.length)
+      .slice(0, 8);
+    return json({ food: out.food !== false, packaged: !!out.packaged, items, other: (out.other || []).slice(0, 5).map(String), left: PER_IP_PER_DAY - c.n - 1, model }, 200, origin);
+  },
+};

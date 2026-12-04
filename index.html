@@ -311,7 +311,7 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
 #sheet:not([hidden]){background:#1d160e!important;border-color:#d4a64088!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.6),0 -6px 30px #000a!important}
 #eaten .ecombo{flex:none;display:block}#eaten .ecombo .pics{gap:4px;display:flex}#eaten .it .l{min-width:0}#eaten .it .l>div{min-width:0;overflow-wrap:anywhere}#eaten .ecombo .pics .fi{width:44px;height:44px;max-width:none;flex:none;border-radius:10px}
 .fqrow{display:flex;gap:8px}.fqrow input{flex:1;min-width:0}.fqrow .btn{flex:none;white-space:nowrap}
-#bc .bcbox{width:min(520px,94vw);max-height:92vh;overflow:auto;background:#1d160e;border:1px solid #d4a64088;border-radius:20px;padding:18px}
+#fph .bcbox{width:min(520px,94vw);max-height:92vh;overflow:auto;background:#1d160e;border:1px solid #d4a64088;border-radius:20px;padding:18px}.phl{margin:6px 0 12px;padding-left:20px;line-height:1.6;font-size:14px}#phimg{width:100%;max-height:180px;object-fit:cover;border-radius:14px;margin:6px 0}.phr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.phr .fi{flex:none}.phr .phn{flex:1;min-width:0}.phr .phn small{display:block;color:var(--mut)}.phr select{width:auto;min-height:40px;padding:6px 8px}.phr .phdel{min-height:40px;padding:6px 12px}.fqrow .btn{flex:none;padding:10px 12px}.phlow{white-space:nowrap;display:inline-block;font-size:12px;color:var(--y,#e8c46a);border:1px solid currentColor;border-radius:99px;padding:0 6px;margin-left:6px}.phtot{margin-top:8px;font-weight:600}#bc .bcbox{width:min(520px,94vw);max-height:92vh;overflow:auto;background:#1d160e;border:1px solid #d4a64088;border-radius:20px;padding:18px}
 #bccam{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;margin:8px 0}#bccam[hidden]{display:none}#bcv{width:100%;height:100%;object-fit:cover}
 .bcline{position:absolute;left:10%;right:10%;top:50%;height:2px;background:#ff5a4a;box-shadow:0 0 12px #ff5a4a}
 #bcres .card{margin-top:12px;padding:14px}#bcres label{margin-top:8px}
@@ -412,7 +412,7 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
     <div class="card">
       <h2>แตะเพื่อเพิ่ม</h2>
       <label for="fd">วันที่</label><input id="fd" type="date">
-      <label for="fq">ค้นหาเมนู</label><div class="fqrow"><input id="fq" placeholder="เช่น กะเพรา ก๋วยเตี๋ยว นม"><button type="button" class="btn ghost" id="bcopen" aria-label="สแกนบาร์โค้ดของในห่อ">▥ สแกน</button></div>
+      <label for="fq">ค้นหาเมนู</label><div class="fqrow"><input id="fq" placeholder="เช่น กะเพรา ก๋วยเตี๋ยว นม"><button type="button" class="btn ghost" id="bcopen" aria-label="สแกนบาร์โค้ดของในห่อ">▥ สแกน</button><button type="button" class="btn ghost" id="phopen" aria-label="ถ่ายรูปอาหารให้ AI ช่วยดู">📷 รูป</button></div><input type="file" id="phfile" accept="image/*" hidden>
       <div class="card wy" id="wsetup" hidden><b>ตั้งค่าเวย์โปรตีน (ทำครั้งเดียว)</b><p class="mut">ดูแคลอรี่ต่อ 1 สกู๊ปจากฉลากหลังกระปุก แต่ละยี่ห้อไม่เท่ากัน</p><div class="row2"><div><label for="wk">แคลอรี่ต่อ 1 สกู๊ป</label><input id="wk" type="number" inputmode="numeric" placeholder="เช่น 120"></div><div><label for="wm">ชงกับ</label><select id="wm"><option value="">น้ำเปล่า (0 kcal)</option><option value="นมขาดมันเนย">นมขาดมันเนย 240 มล.</option><option value="นมพร่องมันเนย">นมพร่องมันเนย 240 มล.</option><option value="นมจืดไขมันเต็ม">นมจืดไขมันเต็ม 240 มล.</option></select></div></div><div class="tmbtn" style="justify-content:flex-start;gap:8px;margin-top:10px"><button class="btn sm" id="wsave">บันทึก</button><button class="btn sm ghost" id="wcancel">ยกเลิก</button></div><p class="mut" id="wmsg"></p></div>
       <div class="chips" id="fcat" role="group" aria-label="หมวดอาหาร"></div>
       <div class="fgrid" id="flist" style="margin-top:8px"></div>
@@ -438,6 +438,12 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
   <div class="fqrow"><input id="bcn" inputmode="numeric" placeholder="เลขบาร์โค้ด เช่น 8850999..." aria-label="เลขบาร์โค้ด"><button type="button" class="btn" id="bcgo">ค้นหา</button></div>
   <div id="bcres"></div>
   <div class="tmbtn" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn ghost" id="bcx">ปิด</button></div>
+</div></div>
+<div id="fph" class="tm" role="dialog" aria-label="ถ่ายรูปอาหาร" hidden><div class="bcbox">
+  <h2>📷 ถ่ายรูปอาหาร</h2>
+  <div id="phok" hidden><p>AI จะดูรูปแล้วบอกว่าเป็นเมนูอะไร จากรายการอาหารในเว็บ</p><ul class="phl"><li>รูปถูกส่งไปให้ AI ของ Cloudflare วิเคราะห์ แล้วทิ้งทันที เว็บไม่เก็บรูป</li><li>แคลอรี่ใช้ค่าจากฐานข้อมูลของเว็บ ไม่ใช่ตัวเลขที่ AI เดา</li><li>AI ดูปริมาณได้ไม่แม่น เช็กจำนวนก่อนกดบันทึกเสมอ</li><li>ใช้ได้วันละ 15 รูปต่อเครื่อง</li></ul><div class="tmbtn" style="justify-content:flex-end"><button type="button" class="btn ghost" id="phno">ไม่ใช้</button><button type="button" class="btn" id="phyes">ตกลง เลือกรูป</button></div></div>
+  <div id="phbody"><img id="phimg" alt="รูปอาหารที่เลือก" hidden><p class="mut" id="phst"></p><div id="phres"></div></div>
+  <div class="tmbtn" style="justify-content:space-between;margin-top:12px"><button type="button" class="btn ghost" id="phx">ปิด</button><span><button type="button" class="btn ghost" id="phagain" hidden>รูปใหม่</button> <button type="button" class="btn" id="phsave" hidden>บันทึกทั้งหมด</button></span></div>
 </div></div>
 <div id="toast" role="status" aria-live="polite" hidden><span id="tmsg"></span><button type="button" id="tundo">เลิกทำ</button></div>
 </section>
@@ -559,6 +565,9 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
   <li>โปรตีนขั้นต่ำ 0.8 ก. ต่อน้ำหนักตัว 1 กก. ต่อวัน คือค่าแนะนำสำหรับผู้ใหญ่ทั่วไป (RDA) ช่วงลดน้ำหนักและออกกำลังกายอาจต้องการมากกว่านี้ ผู้ป่วยโรคไตต้องให้แพทย์กำหนด</li>
   <li>น้ำดื่ม ตาม <b>EFSA (European Food Safety Authority) 2010</b>: ผู้ใหญ่ควรได้น้ำจากเครื่องดื่มวันละ 2.0 ลิตร (ชาย) และ 1.6 ลิตร (หญิง) หรือ 80% ของน้ำทั้งหมดต่อวัน ส่วนที่เหลือได้จากอาหาร <a href="https://www.efsa.europa.eu/en/efsajournal/pub/1459">อ่านเพิ่ม</a></li>
   <li>รอบเอวต่อส่วนสูง ตาม <b>NICE สหราชอาณาจักร (NG246)</b>: ควรรักษารอบเอวให้น้อยกว่าครึ่งหนึ่งของส่วนสูง (ต่ำกว่า 0.5) ใช้กับผู้ใหญ่ที่ BMI ต่ำกว่า 35 <a href="https://www.nice.org.uk/guidance/NG246/chapter/identifying-and-assessing-overweight-obesity-and-central-adiposity">อ่านเพิ่ม</a></li></ul>
+  <h3>ถ่ายรูปอาหาร</h3><ul>
+  <li>AI (Workers AI ของ Cloudflare) ทำหน้าที่แค่บอกว่ารูปเป็นเมนูไหนในรายการของเว็บ แคลอรี่ใช้ค่าจากฐานข้อมูลของเว็บเสมอ เพราะงานวิจัยพบว่า AI แยกชนิดอาหารจากรูปได้ดี (GPT-4 ระบุชนิดอาหารถูก 93% จากรูป 114 รูป, O'Hara และคณะ, Nutrients 2025) แต่ประเมินแคลอรี่เองคลาดเฉลี่ยราว 36–37% (Fridolfsson และคณะ, Current Developments in Nutrition 2025) <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12513282/">อ่านเพิ่ม</a> · รูปถูกส่งไปวิเคราะห์แล้วทิ้ง เว็บไม่เก็บรูป</li>
+  </ul>
   <h3>แพ้อาหาร</h3><ul>
   <li>ป้าย "มักมี" อ้างอิงจากสูตรทั่วไปของแต่ละเมนู เช่น อาหารไทยคาวเกือบทุกอย่างมีน้ำปลา ผัดส่วนใหญ่มีซอสหอยนางรม ซีอิ๊วมีทั้งถั่วเหลืองและแป้งสาลี เว็บนี้ตัดเมนูแบบเผื่อไว้ก่อน แต่ <b>ไม่สามารถรับประกันได้ 100%</b> ถ้าแพ้รุนแรงต้องถามร้านทุกครั้ง</li></ul>
   <h3>ใครไม่ควรใช้แผนนี้เอง</h3>
@@ -608,7 +617,7 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
   <button data-v="src" data-i="check">แหล่งอ้างอิง</button>
   <button id="sheetinst" data-i="down" hidden>ติดตั้งเป็นแอป</button>
 </div>
-<footer>ตัวเลขทั้งหมดเป็นค่าประมาณจากแหล่งทางการ ดูรายละเอียดในแท็บแหล่งอ้างอิง ไม่ใช่คำแนะนำทางการแพทย์ หากมีโรคประจำตัว ตั้งครรภ์ หรือเจ็บขณะออกกำลังกาย ควรปรึกษาแพทย์ ข้อมูลเก็บในเครื่องของคุณเท่านั้น</footer>
+<footer>ตัวเลขทั้งหมดเป็นค่าประมาณจากแหล่งทางการ ดูรายละเอียดในแท็บแหล่งอ้างอิง ไม่ใช่คำแนะนำทางการแพทย์ หากมีโรคประจำตัว ตั้งครรภ์ หรือเจ็บขณะออกกำลังกาย ควรปรึกษาแพทย์ ข้อมูลเก็บในเครื่องของคุณเท่านั้น (ยกเว้นรูปอาหารที่คุณเลือกส่งให้ AI ดู ซึ่งไม่ถูกเก็บไว้)</footer>
 
 <script>
 {
@@ -1596,6 +1605,38 @@ async function bcLook(code){code=String(code).replace(/\D/g,'');if(code.length<8
     bcForm(code,nm,k,u,k?'เจอใน Open Food Facts ข้อมูลมาจากผู้ใช้ทั่วโลก <b>เทียบกับฉลากจริงก่อน</b> ถ้าไม่ตรงแก้ตัวเลขได้':'เจอสินค้า แต่ไม่มีแคลอรี่ ใส่ตัวเลขจากฉลากได้เลย');
   }catch(e){bcForm(code,'',0,'1 ห่อ','ยังไม่มีสินค้านี้ในฐานข้อมูล (หรือเน็ตหลุด) ใส่ชื่อและแคลอรี่จากฉลากครั้งเดียว ครั้งหน้าสแกนเจอเลย')}}
 $('bcopen').onclick=bcOpen;$('bcx').onclick=bcClose;
+// ---------- ถ่ายรูปอาหาร (AI บอกชื่อเมนู แคลอรี่จากฐานข้อมูลเว็บ) ----------
+const PH_API='https://fitplan-photo.rookiekrit6.workers.dev/';let PHI=[];
+const phNames=()=>FD.map(f=>`${f[0]} (${f[2]})`);
+const phShow=()=>{$('fph').hidden=false;$('phok').hidden=!!S.phOk;$('phbody').hidden=!S.phOk;$('phsave').hidden=true;$('phagain').hidden=true};
+$('phopen').onclick=()=>{phShow();if(S.phOk)$('phfile').click()};
+$('phyes').onclick=()=>{S.phOk=1;save();$('phok').hidden=true;$('phbody').hidden=false;$('phst').textContent='เลือกหรือถ่ายรูปอาหาร';$('phfile').click()};
+$('phno').onclick=$('phx').onclick=()=>{$('fph').hidden=true;$('phfile').value=''};
+$('phagain').onclick=()=>$('phfile').click();
+function phShrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=768,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>420000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
+const PHERR={limit:'วันนี้ใช้ครบ 15 รูปแล้ว พรุ่งนี้ใช้ได้ใหม่ ตอนนี้เลือกอาหารเองได้เลย',quota:'ระบบ AI ฟรีวันนี้เต็มแล้ว ลองใหม่พรุ่งนี้ ตอนนี้เลือกอาหารเองได้เลย',net:'ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง หรือเลือกอาหารเอง',img:'เปิดรูปนี้ไม่ได้ ลองรูปอื่น',x:'AI ตอบไม่ได้ ลองถ่ายใหม่ให้เห็นอาหารชัด ๆ หรือเลือกอาหารเอง'};
+$('phfile').onchange=async()=>{const f=$('phfile').files[0];if(!f)return;$('phres').innerHTML='';$('phsave').hidden=true;$('phagain').hidden=true;$('phst').textContent='กำลังย่อรูป…';
+  let d;try{d=await phShrink(f)}catch(e){$('phst').textContent=PHERR.img;$('phagain').hidden=false;return}
+  $('phimg').src=d;$('phimg').hidden=false;$('phst').textContent='AI กำลังดูรูป… (ประมาณ 5–15 วินาที)';
+  let r,j;try{r=await fetch(PH_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:d,names:phNames()})});j=await r.json()}catch(e){$('phst').textContent=PHERR.net;$('phagain').hidden=false;return}
+  $('phagain').hidden=false;$('phfile').value='';
+  if(!r.ok||j.error){$('phst').textContent=PHERR[j&&j.error]||PHERR.x;return}
+  if(!j.food){$('phst').textContent='ไม่เห็นอาหารในรูปนี้ ลองถ่ายใหม่ให้เห็นจานชัด ๆ';return}
+  PHI=j.items.map(x=>({f:FD[x.i],q:x.q,c:x.c})).filter(x=>x.f);phRender(j)};
+function phRender(j){j=j||{};const t=$('fd').value||today();
+  $('phst').innerHTML=PHI.length?`เจอ ${PHI.length} อย่าง เช็กชื่อกับจำนวน แล้วกดบันทึก${j.left!=null?` <span class="mut">(วันนี้เหลือ ${j.left} รูป)</span>`:''}`:'AI ไม่แน่ใจว่าเป็นเมนูไหนในรายการ ลองค้นหาเองด้านล่าง';
+  const qs=[0.5,1,1.5,2,2.5,3];
+  $('phres').innerHTML=PHI.map((x,i)=>`<div class="phr">${fic(x.f[3],x.f[0])}<div class="phn">${esc(x.f[0])}${x.c<.5?'<span class="phlow">ตรวจอีกที</span>':''}<small>${fmt(x.f[1])} kcal / ${esc(x.f[2])} · รวม ${fmt(x.f[1]*x.q)} kcal</small></div><select data-pq="${i}" aria-label="จำนวน">${qs.map(q=>`<option value="${q}"${q===x.q?' selected':''}>× ${q}</option>`).join('')}</select><button type="button" class="btn sm ghost phdel" data-pd="${i}" aria-label="ลบ ${esc(x.f[0])}">✕</button></div>`).join('')
+   +(PHI.length?`<p class="phtot">รวม ${fmt(PHI.reduce((a,x)=>a+x.f[1]*x.q,0))} kcal</p>`:'')
+   +(j.packaged?`<p class="mut">ถ้าเป็นของในห่อ สแกนบาร์โค้ดจะแม่นกว่า <button type="button" class="btn sm ghost" id="phbc">▥ สแกน</button></p>`:'')
+   +((j.other||[]).length?`<p class="mut">เห็นแต่ไม่มีในรายการ: ${j.other.map(o=>`<button type="button" class="btn sm ghost" data-po="${esc(o)}">ค้นหา "${esc(o)}"</button>`).join(' ')}</p>`:'');
+  $('phsave').hidden=!PHI.length;PHJ=j}
+let PHJ={};
+$('phres').addEventListener('change',e=>{const i=e.target.dataset.pq;if(i==null)return;PHI[+i].q=+e.target.value;phRender(PHJ)});
+$('phres').addEventListener('click',e=>{const d=e.target.closest('[data-pd]');if(d){PHI.splice(+d.dataset.pd,1);phRender(PHJ);return}
+  const o=e.target.closest('[data-po]');if(o){$('fph').hidden=true;$('fq').value=o.dataset.po;$('fq').dispatchEvent(new Event('input'));$('fq').scrollIntoView({block:'center'});return}
+  if(e.target.id==='phbc'){$('fph').hidden=true;bcOpen()}});
+$('phsave').onclick=()=>{if(!PHI.length)return;const d=$('fd').value||today(),L=S.foods[d]||(S.foods[d]=[]);let k=0;PHI.forEach(x=>{L.push({n:x.f[0],k:x.f[1],q:x.q,c:x.f[3]});k+=x.f[1]*x.q});save();renderEaten();added(d,PHI.length,PHI.length>1?`${PHI.length} อย่างจากรูป`:PHI[0].f[0],k);PHI=[];$('fph').hidden=true};
 $('bcgo').onclick=()=>{bcStop();$('bccam').hidden=true;bcLook($('bcn').value)};
 $('bcn').addEventListener('keydown',e=>{if(e.key==='Enter')$('bcgo').click()});
 $('bcres').addEventListener('click',e=>{if(e.target.id!=='bcadd')return;const code=e.target.dataset.code,n=$('bcnm').value.trim(),k=Math.round(+$('bck').value),u=$('bcu').value.trim()||'1 ห่อ';
