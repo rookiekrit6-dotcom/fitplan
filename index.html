@@ -1617,7 +1617,7 @@ function phMatch(j){const items=[],other=[];const add=(i,q,c,seen)=>{const ex=it
   (j.items||[]).forEach(x=>{const f=FD[x.i];if(!f)return;const sn=x.seen||'';const a=phNorm(sn),own=a?phLcs(a,phNorm(f[0]))/a.length:1;
     if(!a||own>=.6||phSim(sn,f[0])>=.5){add(x.i,x.q,x.c,sn);return}
     const [bi,bs]=phBest(sn);if(bi>=0&&bs>=.28)add(bi,x.q,Math.min(x.c,bs>=.5?.6:.45),sn);else other.push(sn)});
-  (j.other||[]).forEach(o=>{const [bi,bs]=phBest(o);if(bi>=0&&bs>=.5)add(bi,1,.6,o);else if(bi>=0&&bs>=.28)add(bi,1,.4,o);else if(o&&!other.includes(o))other.push(o)});
+  (j.other||[]).forEach(o=>{const [bi,bs]=phBest(o);if(bi>=0&&bs>=.8)add(bi,1,.6,o);else if(o&&!other.includes(o))other.push(o)});
   const rice=items.find(x=>x.f[0]==='ข้าวสวย'),dish=items.some(x=>x.f[0]!=='ข้าวสวย'&&/^ข้าว/.test(x.f[0]));if(rice&&dish){rice.c=Math.min(rice.c,.3);rice.dup=1}
   return {items,other:other.slice(0,5)}}
 const phShow=()=>{$('fph').hidden=false;$('phok').hidden=!!S.phOk;$('phbody').hidden=!S.phOk;$('phsave').hidden=true;$('phagain').hidden=true};
