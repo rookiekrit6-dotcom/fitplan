@@ -203,7 +203,7 @@ details.info{display:inline-block}details.info>summary{font-size:14px}details.in
 .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .ring .rv{text-align:center}.ring .rv b{display:block;font:700 34px/1 Prompt,sans-serif;color:var(--gold)}.ring .rv span{font-size:13px;color:var(--mut)}
 /* วันอื่นแบบพับ */
-@media(max-width:820px){#plan .grid>div:last-child{order:-1}}
+@media(max-width:820px){#plan .grid>div:last-child{order:-1}.psum{list-style:none;cursor:pointer}.psum::-webkit-details-marker{display:none}.psum h2{margin:0}.pset .pshint{display:none}@media(max-width:820px){.pset:not([open]) .pshint{display:block;margin-top:4px}.pset:not([open]) .psum h2:after{content:" ▾";color:var(--gold);font-size:.8em}}.pset[open] .psum{margin-bottom:6px}}
 details.day>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center;font:600 17px Prompt,sans-serif;min-height:40px}
 details.day>summary::-webkit-details-marker{display:none}
 details.day[open]>summary{margin-bottom:6px}
@@ -345,8 +345,8 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
 <div id="nudge"></div>
 <section class="view on" id="plan">
   <div class="grid">
-    <div class="card">
-      <h2>ข้อมูลของคุณ</h2>
+    <details class="card pset" id="pset" open>
+      <summary class="psum"><h2>ข้อมูลของคุณ</h2><span class="mut pshint">⚙ แก้ส่วนสูง น้ำหนัก เป้าหมาย แพ้อาหาร</span></summary>
       <label for="mode">เป้าหมาย</label><select id="mode"><option value="lose">ลดน้ำหนัก</option><option value="ex">ออกกำลังกายอย่างเดียว (ไม่นับแคลอรี่)</option><option value="fit">รักษาน้ำหนัก ฟิตขึ้น</option></select>
       <div class="row2"><div><label for="sex">เพศ</label><select id="sex"><option value="m">ชาย</option><option value="f">หญิง</option></select></div>
       <div><label for="age">อายุ (ปี)</label><input id="age" type="number" inputmode="numeric" value="30"></div></div>
@@ -357,11 +357,11 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
       <label for="act">ชีวิตประจำวัน (ไม่นับออกกำลังกาย)</label>
       <select id="act"><option value="1.2">นั่งทำงานเป็นหลัก (×1.2)</option><option value="1.375">ยืน/เดินบ่อย (×1.375)</option><option value="1.55">งานใช้แรงทั้งวัน (×1.55)</option></select>
       <label for="start">เริ่มวันที่</label><input id="start" type="date">
-      <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;margin-top:14px"><input type="checkbox" id="eatback" style="width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--c)"> นับแคลอรี่ที่เผาจากออกกำลังกายเพิ่มในโควต้ากิน (ปิดไว้ปลอดภัยกว่า เพราะคนส่วนใหญ่ประเมินการเผาผลาญเกินจริง)</label>
-      <label>แพ้อาหาร (เมนูแนะนำจะไม่สุ่มเมนูที่มักมีสิ่งนี้)</label><div class="chips" id="alg"></div>
-      <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin-top:12px"><input type="checkbox" id="msg" style="width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--c)"> เลี่ยงผงชูรส (เว็บจะบอกให้สั่งร้านไม่ใส่ และเตือนให้ดูฉลาก)</label>
+      <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;margin-top:14px"><input type="checkbox" id="eatback" style="width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--c)"> นับแคลอรี่ออกกำลังกายเพิ่มในโควต้ากิน</label><details class="info"><summary>ⓘ ทำไมแนะนำให้ปิด</summary><p class="mut">คนส่วนใหญ่และนาฬิกาประเมินการเผาผลาญเกินจริง ถ้าเปิด เว็บจะนับให้แค่ครึ่งเดียวของที่บันทึกเอง</p></details>
+      <label>แพ้อาหาร (ตัดออกจากเมนูแนะนำ)</label><div class="chips" id="alg"></div>
+      <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin-top:12px"><input type="checkbox" id="msg" style="width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--c)"> เลี่ยงผงชูรส</label><details class="info"><summary>ⓘ เว็บช่วยอะไร</summary><p class="mut">บอกให้สั่งร้านว่า "ไม่ใส่ผงชูรส" และเตือนให้ดูฉลาก (INS 621) ในของซื้อ</p></details>
       <button class="btn sm ghost" id="reob" style="margin-top:14px">เปิดตัวช่วยตั้งค่าใหม่</button>
-    </div>
+    </details>
     <div>
       <div class="hero" id="phero"></div>
       <div class="card tdo" id="tdo"></div>
@@ -493,7 +493,7 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
   </div>
   <div class="days" id="mday"></div>
   <h2 style="margin-top:30px">แพลน 7 วัน</h2>
-  <p class="mut">เมนูวันนี้ในหน้าอาหารมาจากแพลนนี้ แตะชื่อมื้อเพื่อสุ่มมื้อนั้นใหม่ · อยากให้ลิสต์ซื้อของใช้ได้ทั้งหมด เลือกสไตล์ "ทำกินเอง"</p>
+  <p class="mut">แตะ 🔄 เพื่อสุ่มมื้อใหม่ · ลิสต์ซื้อของครบสุดเมื่อเลือกสไตล์ "ทำกินเอง"</p>
   <div class="wk" id="wkp"></div>
   <div class="tmbtn" style="justify-content:flex-start;margin-top:10px"><button class="btn sm ghost" id="wknew">สุ่มทั้งสัปดาห์ใหม่</button></div>
   <div class="card" id="shop" style="margin-top:16px"></div>
@@ -522,7 +522,7 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
         <div class="row2" style="margin-top:12px"><div><label for="cname">ชื่อเมนู</label><input id="cname" placeholder="เช่น อกไก่ผัดกะเพราของฉัน"></div><div><label for="csv">แบ่งกินกี่ที่</label><input id="csv" type="number" value="1" min="1"></div></div>
         <div class="tmbtn" style="justify-content:flex-start"><button class="btn" id="csave">บันทึกเป็นเมนูของฉัน</button><button class="btn ghost" id="cclr">ล้างสูตร</button></div><p class="mut" id="cmsg"></p>
       </div>
-      <p class="mut">วัตถุดิบในรายการมีเฉพาะค่าที่ตรวจกับแหล่งแล้ว และผ่านการเช็กว่าโปรตีน ไขมัน และคาร์บรวมกันได้ใกล้กับพลังงานที่ระบุ ตอนนี้ยังมีไม่มาก จะทยอยเพิ่ม ของที่ยังไม่มีให้ใส่จากฉลากได้ เครื่องปรุงอย่างน้ำปลาหรือซีอิ๊วมีแคลอรี่น้อย แต่โซเดียมสูงมาก</p>
+      <details class="info"><summary>ⓘ เกี่ยวกับรายการวัตถุดิบ</summary><p class="mut">มีเฉพาะค่าที่ตรวจกับแหล่งแล้ว และเช็กว่าโปรตีน ไขมัน คาร์บรวมกันได้ใกล้กับพลังงานที่ระบุ ของที่ยังไม่มีให้ใส่จากฉลากได้</p></details><p class="mut">น้ำปลา ซีอิ๊ว แคลอรี่น้อยแต่โซเดียมสูงมาก</p>
     </div>
   </div>
 </section>
@@ -606,6 +606,7 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
   <button data-v="cook" data-i="fork">สูตรทำเอง</button>
   <button data-v="lib" data-i="book">คลังท่า</button>
   <button data-v="src" data-i="check">แหล่งอ้างอิง</button>
+  <button id="sheetinst" data-i="down" hidden>ติดตั้งเป็นแอป</button>
 </div>
 <footer>ตัวเลขทั้งหมดเป็นค่าประมาณจากแหล่งทางการ ดูรายละเอียดในแท็บแหล่งอ้างอิง ไม่ใช่คำแนะนำทางการแพทย์ หากมีโรคประจำตัว ตั้งครรภ์ หรือเจ็บขณะออกกำลังกาย ควรปรึกษาแพทย์ ข้อมูลเก็บในเครื่องของคุณเท่านั้น</footer>
 
@@ -795,7 +796,7 @@ function calc(){
   return {p,bmr,tdee,exAvg,exBurn,lose,days,el,def,maxDef,floor,eat,target,tiny,bmi,gbmi,R,perWeek:def*7/7700,endD};
 }
 function renderPlan(){
-  const c=calc();save();
+  const c=calc();save();if(BADIN.length&&$('pset'))$('pset').open=true;
   const safe=c.def<=c.maxDef&&c.eat>=c.floor;
   const tw0=c.el>=14&&c.lose>0?trendWk():null,projD=tw0!==null&&tw0>=0.1?Math.ceil(c.lose/tw0*7):null;
   const realDays=c.tiny?0:projD&&!safe?projD:Math.ceil(Math.max(c.lose*7700/c.maxDef, c.lose*7700/Math.max(1,c.tdee+c.exAvg-c.floor)));
@@ -868,10 +869,10 @@ function realEst(){
 }
 function realCard(){
   const r=realEst();S.real=r.real||S.real||0;
-  if(!r.real)return `<div class="card" style="margin-top:12px"><h3>${ui('flame')} ร่างกายคุณเผาผลาญจริงวันละเท่าไร</h3><p class="mut">เว็บจะคำนวณจากอาหารที่บันทึกและน้ำหนักที่ชั่งจริง ซึ่งแม่นกว่าสูตร ต้องการ: ${r.need}</p></div>`;
+  if(!r.real)return `<div class="card" style="margin-top:12px"><h3>${ui('flame')} ร่างกายคุณเผาผลาญจริงวันละเท่าไร</h3><p class="mut">ยังคำนวณไม่ได้ ต้อง${r.need}</p></div>`;
   const c=bmrNow();
   return `<div class="card" style="margin-top:12px"><h3>${ui('flame')} ร่างกายคุณเผาผลาญจริงประมาณ ${fmt(r.real)} kcal/วัน</h3>
-  <p class="mut">จาก ${r.n} วันที่บันทึกอาหาร (กินเฉลี่ย ${fmt(r.avg)} kcal) และแนวโน้มน้ำหนัก ${(r.sl*7>0?'+':'')+(r.sl*7).toFixed(2)} กก./สัปดาห์ · สูตรคำนวณได้ ${fmt(c)} kcal (ต่าง ${fmt(r.real-c)}) · ค่านี้แม่นเท่ากับที่บันทึกอาหารครบจริง</p>
+  <details class="info"><summary>ⓘ คิดจากอะไร</summary><p class="mut">จาก ${r.n} วันที่บันทึกอาหาร (กินเฉลี่ย ${fmt(r.avg)} kcal) และแนวโน้มน้ำหนัก ${(r.sl*7>0?'+':'')+(r.sl*7).toFixed(2)} กก./สัปดาห์ · สูตรคำนวณได้ ${fmt(c)} kcal (ต่าง ${fmt(r.real-c)}) · ค่านี้แม่นเท่ากับที่บันทึกอาหารครบจริง</p></details>
   <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="usereal" style="width:22px;min-height:22px;height:22px;accent-color:var(--c)" ${S.p.useReal?'checked':''}> ใช้ค่าเผาผลาญจริงนี้วางแผนแทนสูตร</label></div>`;
 }
 const bmrNow=()=>{const p=P();return (10*p.w+6.25*p.h-5*p.age+(p.sex==='m'?5:-161))*p.act+exKcalWeek()/7};
@@ -1086,7 +1087,7 @@ function renderMenu(){
   $('mstyle').value=MP.st||'';
   const t=mTarget(),F=fillFor(MP.p),tot=MP.p.reduce((a,i)=>a+(i>=0?ML[i][1]:0),0)+(F?F.k:0);
   renderWeek();
-  $('msum').textContent=`รวมทั้งวัน ${fmt(tot)} kcal จากเป้า ${fmt(t)} kcal${F?' (รวมของที่เติมให้ถึงเป้าแล้ว)':''}`+(tot<calc().floor-100?` · ⚠ ต่ำกว่าขั้นต่ำปลอดภัย ${fmt(calc().floor)} kcal`:'')+(tot>t+150?` · เกินเป้า ${fmt(tot-t)} kcal ลดข้าวลงมื้อละครึ่งทัพพี หรือกด 🔄 เปลี่ยนเมนู`:'');
+  $('msum').textContent=`รวมทั้งวัน ${fmt(tot)} kcal จากเป้า ${fmt(t)} kcal`+(tot<calc().floor-100?` · ⚠ ต่ำกว่าขั้นต่ำปลอดภัย ${fmt(calc().floor)} kcal`:'')+(tot>t+150?` · เกินเป้า ${fmt(tot-t)} kcal ลดข้าวลงมื้อละครึ่งทัพพี หรือกด 🔄 เปลี่ยนเมนู`:'');
   $('mday').innerHTML=SL.map(([k,n,r],j)=>{const m=ML[MP.p[j]];if(!m)return `<div class="card day slot"><h3>${n}</h3><p class="mut">ไม่มีเมนูที่ไม่มีสารที่คุณแพ้ในมื้อนี้ ลองเปลี่ยนสไตล์ หรือเพิ่มเมนูเองในบันทึกอาหาร</p></div>`;return `<div class="card day slot"><h3>${n}<span class="mut">เป้า ~${fmt(t*r)} kcal</span></h3><div class="it"><div class="l">${ficM(m[2],m[0])}<div>${m[0]}<div class="k">${fmt(m[1])} kcal · ${m[6].split('').map(c=>SRC[c]).join(' + ')}</div>${m[5]?`<span class="tip">${m[5]}</span>`:''}${S.msg&&isOut(m)&&m[6]!=='O'?`<span class="tip">บอกร้าน: ไม่ใส่ผงชูรส</span>`:''}${m[6]==='O'?`<span class="tip">ค่าตามฉลาก${S.msg?' · ดูฉลาก: โมโนโซเดียมกลูตาเมต / INS 621':''}${S.allergy.length?' · ดูสารก่อภูมิแพ้บนฉลาก':''}</span>`:''}${S.msg&&ML[MP.p[j]][4].includes('cook')&&!isOut(m)?`<span class="tip">ปรุงด้วยน้ำปลา เกลือ หรือสมุนไพร แทนผงปรุงรส/ซุปก้อน</span>`:''}${m[7]?`<div class="k">มักมี: ${m[7].split(' ').map(k=>AN[k]).join(', ')}</div>`:''}</div></div></div><button class="btn sm ghost" data-sw="${j}">เปลี่ยนเมนูนี้</button></div>`}).join('')+(F?`<div class="card day slot"><h3>${F.meal?'มื้อเสริม + เติมให้ถึงเป้า':'เติมให้ถึงเป้า'}<span class="mut">${F.meal?'เช่น มื้อบ่ายหรือแบ่งใส่มื้ออื่น':'กินมื้อไหนก็ได้'}</span></h3><div class="it"><div class="l">${ficM(F.c,F.n)}<div>${F.n}<div class="k">${fmt(F.k)} kcal · ${F.meal?F.meal[6].split('').map(c=>SRC[c]).join(' + ')+' + ':''}${SRC.X}</div><span class="tip">เมนูหลักรวมแล้วยังไม่ถึงเป้า กินเพิ่มเพื่อไม่ให้น้อยเกินไป</span></div></div></div></div>`:'');
 }
 const drawAlg=()=>{$('alg').innerHTML=ALG.map(([k,n])=>`<button type="button" data-a="${k}" aria-pressed="${S.allergy.includes(k)}">${n}</button>`).join('');
@@ -1143,7 +1144,7 @@ function renderWater(){
   $('water').innerHTML=`<div class="wtop"><b>${fmt(ml)}</b><span>/ ${fmt(gml)} มล.${ml>=gml?' · ครบแล้ว 🎉':''}</span></div><div class="bar wbar"><i style="width:${pc*100}%"></i></div>
   <div class="wbtn">${WC.map(([n,sz,v,ic],i)=>`<button type="button" data-wa="${v}"><span class="wic ${ic}" style="--h:${ic==='glass'?26:i===1?34:44}px"></span><b>+ ${n}</b><small>${sz}</small></button>`).join('')}</div>
   <div class="wcust"><input id="wcv" type="number" inputmode="numeric" placeholder="ขนาดอื่น (มล.)" aria-label="ใส่ปริมาณน้ำเอง เป็นมิลลิลิตร"><button type="button" class="btn sm ghost" id="wcb">เพิ่ม</button>${L.length?`<button type="button" class="btn sm ghost" id="wun">ลบอันล่าสุด (${fmt(L[L.length-1])} มล.)</button>`:''}</div>`;
-  $('wsum').textContent=`เป้าตาม EFSA: ${$('sex').value==='f'?'หญิง 1.6':'ชาย 2.0'} ลิตรต่อวันจากเครื่องดื่ม อากาศร้อนหรือออกกำลังกายต้องดื่มเพิ่ม ผู้ป่วยโรคไตหรือหัวใจให้ทำตามแพทย์`;
+  $('wsum').innerHTML=`<details class="info"><summary>ⓘ เป้านี้มาจากไหน</summary><p class="mut">EFSA แนะนำน้ำจากเครื่องดื่ม ${$('sex').value==='f'?'หญิง 1.6':'ชาย 2.0'} ลิตรต่อวัน อากาศร้อนหรือออกกำลังกายต้องดื่มเพิ่ม</p></details><p class="mut" style="margin:4px 0 0">โรคไตหรือหัวใจ ให้ดื่มตามที่แพทย์กำหนด</p>`;
 }
 $('water').addEventListener('click',e=>{const d=$('fd').value||today(),L=wAdds(d);const b=e.target.closest('[data-wa]');
   if(b){L.push(+b.dataset.wa);b.animate&&b.animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:180})}
@@ -1180,7 +1181,8 @@ function xoInfo(){const c=$('xoact').value,a=XOM[c];if(!a){$('xoinfo').textConte
   $('xoinfo').innerHTML=`<b>${a[2]}</b>${XOD[c]||''}<br>ประมาณ ${fmt(xoK(c,30))} kcal ต่อ 30 นาที<br><span class="lv">ความหนัก: ${lvl(a[1])}</span>`}
 $('xolst').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;$('xoact').value=b.dataset.c;$('xolst').querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-selected',x===b));xoInfo();xoPrev();if(+$('xomin').value>0)xoGo()});
 function xoDone(it,d){const st=stats(),lose=(S.mode||'lose')==='lose',dpw=+$('dpw').value,exN=Array.from({length:7},(_,i)=>dayStr(i)).filter(st.ex).length,nm=it.c==='watch'?'จากนาฬิกา':XOM[it.c][2],cnt=st.ex(d),t=today(),dl=d===t?'วันนี้':d===dayStr(1)?'เมื่อวาน':'2 วันก่อน';
-  $('xook').innerHTML=`<b>✓ บันทึกแล้ว (${dl}): ${esc(nm)}${it.m?' '+it.m+' นาที':''} ≈ ${fmt(it.k)} kcal</b>`+(cnt?`<p>7 วันล่าสุดออกกำลังกายแล้ว ${exN}/${dpw} วัน${exN>=dpw?' · ครบเป้าแล้ว 🎉':''}</p>`:`<p>${dl}ยังไม่นับเป็นวันออกกำลังกาย (ต้องมีกิจกรรมอย่างน้อย 10 นาที หรือ 50 kcal) แต่แคลอรี่ถูกบันทึกไว้แล้ว</p>`)+(lose?(S.p&&S.p.eatBack?`<p>${dl}กินเพิ่มได้ +${fmt(Math.round(it.k*0.5))} kcal (เว็บนับให้ครึ่งเดียว เผื่อประเมินเกินจริง)</p>`:'<p>ไม่ต้องกินเพิ่ม ส่วนที่เผานี้ช่วยให้ลดได้เร็วขึ้น</p>'):'')+(lose&&d===t?`<p>วันนี้กินได้อีก ${fmt(Math.max(0,tLeft(t)))} kcal</p>`:'')+`<div class="xobt">${lose?'<button type="button" class="btn sm ghost" data-to="food">บันทึกอาหาร</button>':''}<button type="button" class="btn sm ghost" data-to="plan">ดูว่าวันนี้เหลืออะไร</button></div>`;$('xook').hidden=false;xoGo($('xook'))}
+  const l1=`${dl==='วันนี้'?'':dl+' · '}${cnt?`7 วันล่าสุด ${exN}/${dpw} วัน${exN>=dpw?' ครบเป้า 🎉':''}`:'ยังไม่นับเป็นวันออกกำลังกาย (ต้อง 10 นาทีขึ้นไป)'}`,l2=lose?[S.p&&S.p.eatBack?`กินเพิ่มได้ +${fmt(Math.round(it.k*0.5))} kcal`:'ไม่ต้องกินเพิ่ม',d===t?`วันนี้กินได้อีก ${fmt(Math.max(0,tLeft(t)))} kcal`:''].filter(Boolean).join(' · '):'';
+  $('xook').innerHTML=`<b>✓ ${esc(nm)}${it.m?' '+it.m+' นาที':''} ≈ ${fmt(it.k)} kcal</b><p>${l1}</p>${l2?`<p>${l2}</p>`:''}<div class="xobt">${lose?'<button type="button" class="btn sm ghost" data-to="food">บันทึกอาหาร</button>':''}<button type="button" class="btn sm ghost" data-to="plan">ดูว่าวันนี้เหลืออะไร</button></div>`;$('xook').hidden=false;xoGo($('xook'))}
 $('xook').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)goTo(b.dataset.to)});
 const xoPrev=()=>{if($('xomin').value||$('xoact').value)$('xook').hidden=true;const m=+$('xomin').value,c=$('xoact').value;$('xoprev').textContent=XMODE==='a'&&c&&m>0&&m<=600?`เผาเพิ่มประมาณ ${fmt(xoK(c,m))} kcal`:''};
 $('xosrc').textContent=XO.flatMap(([,L])=>L).map(a=>`${a[2]} ${a[0]} = ${a[1]}`).join(', ');
@@ -1268,7 +1270,7 @@ function recTot(){const A=allIng();return S.rec.reduce((t,r)=>{const x=A[r.i];if
 function renderCook(){
   const A=allIng(),t=recTot(),sv=Math.max(1,+$('csv').value||1);
   $('cstats').innerHTML=[['hi',fmt(t.k/sv),'kcal ต่อที่','flame'],['',fmt(t.k),'kcal ทั้งสูตร','fork'],['',(t.p/sv).toFixed(1)+' ก.','โปรตีนต่อที่','check'],['',(t.f/sv).toFixed(1)+' ก.','ไขมันต่อที่','gap'],['',(t.c/sv).toFixed(1)+' ก.','คาร์บต่อที่','bowl'],['',fmt(t.na/sv)+(t.nu?'+':'')+' มก.','โซเดียมต่อที่'+(t.nu?' (บางรายการไม่มีข้อมูล)':''),'body']].map(([k,b,s,i])=>`<div class="st ${k}">${ui(i)}<b>${b}</b><span>${s}</span></div>`).join('');
-  $('crows').innerHTML=S.rec.length?S.rec.map((r,j)=>{const x=A[r.i];if(!x)return'';return `<div class="it"><div>${esc(x[0])}<div class="k">${r.q} ${esc(x[1]==='ก.'||x[1]==='มล.'?x[1]:'× '+x[1])} = ${fmt(x[3]*r.q/x[2])} kcal · ${esc(x[8])}</div></div><button class="btn sm ghost" data-rd="${j}">ลบ</button></div>`}).join(''):'<p class="mut">ยังไม่มีวัตถุดิบ เลือกจากรายการด้านซ้ายแล้วกดเพิ่ม</p>';
+  $('crows').innerHTML=S.rec.length?S.rec.map((r,j)=>{const x=A[r.i];if(!x)return'';return `<div class="it"><div>${esc(x[0])}<div class="k">${r.q} ${esc(x[1]==='ก.'||x[1]==='มล.'?x[1]:'× '+x[1])} = ${fmt(x[3]*r.q/x[2])} kcal · ${esc(x[8])}</div></div><button class="btn sm ghost" data-rd="${j}">ลบ</button></div>`}).join(''):'<p class="mut">ยังไม่มีวัตถุดิบ เลือกด้านบนแล้วกดเพิ่มลงสูตร</p>';
 }
 $('cadd2').onclick=()=>{const q=+$('ca').value;if(!(q>0))return;S.rec.push({i:+$('cq').value,q});$('ca').value='';save();renderCook()};
 $('crows').addEventListener('click',e=>{const j=e.target.dataset.rd;if(j===undefined)return;S.rec.splice(+j,1);save();renderCook()});
@@ -1397,7 +1399,7 @@ function tick(){
 function finish(){
   clearInterval(T.iv);T.done=1;wakeOff();
   $('tmph').textContent='เสร็จแล้ว';$('tmph').className='ph';$('tmfig').className='';$('tmfig').innerHTML=`<div class="bd" style="border:0;background:none"><div class="md" style="width:120px;height:120px">${ui('medal')}</div></div>`;
-  $('tmname').textContent='เยี่ยมมาก จบวันนี้แล้ว';$('tmt').textContent='~'+fmt(T.kc)+' kcal';$('tmnext').textContent=T.did.size?`ติ๊กให้อัตโนมัติแล้ว ${T.did.size} ท่า (ท่าที่ข้ามไม่ติ๊ก)`:'ข้ามทุกท่า เลยยังไม่ได้ติ๊กให้';{const lose=(S.mode||'lose')==='lose',t=today(),l=tLeft(t),n=(S.foods[t]||[]).length;$('tmnext').insertAdjacentHTML('beforeend',`<div class="tmn2"><b>ต่อจากนี้</b><ul><li>จิบน้ำ 1–2 แก้ว</li>${lose?`<li>${n?(l>=0?`วันนี้กินได้อีก ${fmt(l)} kcal`:`วันนี้เกินเป้า ${fmt(-l)} kcal แล้ว ไม่ต้องกินเพิ่ม`):`วันนี้กินได้ ${fmt(l)} kcal ดูเมนูแนะนำได้ที่หน้าอาหาร`}</li><li>ไม่ต้องกินเพิ่มเพราะออกกำลังกาย ตารางนี้รวมไว้ในโควต้าแล้ว</li>`:''}<li>พรุ่งนี้: ${tmrw()}</li></ul><button type="button" class="btn ghost" id="tmgo">ดูว่าวันนี้เหลืออะไร</button></div>`);$('tmgo').onclick=()=>{closeT();goTo('plan')}}$('tmbar').style.width='100%';
+  $('tmname').textContent='เยี่ยมมาก จบวันนี้แล้ว';$('tmt').textContent='~'+fmt(T.kc)+' kcal';$('tmnext').textContent=T.did.size?`ติ๊กให้อัตโนมัติแล้ว ${T.did.size} ท่า (ท่าที่ข้ามไม่ติ๊ก)`:'ข้ามทุกท่า เลยยังไม่ได้ติ๊กให้';{const lose=(S.mode||'lose')==='lose',t=today(),l=tLeft(t),n=(S.foods[t]||[]).length;$('tmnext').insertAdjacentHTML('beforeend',`<div class="tmn2"><b>ต่อจากนี้</b><ul><li>จิบน้ำ 1–2 แก้ว</li>${lose?`<li>${n?(l>=0?`วันนี้กินได้อีก ${fmt(l)} kcal`:`วันนี้เกินเป้า ${fmt(-l)} kcal แล้ว ไม่ต้องกินเพิ่ม`):`วันนี้กินได้ ${fmt(l)} kcal ดูเมนูแนะนำได้ที่หน้าอาหาร`}</li><li>${S.p&&S.p.eatBack?'ไม่ต้องกินเพิ่มอีก ตารางนี้นับรวมในโควต้าแล้ว':'ไม่ต้องกินเพิ่ม ส่วนที่เผาช่วยให้ลดได้เร็วขึ้น'}</li>`:''}<li>พรุ่งนี้: ${tmrw()}</li></ul><button type="button" class="btn ghost" id="tmgo">ดูว่าวันนี้เหลืออะไร</button></div>`);$('tmgo').onclick=()=>{closeT();goTo('plan')}}$('tmbar').style.width='100%';
   $('tmp').textContent='ปิด';$('tms').hidden=$('tmx').hidden=true;say('เยี่ยมมาก จบแล้ว');renderEx();renderProgress();renderShare();
 }
 const closeT=()=>{if(T){clearInterval(T.iv);if(!T.done){credit();if(T.did.size){renderEx();renderProgress();renderShare()}}}T=null;wakeOff();$('tm').hidden=true;$('tms').hidden=$('tmx').hidden=false;try{speechSynthesis.cancel()}catch(e){}};
@@ -1410,9 +1412,11 @@ $('week').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(
 // ---------- แอป: ติดตั้ง + ใช้ตอนไม่มีเน็ต (ทำงานเฉพาะบนเว็บจริง) ----------
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js')}catch(e){}
 let DP=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;if(!standalone)$('inst').hidden=false});
-$('instb').onclick=async()=>{if(DP){DP.prompt();try{await DP.userChoice}catch(e){}DP=null;$('inst').hidden=true}};
-if(!standalone&&/iphone|ipad/i.test(navigator.userAgent)&&!/claude/.test(location.hostname)){if(!S.iosTip&&S.p&&S.p.w)setTimeout(()=>{if(!$('ob')||$('ob').hidden)$('ios').hidden=false},1500);$('inst').hidden=false;$('instb').hidden=true;$('insti').textContent='ติดตั้งเป็นแอป: กดปุ่มแชร์ใน Safari แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"'}
+const isIOS=/iphone|ipad/i.test(navigator.userAgent);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;if(!standalone){$('inst').hidden=innerWidth<=820;$('sheetinst').hidden=false}});
+$('instb').onclick=async()=>{if(DP){DP.prompt();try{await DP.userChoice}catch(e){}DP=null;$('inst').hidden=true;$('sheetinst').hidden=true}};
+$('sheetinst').onclick=()=>{$('sheet').hidden=true;if(DP)$('instb').onclick();else if(isIOS)$('ios').hidden=false};
+if(!standalone&&/iphone|ipad/i.test(navigator.userAgent)&&!/claude/.test(location.hostname)){if(!S.iosTip&&S.p&&S.p.w)setTimeout(()=>{if(!$('ob')||$('ob').hidden)$('ios').hidden=false},1500);$('sheetinst').hidden=false}
 $('iosok').onclick=()=>{S.iosTip=1;save();$('ios').hidden=true};
 
 // ---------- ตั้งค่าครั้งแรก ----------
@@ -1460,12 +1464,12 @@ const tmrw=()=>{const wk=buildWeek(),d=wk[((new Date().getDay()+6)%7+1)%7],m=Mat
 const tLeft=d=>calc().target+xoBonus(d)-daySum(d);
 function renderToday(){const el=$('tdo');if(!el)return;const t=today(),st=stats(),lose=(S.mode||'lose')==='lose',wk=buildWeek(),d=wk[(new Date().getDay()+6)%7];
   const wd=(S.wlog||[]).find(x=>x.d===t),xs=xoSum(t),webDone=(S.done[t]||[]).some(k=>!k.includes(':w:')),exOk=st.ex(t),I=[];
-  I.push(obW(wd)?{k:'w',ok:0,t:'ชั่งน้ำหนัก',s:`วันนี้ใช้ค่าตอนตั้งค่า ${(+wd.w).toFixed(1)} กก. · เริ่มชั่งจริงพรุ่งนี้เช้า`}:{k:'w',ok:!!wd,t:'ชั่งน้ำหนัก',s:wd?`ชั่งแล้ว ${(+wd.w).toFixed(1)} กก.`:'ตอนเช้า หลังเข้าห้องน้ำ ก่อนกินอะไร'});
+  I.push(obW(wd)?{k:'w',ok:0,t:'ชั่งน้ำหนัก',s:`เริ่มชั่งจริงพรุ่งนี้เช้า (วันนี้ใช้ ${(+wd.w).toFixed(1)} กก. ตอนตั้งค่า)`}:{k:'w',ok:!!wd,t:'ชั่งน้ำหนัก',s:wd?`ชั่งแล้ว ${(+wd.w).toFixed(1)} กก.`:'ตอนเช้า ก่อนกินอะไร'});
   if(exOk)I.push({k:'ex',ok:1,t:'ออกกำลังกาย',s:[webDone?'ทำตามตารางแล้ว':'',xs?`ทำเอง ~${fmt(xs)} kcal`:''].filter(Boolean).join(' · ')||'ทำแล้ว'});
-  else if(d.rest)I.push({k:'ex',ok:1,t:'วันพัก',s:'เดินเล่นหรือยืดเหยียดเบา ๆ ได้ ไม่บังคับ'});
-  else I.push({k:'ex',ok:0,t:'ออกกำลังกาย',s:`ตามตาราง: ${d.focus} ${Math.round(planDay(d).secs/60)} นาที`+(xs?` · ทำเองแล้ว ~${fmt(xs)} kcal (ยังไม่ถึง 10 นาที)`:' · หรือไปทำกิจกรรมอื่นแล้วบันทึก')});
+  else if(d.rest)I.push({k:'ex',ok:1,t:'วันพัก',s:'เดินเล่นหรือยืดเหยียดเบา ๆ ได้'});
+  else I.push({k:'ex',ok:0,t:'ออกกำลังกาย',s:`${d.focus} ${Math.round(planDay(d).secs/60)} นาที`+(xs?` · ทำเองแล้ว ~${fmt(xs)} kcal`:'')});
   if(lose){const n=(S.foods[t]||[]).length,l=tLeft(t),tg=calc().target+xoBonus(t),late=new Date().getHours()>=20,fl=$('sex').value==='f'?1200:1500;
-    I.push(!n?{k:'food',ok:0,t:'บันทึกอาหาร',s:`ยังไม่ได้บันทึก · วันนี้กินได้ ${fmt(tg)} kcal`}:l>=0?(late&&daySum(t)>=fl?{k:'food',ok:1,t:'บันทึกอาหาร',s:`จบวันไม่เกินเป้า · เหลือ ${fmt(l)} kcal`}:late?{k:'food',ok:0,p:Math.min(1,daySum(t)/tg),t:'บันทึกอาหาร',s:`บันทึกครบทุกมื้อหรือยัง? ตอนนี้ ${fmt(daySum(t))} kcal ถ้ากินแค่นี้ทั้งวันน้อยเกินไป ควรได้อย่างน้อย ${fmt(fl)} kcal`}:{k:'food',ok:0,p:Math.min(1,daySum(t)/tg),t:'บันทึกอาหาร',s:`บันทึกแล้ว ${n} อย่าง · กินได้อีก ${fmt(l)} kcal (ติ๊กตอน 2 ทุ่มถ้าไม่เกิน)`}):{k:'food',ok:0,bad:1,t:'บันทึกอาหาร',s:`เกินเป้า ${fmt(-l)} kcal · ไม่ต้องอดชดเชย พรุ่งนี้กลับมาตามแผน`})}
+    I.push(!n?{k:'food',ok:0,t:'บันทึกอาหาร',s:`ยังไม่ได้บันทึก · วันนี้กินได้ ${fmt(tg)} kcal`}:l>=0?(late&&daySum(t)>=fl?{k:'food',ok:1,t:'บันทึกอาหาร',s:`จบวันไม่เกินเป้า · เหลือ ${fmt(l)} kcal`}:late?{k:'food',ok:0,p:Math.min(1,daySum(t)/tg),t:'บันทึกอาหาร',s:`บันทึกครบทุกมื้อหรือยัง? ตอนนี้ ${fmt(daySum(t))} kcal น้อยเกินไป ควรได้อย่างน้อย ${fmt(fl)} kcal`}:{k:'food',ok:0,p:Math.min(1,daySum(t)/tg),t:'บันทึกอาหาร',s:`กินได้อีก ${fmt(l)} kcal · ติ๊กตอน 2 ทุ่ม`}):{k:'food',ok:0,bad:1,t:'บันทึกอาหาร',s:`เกินเป้า ${fmt(-l)} kcal · ไม่ต้องอดชดเชย พรุ่งนี้กลับมาตามแผน`})}
   const ml=wAdds(t).reduce((a,x)=>a+x,0),gml=$('sex').value==='f'?1600:2000;
   I.push({k:'water',ok:ml>=gml,p:Math.min(1,ml/gml),t:'ดื่มน้ำ',s:`${fmt(ml)} / ${fmt(gml)} มล.`});
   const n=I.filter(x=>x.ok).length,all=n===I.length;
@@ -1505,7 +1509,7 @@ document.querySelectorAll('.tab').forEach(b=>b.insertAdjacentHTML('afterbegin',u
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details[data-mv]'))return;const b=d.querySelector('.dv');if(d.open&&b&&!b.innerHTML&&!d.closest('.mv'))b.innerHTML=mfig(d.dataset.mv,1).replace('fg md','fg md big')},true);
 document.addEventListener('click',e=>{const f=e.target.closest('.mv > .fg.md');if(!f)return;const id=f.parentElement.querySelector('details[data-mv]')?.dataset.mv;if(id&&MVV.has(id)&&!f.querySelector('video')){f.innerHTML=`<video src="mv/${id}.mp4" poster="mv/${id}.jpg" autoplay muted loop playsinline></video>`}else{const v=f.querySelector('video');if(v)v.paused?v.play():v.pause()}});
 drawPick();drawAlg();drawIngSel();renderFoodList();renderAll();
-$('reob').onclick=openOb;if(FIRST)openOb();
+$('reob').onclick=openOb;if(FIRST)openOb();$('pset').open=innerWidth>820;
 $('qwb').onclick=()=>{const w=+$('qw').value;if(!(w>20&&w<400)){$('qwm').textContent='ใส่น้ำหนักเป็นกิโลกรัม เช่น 71.4';return}const d=today();S.wlog=S.wlog.filter(x=>x.d!==d);S.wlog.push({d,w,real:1});$('w').value=[...S.wlog].sort((a,b)=>b.d.localeCompare(a.d))[0].w;$('qw').value='';save();renderAll();qwInfo()};
 function qwInfo(){const l=[...(S.wlog||[])].sort((a,b)=>b.d.localeCompare(a.d))[0];$('qwm').textContent=l?(l.d===today()?(obW(l)?`ใช้น้ำหนักตอนตั้งค่า ${l.w} กก. เป็นจุดเริ่ม · ชั่งจริงพรุ่งนี้เช้าหลังเข้าห้องน้ำ`:`บันทึกวันนี้แล้ว ${l.w} กก. · ชั่งซ้ำได้ ระบบจะแทนค่าเดิม`):`ชั่งล่าสุด ${l.w} กก. (${l.d}) · ชั่งตอนเช้าหลังเข้าห้องน้ำ`):'ชั่งตอนเช้าหลังเข้าห้องน้ำ ก่อนกินอะไร แล้วจุดจะขึ้นบนกราฟ'}
 qwInfo();
@@ -1549,7 +1553,7 @@ function renderTMenu(){
   const note=mode==='auto'?'ตามแพลน 7 วัน · ดูทั้งสัปดาห์ในเมนูแนะนำ':'เมนูที่เลือกจะอยู่ทุกวัน จนกว่าจะเปลี่ยน';
   $('tmenu').innerHTML=`<h3 class="tm-h">${mode==='auto'?'เมนูแนะนำวันนี้':'เมนูของฉัน'}<span class="mut">${note}</span></h3>${sw}`+SL.map(([k,n],j)=>{const it=slotItem(j),st=dm[j];
     if(!it)return `<div class="tm-row"><div class="tm-txt" style="grid-column:1/-1"><span class="mut">${n}</span><b class="mut">${mode==='auto'?'ไม่มีเมนูแนะนำที่ไม่มีสิ่งที่คุณแพ้ เลือกเองได้':'ยังไม่ได้เลือก'}</b></div><div class="tm-act">${ownSelect(j)}</div></div>`;
-    return `<div class="tm-row${st?' done':''}"><div class="tm-pic">${ficM(it.c,it.n)}</div><div class="tm-txt"><span class="mut">${n}</span><b>${esc(it.n)}</b><span class="mut">${fmt(it.k)} kcal${it.u?' / '+esc(it.u):''}${S.msg&&it.o&&!it.pk?' · บอกร้านไม่ใส่ผงชูรส':''}${it.pk&&(S.msg||S.allergy.length)?' · ดูฉลากก่อนซื้อ':''}</span></div><div class="tm-act">${st?`<span class="tm-ok">${st==='ate'?'✓ กินแล้ว':'✓ กินอย่างอื่น'}</span><button type="button" class="btn sm ghost" data-tu="${j}">แก้</button>`:`<button type="button" class="btn sm" data-ta="${j}">กินแล้ว</button>${mode==='auto'?`<button type="button" class="btn sm ghost" data-tr="${j}" aria-label="สุ่ม${n}ใหม่">🔄</button>`:ownSelect(j)}<button type="button" class="btn sm ghost" data-to="${j}">กินอย่างอื่น</button>`}</div></div>`}).join('')+(mode==='auto'?(()=>{const f=fillFor(MP.p),tot=MP.p.reduce((a,x)=>a+(ML[x]?ML[x][1]:0),0)+(f?f.k:0);if(!f)return lowWarn(tot);const st=dm[4];return `<div class="tm-row fill${st?' done':''}"><div class="tm-pic">${ficM(f.c,f.n)}</div><div class="tm-txt"><span class="mut">${f.meal?'มื้อเสริม + เติมให้ถึงเป้า':'เติมให้ถึงเป้า (กินมื้อไหนก็ได้)'}</span><b>${esc(f.n)}</b><span class="mut">${fmt(f.k)} kcal · ทั้งวัน ${fmt(tot)} kcal</span></div><div class="tm-act">${st?`<span class="tm-ok">${st==='ate'?'✓ กินแล้ว':'✓ กินอย่างอื่น'}</span><button type="button" class="btn sm ghost" data-tu="4">แก้</button>`:`<button type="button" class="btn sm" data-ta="4">กินแล้ว</button><button type="button" class="btn sm ghost" data-to="4">กินอย่างอื่น</button>`}</div></div>`+lowWarn(tot)})():'')+(mode==='own'?(()=>{const tot=[0,1,2,3].reduce((a,j)=>a+((slotItem(j)||{}).k||0),0);return tot?`<p class="mut" style="margin:8px 0 0">เลือกแล้วรวม ${fmt(tot)} kcal จากเป้า ${fmt(mTarget())} kcal</p>`+(tot<mTarget()-150?`<p class="mut">ยังขาด ${fmt(mTarget()-tot)} kcal เพิ่มข้าว นม ผลไม้ หรือของว่างได้</p>`:''):''})():'')+(mode==='auto'?`<p class="mut" style="margin:8px 0 0">ดูรายละเอียดหรือเลือกสไตล์การกินได้ที่ เพิ่มเติม → เมนูแนะนำ</p>`:'');
+    return `<div class="tm-row${st?' done':''}"><div class="tm-pic">${ficM(it.c,it.n)}</div><div class="tm-txt"><span class="mut">${n}</span><b>${esc(it.n)}</b><span class="mut">${fmt(it.k)} kcal${it.u?' / '+esc(it.u):''}${S.msg&&it.o&&!it.pk?' · บอกร้านไม่ใส่ผงชูรส':''}${it.pk&&(S.msg||S.allergy.length)?' · ดูฉลากก่อนซื้อ':''}</span></div><div class="tm-act">${st?`<span class="tm-ok">${st==='ate'?'✓ กินแล้ว':'✓ กินอย่างอื่น'}</span><button type="button" class="btn sm ghost" data-tu="${j}">แก้</button>`:`<button type="button" class="btn sm" data-ta="${j}">กินแล้ว</button>${mode==='auto'?`<button type="button" class="btn sm ghost" data-tr="${j}" aria-label="สุ่ม${n}ใหม่">🔄</button>`:ownSelect(j)}<button type="button" class="btn sm ghost" data-to="${j}">กินอย่างอื่น</button>`}</div></div>`}).join('')+(mode==='auto'?(()=>{const f=fillFor(MP.p),tot=MP.p.reduce((a,x)=>a+(ML[x]?ML[x][1]:0),0)+(f?f.k:0);if(!f)return lowWarn(tot);const st=dm[4];return `<div class="tm-row fill${st?' done':''}"><div class="tm-pic">${ficM(f.c,f.n)}</div><div class="tm-txt"><span class="mut">${f.meal?'มื้อเสริม + เติมให้ถึงเป้า':'เติมให้ถึงเป้า (กินมื้อไหนก็ได้)'}</span><b>${esc(f.n)}</b><span class="mut">${fmt(f.k)} kcal · ทั้งวัน ${fmt(tot)} kcal</span></div><div class="tm-act">${st?`<span class="tm-ok">${st==='ate'?'✓ กินแล้ว':'✓ กินอย่างอื่น'}</span><button type="button" class="btn sm ghost" data-tu="4">แก้</button>`:`<button type="button" class="btn sm" data-ta="4">กินแล้ว</button><button type="button" class="btn sm ghost" data-to="4">กินอย่างอื่น</button>`}</div></div>`+lowWarn(tot)})():'')+(mode==='own'?(()=>{const tot=[0,1,2,3].reduce((a,j)=>a+((slotItem(j)||{}).k||0),0);return tot?`<p class="mut" style="margin:8px 0 0">เลือกแล้วรวม ${fmt(tot)} kcal จากเป้า ${fmt(mTarget())} kcal</p>`+(tot<mTarget()-150?`<p class="mut">ยังขาด ${fmt(mTarget()-tot)} kcal เพิ่มข้าว นม ผลไม้ หรือของว่างได้</p>`:''):''})():'')+(mode==='auto'?`<p class="mut" style="margin:8px 0 0">เปลี่ยนสไตล์การกิน: เพิ่มเติม → เมนูแนะนำ</p>`:'');
 }
 $('tmenu').addEventListener('change',e=>{const sel=e.target.closest('[data-os]');if(!sel||!sel.value)return;const j=+sel.dataset.os,v=sel.value,o=ownState();o.p[j]=v[0]==='m'?{t:'m',i:+v.slice(1)}:{t:'f',n:v.slice(1)};delete o.done[j];save();renderTMenu()});
 $('tmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!MP)return;const d=today(),dm=doneMap();
