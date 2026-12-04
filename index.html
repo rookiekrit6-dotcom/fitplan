@@ -1609,15 +1609,20 @@ $('bcopen').onclick=bcOpen;$('bcx').onclick=bcClose;
 const PH_API='https://fitplan-photo.rookiekrit6.workers.dev/';let PHI=[];
 const phNames=()=>FD.map(f=>`${f[0]} (${f[2]})`);
 // จับคู่ชื่อที่ AI เห็นกับรายการของเว็บอีกชั้น เพื่อไม่ให้ AI เลือกเมนูที่แค่คล้าย
-const phNorm=t=>String(t||'').replace(/\([^)]*\)/g,'').replace(/[\s+·,]/g,'');
+const PHSYN=[[/กระเพรา|กะเพา/g,'กะเพรา'],[/ผัดไทย/g,'ผัดไท'],[/ซีอิ้ว|ซีอิว/g,'ซีอิ๊ว'],[/ส้มตำ(?!ไทย)/g,'ส้มตำไทย'],[/ไข่ต้ม/g,'ไข่ไก่ต้ม'],[/ข้าวเปล่า/g,'ข้าวสวย']];
+const PHGEN=/ข้าวราด|ก๋วยเตี๋ยว|เส้นเล็ก|เส้นใหญ่|เส้นหมี่|บะหมี่/g;
+const phNorm=t=>{t=String(t||'').replace(/\([^)]*\)/g,'').replace(/[\s+·,]/g,'');PHSYN.forEach(([r,v])=>t=t.replace(r,v));return t};
 const phLcs=(a,b)=>{let m=0;const p=new Array(b.length+1).fill(0);for(let i=1;i<=a.length;i++){let prev=0;for(let j=1;j<=b.length;j++){const t=p[j];p[j]=a[i-1]===b[j-1]?prev+1:0;if(p[j]>m)m=p[j];prev=t}}return m};
-const phSim=(a,b)=>{a=phNorm(a);b=phNorm(b);if(!a||!b)return 0;if(!/^ข้าว/.test(a))b=b.replace(/^ข้าวราด/,'');if(a===b)return 1;const l=phLcs(a,b);if(l<5&&!(b.includes(a)&&a.length>=3))return 0;return (l/a.length)*(l/b.length)};
+const PHNOOD=/ก๋วยเตี๋ยว|เส้น|บะหมี่|หมี่|ผัดซีอิ๊ว|ผัดไท|ราดหน้า|สุกี้|เย็นตาโฟ|ขนมจีน|เกี๊ยว|วุ้นเส้น|ก๋วยจั๊บ/;
+const phSim=(a,b)=>{a=phNorm(a);b=phNorm(b);if(!a||!b)return 0;if(a===b)return 1;if(PHNOOD.test(a)!==PHNOOD.test(b))return 0;const a2=a.replace(PHGEN,''),b2=b.replace(PHGEN,'');if(a2&&b2){if(a2===b2)return .95;a=a2;b=b2}const l=phLcs(a,b);if(l<5&&!(b.includes(a)&&a.length>=3))return 0;return (l/a.length)*(l/b.length)};
 const phBest=seen=>{let bi=-1,bs=0;FD.forEach((f,i)=>{const v=phSim(seen,f[0]);if(v>bs){bs=v;bi=i}});return [bi,bs]};
-function phMatch(j){const items=[],other=[];const add=(i,q,c,seen)=>{const ex=items.find(x=>x.f===FD[i]);if(ex){ex.q=Math.min(5,ex.q+q);return}items.push({f:FD[i],q,c,seen})};
-  (j.items||[]).forEach(x=>{const f=FD[x.i];if(!f)return;const sn=x.seen||'';const a=phNorm(sn),own=a?phLcs(a,phNorm(f[0]))/a.length:1;
-    if(!a||own>=.6||phSim(sn,f[0])>=.5){add(x.i,x.q,x.c,sn);return}
-    const [bi,bs]=phBest(sn);if(bi>=0&&bs>=.28)add(bi,x.q,Math.min(x.c,bs>=.5?.6:.45),sn);else other.push(sn)});
-  (j.other||[]).forEach(o=>{const [bi,bs]=phBest(o);if(bi>=0&&bs>=.8)add(bi,1,.6,o);else if(o&&!other.includes(o))other.push(o)});
+const phQ=(f,q)=>/จาน|ชาม|แก้ว|ถ้วย|ทัพพี|กล่อง/.test(f[2])?q:1;
+function phMatch(j){const items=[],other=[];const add=(i,q,c,seen)=>{const ex=items.find(x=>x.f===FD[i]);if(ex){ex.q=Math.min(5,ex.q+q);return}items.push({f:FD[i],q:phQ(FD[i],q),c,seen})};
+  (j.items||[]).forEach(x=>{const sn=x.seen||'';const f=FD[x.i];
+    if(f){const a=phNorm(sn),own=a?phLcs(a,phNorm(f[0]))/a.length:1;if(!a||own>=.6||phSim(sn,f[0])>=.5){add(x.i,x.q,x.c,sn);return}}
+    if(!sn)return;const [bi,bs]=phBest(sn);
+    if(bi>=0&&bs>=.95)add(bi,x.q,/^ข้าว/.test(FD[bi][0])&&!/ข้าว/.test(sn)?.45:Math.min(x.c||.8,.9),sn);else if(bi>=0&&bs>=.3)add(bi,x.q,Math.min(x.c||.4,.45),sn);else if(!other.includes(sn))other.push(sn)});
+  (j.other||[]).forEach(o=>{const [bi,bs]=phBest(o);if(bi>=0&&bs>=.95)add(bi,1,.8,o);else if(o&&!other.includes(o))other.push(o)});
   const rice=items.find(x=>x.f[0]==='ข้าวสวย'),dish=items.some(x=>x.f[0]!=='ข้าวสวย'&&/^ข้าว/.test(x.f[0]));if(rice&&dish){rice.c=Math.min(rice.c,.3);rice.dup=1}
   return {items,other:other.slice(0,5)}}
 const phShow=()=>{$('fph').hidden=false;$('phok').hidden=!!S.phOk;$('phbody').hidden=!S.phOk;$('phsave').hidden=true;$('phagain').hidden=true};
@@ -1633,12 +1638,12 @@ $('phfile').onchange=async()=>{const f=$('phfile').files[0];if(!f)return;$('phre
   let r,j;try{r=await fetch(PH_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:d,names:phNames()})});j=await r.json()}catch(e){$('phst').textContent=PHERR.net;$('phagain').hidden=false;return}
   $('phagain').hidden=false;$('phfile').value='';
   if(!r.ok||j.error){$('phst').textContent=PHERR[j&&j.error]||PHERR.x;return}
-  if(!j.food){$('phst').textContent='ไม่เห็นอาหารในรูปนี้ ลองถ่ายใหม่ให้เห็นจานชัด ๆ';return}
+  if(!j.food&&!(j.items||[]).length&&!(j.other||[]).length&&!j.packaged){$('phst').textContent='ไม่เห็นอาหารในรูปนี้ ลองถ่ายใหม่ให้เห็นจานชัด ๆ';return}
   const m=phMatch(j);PHI=m.items;j.other=m.other;phRender(j)};
 function phRender(j){j=j||{};const t=$('fd').value||today();
   $('phst').innerHTML=PHI.length?`เจอ ${PHI.length} อย่าง เช็กชื่อกับจำนวน แล้วกดบันทึก${j.left!=null?` <span class="mut">(วันนี้เหลือ ${j.left} รูป)</span>`:''}`:'AI ไม่แน่ใจว่าเป็นเมนูไหนในรายการ ลองค้นหาเองด้านล่าง';
   const qs=[0.5,1,1.5,2,2.5,3];
-  $('phres').innerHTML=PHI.map((x,i)=>`<div class="phr">${fic(x.f[3],x.f[0])}<div class="phn">${esc(x.f[0])}${x.c<.5?'<span class="phlow">ตรวจอีกที</span>':''}${x.seen&&phSim(x.seen,x.f[0])<1?`<small>AI เห็นเป็น: ${esc(x.seen)}</small>`:''}${x.dup?'<small>อาจซ้ำกับข้าวในจาน ถ้าไม่ได้กินแยกให้กด ✕</small>':''}<small>${fmt(x.f[1])} kcal / ${esc(x.f[2])} · รวม ${fmt(x.f[1]*x.q)} kcal</small></div><select data-pq="${i}" aria-label="จำนวน">${qs.map(q=>`<option value="${q}"${q===x.q?' selected':''}>× ${q}</option>`).join('')}</select><button type="button" class="btn sm ghost phdel" data-pd="${i}" aria-label="ลบ ${esc(x.f[0])}">✕</button></div>`).join('')
+  $('phres').innerHTML=PHI.map((x,i)=>`<div class="phr">${fic(x.f[3],x.f[0])}<div class="phn">${esc(x.f[0])}${x.c<.5?'<span class="phlow">ตรวจอีกที</span>':''}${x.seen&&phNorm(x.seen)!==phNorm(x.f[0])?`<small>AI เห็นเป็น: ${esc(x.seen)}</small>`:''}${x.dup?'<small>อาจซ้ำกับข้าวในจาน ถ้าไม่ได้กินแยกให้กด ✕</small>':''}<small>${fmt(x.f[1])} kcal / ${esc(x.f[2])} · รวม ${fmt(x.f[1]*x.q)} kcal</small></div><select data-pq="${i}" aria-label="จำนวน">${qs.map(q=>`<option value="${q}"${q===x.q?' selected':''}>× ${q}</option>`).join('')}</select><button type="button" class="btn sm ghost phdel" data-pd="${i}" aria-label="ลบ ${esc(x.f[0])}">✕</button></div>`).join('')
    +(PHI.length?`<p class="phtot">รวม ${fmt(PHI.reduce((a,x)=>a+x.f[1]*x.q,0))} kcal</p>`:'')
    +(j.packaged?`<p class="mut">ถ้าเป็นของในห่อ สแกนบาร์โค้ดจะแม่นกว่า <button type="button" class="btn sm ghost" id="phbc">▥ สแกน</button></p>`:'')
    +((j.other||[]).length?`<p class="mut">AI เห็นแต่ไม่มีในรายการ (ค้นหาเองหรือเพิ่มเมนูของฉัน): ${j.other.map(o=>`<button type="button" class="btn sm ghost" data-po="${esc(o)}">ค้นหา "${esc(o)}"</button>`).join(' ')}</p>`:'');

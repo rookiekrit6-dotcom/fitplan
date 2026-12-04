@@ -33,18 +33,16 @@ async function countIp(request) {
   return { n, save: (v) => cache.put(key, new Response(String(v), { headers: { 'Cache-Control': 'max-age=90000' } })) };
 }
 
-function buildPrompt(names) {
-  const list = names.map((n, i) => `${i}: ${n}`).join('\n');
-  return `ดูรูปอาหารแล้วตอบเป็น JSON เท่านั้น รูปแบบ {"food":true|false,"packaged":true|false,"items":[{"seen":"ชื่อเมนูที่เห็นจริงในรูป ภาษาไทย","i":เลขในรายการที่เป็นเมนูเดียวกัน หรือ -1 ถ้าไม่มี,"q":จำนวนเทียบกับหน่วยในรายการ (0.5, 1, 1.5, 2, 3),"c":ความมั่นใจ 0-1}]}
+function buildPrompt() {
+  return `ดูรูปแล้วบอกว่ามีอาหารหรือเครื่องดื่มอะไรบ้าง ตอบเป็น JSON เท่านั้น รูปแบบ {"food":true|false,"packaged":true|false,"items":[{"seen":"ชื่อเมนูภาษาไทยแบบที่คนไทยเรียก","q":จำนวน,"c":ความมั่นใจ 0-1}]}
 กติกา:
-- 1 item ต่อ 1 เมนูที่เห็น ถ้าข้าวอยู่ในจานข้าวราด ข้าวผัด ข้าวมันไก่ อยู่แล้ว ห้ามแยกข้าวสวยออกมาอีก แต่ถ้ามีถ้วยหรือจานข้าวแยกต่างหากให้ใส่ข้าวสวย
-- ผลไม้หรือของหวานในจานเดียวกันให้แยกเป็นอีก item เช่น ข้าวเหนียวมะม่วง = ข้าวเหนียวนึ่ง + มะม่วงสุก
-- i ต้องเป็นเมนูเดียวกันจริง ถ้ารายการไม่มีเมนูนั้น เช่น เห็นข้าวขาหมูหรือต้มยำกุ้งแต่รายการไม่มี ให้ i=-1 ห้ามเลือกเมนูอื่นแทน
-- ถ้าเป็นเมนูเดียวกันแต่เนื้อสัตว์ไม่ตรง เช่น เห็นกะเพราหมูกรอบ รายการมีแค่กะเพราไก่ ให้เลือกเมนูนั้นได้แต่ c ไม่เกิน 0.5
-- food=false ถ้ารูปไม่ใช่อาหาร packaged=true ถ้าเป็นของในห่อหรือขวดที่มีฉลาก
-- ไม่ต้องบอกแคลอรี่ ห้ามมีข้อความอื่นนอก JSON
-รายการ:
-${list}`;
+- เครื่องดื่ม ขนม ผลไม้ นับเป็นอาหาร food=true ถ้าในรูปมีของกินหรือของดื่ม
+- ชื่อเมนูให้บอกเนื้อสัตว์และวิธีทำ เช่น ข้าวผัดกะเพราหมูกรอบ ก๋วยเตี๋ยวเรือเนื้อ ข้าวหมูแดง ข้าวมันไก่ ส้มตำไทย ต้มยำกุ้ง ชานมไข่มุก
+- 1 item ต่อ 1 เมนู ข้าวที่อยู่ในจานเดียวกับกับข้าว (ข้าวราด ข้าวผัด ข้าวมันไก่) ไม่ต้องแยก ถ้ามีถ้วยหรือจานข้าวแยกให้ใส่ ข้าวสวย และ q เป็นจำนวนทัพพี
+- ผลไม้หรือของหวานในจานเดียวกันให้แยก item เช่น ข้าวเหนียวมะม่วง = ข้าวเหนียวนึ่ง + มะม่วงสุก
+- q คือจำนวนจาน ชาม แก้ว หรือผล ที่เห็น (0.5, 1, 1.5, 2, 3)
+- packaged=true ถ้าเป็นของในห่อ ซอง ขวด กล่อง ที่มีฉลาก
+- ไม่ต้องบอกแคลอรี่ ห้ามมีข้อความอื่นนอก JSON`;
 }
 
 function parseOut(r) {
@@ -69,21 +67,19 @@ export default {
     let body;
     try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400, origin); }
     const img = String(body.image || '');
-    const names = Array.isArray(body.names) ? body.names.slice(0, 700).map((x) => String(x).slice(0, 60)) : [];
     if (!/^data:image\/(jpeg|webp|png);base64,/.test(img) || img.length > MAX_BODY) return json({ error: 'bad_image' }, 400, origin);
-    if (!names.length) return json({ error: 'no_names' }, 400, origin);
 
     const c = await countIp(request);
     if (c.n >= PER_IP_PER_DAY) return json({ error: 'limit', limit: PER_IP_PER_DAY }, 429, origin);
 
     const model = MODELS[body.model] || MODELS[DEFAULT_MODEL];
     const messages = [{ role: 'user', content: [
-      { type: 'text', text: buildPrompt(names) },
+      { type: 'text', text: buildPrompt() },
       { type: 'image_url', image_url: { url: img } },
     ] }];
     let out;
     try {
-      const r = await env.AI.run(model, { messages, max_tokens: model.includes('gemma') ? 2000 : 500, temperature: 0.1 });
+      const r = await env.AI.run(model, { messages, max_tokens: model.includes('gemma') ? 2000 : 400, temperature: 0.1 });
       out = parseOut(r);
       if (!out) return json({ error: 'parse' }, 502, origin);
     } catch (e) {
@@ -93,9 +89,7 @@ export default {
     }
     await c.save(c.n + 1);
     const all = Array.isArray(out.items) ? out.items : [];
-    const ok = (x) => Number.isInteger(Math.round(+x.i)) && +x.i >= 0 && +x.i < names.length;
-    const items = all.filter(ok).map((x) => ({ i: Math.round(+x.i), q: Math.min(5, Math.max(0.5, Math.round((+x.q || 1) * 2) / 2)), c: Math.min(1, Math.max(0, +x.c || 0)), seen: String(x.seen || '').slice(0, 40) })).slice(0, 8);
-    const other = all.filter((x) => !ok(x)).map((x) => String(x.seen || '').slice(0, 40)).filter(Boolean).concat((out.other || []).map(String)).slice(0, 5);
-    return json({ food: out.food !== false, packaged: !!out.packaged, items, other, left: PER_IP_PER_DAY - c.n - 1, model }, 200, origin);
+    const items = all.map((x) => ({ seen: String(x.seen || '').slice(0, 40), q: Math.min(5, Math.max(0.5, Math.round((+x.q || 1) * 2) / 2)), c: Math.min(1, Math.max(0, +x.c || 0)) })).filter((x) => x.seen).slice(0, 8);
+    return json({ food: out.food !== false || items.length > 0, packaged: !!out.packaged, items, other: [], left: PER_IP_PER_DAY - c.n - 1, model }, 200, origin);
   },
 };
