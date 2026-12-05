@@ -319,6 +319,47 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
 .pics{display:flex;gap:10px}
 .pics .fi{width:auto;flex:1 1 0;max-width:180px;height:auto;aspect-ratio:1;border-radius:16px}
 .slot .it .l>div:last-child{overflow-wrap:anywhere}
+
+/* ---- หน้าอาหารแบบแตะเลือก ---- */
+#fsum{display:none!important}
+.fact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.fact .fbig{grid-column:1/-1;min-height:64px;font-size:22px;border-radius:18px}
+.fact .fmid{min-height:52px;font-size:17px;border-radius:16px}
+.fdnote{margin:0 0 12px;padding:10px 14px;border-radius:14px;border:1px dashed var(--gold2);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fdnote[hidden]{display:none}
+#ffreq{margin-bottom:14px}#ffreq h3{margin:0 0 8px}#ffreq h3 .mut{font-size:13px;font-weight:400}
+.frow{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}.frow::-webkit-scrollbar{display:none}
+.ffi{flex:none;width:92px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:14px;border:1px solid var(--cardline);background:light-dark(#fffdf6,#1f1810);color:var(--ink);font:600 13px/1.25 Sarabun,sans-serif;cursor:pointer}
+.ffi .fi{width:64px;height:64px;border-radius:14px}.ffi .pics{display:flex}.ffi .pics .fi{width:44px;height:44px}
+.ffi span{height:2.5em;overflow:hidden;text-align:center}.ffi small{color:var(--gold);font:700 13px Prompt,sans-serif}
+#eatcard{margin-bottom:14px}#eatcard h3{margin-top:0}
+.tmfold{margin-bottom:14px}.tmfold>summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none}.tmfold>summary::-webkit-details-marker{display:none}
+.tmfold>summary .mut{display:block;font-size:13px;font-weight:400}.tmfold[open]>summary{margin-bottom:10px}
+.tmfold .tm-h{display:none}.tmfold #tmenu{background:none;border:0;padding:0;box-shadow:none}
+.fback{margin:14px 0 4px}.fback summary{cursor:pointer;color:var(--mut)}
+.fpk{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column}
+.fpk[hidden]{display:none}
+body.fpon{overflow:hidden}
+.fphd{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;border-bottom:1px solid var(--cardline);background:light-dark(#fffaf0,#17120b)}
+.fphd h2{margin:0;text-align:center;font-size:20px}
+.fpi{width:44px;height:44px;border-radius:12px;border:1px solid var(--cardline);background:none;color:var(--ink);font-size:20px;cursor:pointer}
+.fpbd{flex:1;overflow:auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom));max-width:900px;width:100%;margin:0 auto;box-sizing:border-box}
+.fpbd .fqrow{margin-bottom:14px}.fpbd .fqrow[hidden]{display:none}
+.fpbd #fcat{display:none}
+.fpcats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:620px){.fpcats{grid-template-columns:repeat(4,1fr)}}
+.fpc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:18px;border:1px solid var(--cardline);background:light-dark(#fffdf6,#1f1810);color:var(--ink);cursor:pointer;font:700 17px/1.25 Sarabun,sans-serif}
+.fpc .fi{width:96px;height:96px;border-radius:20px}.fpc small{color:var(--mut);font-weight:400;font-size:13px}
+.fpc:active,.ffi:active{transform:scale(.97)}
+.fpown{margin-top:16px}.fpown summary{cursor:pointer;color:var(--mut)}
+.fpdish{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin:8px 0 18px}
+.fpdish .fi{width:160px;height:160px;border-radius:28px}.fpdish b{font-size:22px;line-height:1.3}
+.fpwarn{margin:4px 0 0;padding:8px 12px;border-radius:12px;background:#b3261e33;border:1px solid #b3261e;font-weight:600}
+.fpqs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.fpqb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 4px;border-radius:18px;border:1px solid var(--cardline);background:light-dark(#fffdf6,#1f1810);color:var(--ink);cursor:pointer;font:600 14px Sarabun,sans-serif}
+.fpqb b{font:700 28px Prompt,sans-serif;color:var(--gold)}.fpqb span{color:var(--mut);font-size:13px}
+.fpqb[data-pq="1"]{background:linear-gradient(var(--gold1),var(--gold2));color:#1a1209;border-color:transparent}.fpqb[data-pq="1"] b,.fpqb[data-pq="1"] span{color:#1a1209}
+.fpsrc{text-align:center;margin-top:16px;font-size:13px}
 </style>
 </head>
 <body>
@@ -406,31 +447,35 @@ body:has(#sheet:not([hidden])) #fsum,body:has(#sheet:not([hidden])) #toast{displ
 </section>
 
 <section class="view" id="food">
-  <div class="stats" id="fstats" style="margin-bottom:14px"></div>
-  <div class="card" id="tmenu"></div>
-  <div class="grid">
-    <div class="card">
-      <h2>แตะเพื่อเพิ่ม</h2>
-      <label for="fd">วันที่</label><input id="fd" type="date">
-      <label for="fq">ค้นหาเมนู</label><div class="fqrow"><input id="fq" placeholder="เช่น กะเพรา ก๋วยเตี๋ยว นม"><button type="button" class="btn ghost" id="bcopen" aria-label="สแกนบาร์โค้ดของในห่อ">▥ สแกน</button><button type="button" class="btn ghost" id="phopen" aria-label="ถ่ายรูปอาหารให้ AI ช่วยดู">📷 รูป</button></div><input type="file" id="phfile" accept="image/*" hidden>
+  <div class="stats" id="fstats" style="margin-bottom:12px"></div>
+  <p class="fdnote" id="fdnote" hidden></p>
+  <div class="fact">
+    <button type="button" class="btn fbig" id="fpadd">＋ เพิ่มอาหาร</button>
+    <button type="button" class="btn ghost fmid" id="fpph">📷 ถ่ายรูป</button>
+    <button type="button" class="btn ghost fmid" id="fpbc">▥ สแกนซอง</button>
+  </div>
+  <div class="card" id="ffreq" hidden><h3>กินบ่อย <span class="mut">แตะ = เพิ่ม 1 ที่</span></h3><div class="frow" id="ffl"></div></div>
+  <div class="card" id="eatcard"><h3>วันนี้กินอะไรไป</h3><div class="bar" hidden><i id="fbar"></i></div><div id="eaten"></div></div>
+  <details class="card tmfold" id="tmfold"><summary>🍱 เมนูแนะนำวันนี้ <span class="mut">ไม่รู้จะกินอะไร แตะดู</span></summary><div id="tmenu"></div></details>
+  <div class="card" id="watcard" style="margin-top:14px"><h3>น้ำดื่มวันนี้</h3><div id="water" style="margin-top:6px"></div><div class="mut" id="wsum"></div></div>
+  <details class="fback"><summary>📅 บันทึกย้อนหลัง</summary><label for="fd">เลือกวันที่</label><input id="fd" type="date"></details>
+  <p class="mut" id="fnote">แคลอรี่เป็นค่าประมาณต่อ 1 ที่/จานทั่วไป ร้านจริงอาจต่างได้ ±20%</p>
+  <button type="button" id="fsum" aria-label="ดูรายการที่กินวันนี้" hidden></button>
+  <div id="fpk" class="fpk" role="dialog" aria-modal="true" aria-labelledby="fpt" hidden>
+    <div class="fphd"><button type="button" class="fpi" id="fpback" aria-label="ย้อนกลับ">←</button><h2 id="fpt">เพิ่มอาหาร</h2><button type="button" class="fpi" id="fpx" aria-label="ปิด">✕</button></div>
+    <div class="fpbd" id="fpbd">
+      <div class="fqrow"><input id="fq" placeholder="เช่น กะเพรา ก๋วยเตี๋ยว นม"><button type="button" class="btn ghost" id="bcopen" aria-label="สแกนบาร์โค้ดของในห่อ">▥ สแกน</button><button type="button" class="btn ghost" id="phopen" aria-label="ถ่ายรูปอาหารให้ AI ช่วยดู">📷 รูป</button></div><input type="file" id="phfile" accept="image/*" hidden>
       <div class="card wy" id="wsetup" hidden><b>ตั้งค่าเวย์โปรตีน (ทำครั้งเดียว)</b><p class="mut">ดูแคลอรี่ต่อ 1 สกู๊ปจากฉลากหลังกระปุก แต่ละยี่ห้อไม่เท่ากัน</p><div class="row2"><div><label for="wk">แคลอรี่ต่อ 1 สกู๊ป</label><input id="wk" type="number" inputmode="numeric" placeholder="เช่น 120"></div><div><label for="wm">ชงกับ</label><select id="wm"><option value="">น้ำเปล่า (0 kcal)</option><option value="นมขาดมันเนย">นมขาดมันเนย 240 มล.</option><option value="นมพร่องมันเนย">นมพร่องมันเนย 240 มล.</option><option value="นมจืดไขมันเต็ม">นมจืดไขมันเต็ม 240 มล.</option></select></div></div><div class="tmbtn" style="justify-content:flex-start;gap:8px;margin-top:10px"><button class="btn sm" id="wsave">บันทึก</button><button class="btn sm ghost" id="wcancel">ยกเลิก</button></div><p class="mut" id="wmsg"></p></div>
-      <div class="chips" id="fcat" role="group" aria-label="หมวดอาหาร"></div>
-      <div class="fgrid" id="flist" style="margin-top:8px"></div>
-      <button type="button" class="btn ghost" id="fmore" hidden style="width:100%;margin-top:10px"></button>
-      <details style="margin-top:12px"><summary>เพิ่มเมนูเอง</summary>
-        <label for="cn">ชื่อเมนู</label><input id="cn">
-        <label for="ck">แคลอรี่ต่อที่</label><input id="ck" type="number">
-        <label>เลือกไอคอน</label><div class="picks" id="cpick"></div>
-        <button class="btn sm" id="cadd" style="margin-top:8px">บันทึกเมนู</button> <button type="button" class="btn sm ghost" id="wedit" style="margin-top:8px">แก้ค่าเวย์โปรตีน</button>
-      </details>
-    </div>
-    <div>
-      <div class="card" id="eatcard"><h3>กินวันนี้</h3><div class="bar" hidden><i id="fbar"></i></div><div id="eaten"></div></div>
-      <div class="card" id="watcard" style="margin-top:14px"><h3>น้ำดื่มวันนี้</h3><div id="water" style="margin-top:6px"></div><div class="mut" id="wsum"></div></div>
-      <p class="mut" id="fnote">แคลอรี่เป็นค่าประมาณต่อ 1 ที่/จานทั่วไป ร้านจริงอาจต่างได้ ±20%</p>
+      <div id="fps1"><div class="fpcats" id="fpcats"></div><details class="fpown"><summary>เพิ่มเมนูเอง</summary>
+<label for="cn">ชื่อเมนู</label><input id="cn">
+<label for="ck">แคลอรี่ต่อที่</label><input id="ck" type="number">
+<label>เลือกไอคอน</label><div class="picks" id="cpick"></div>
+<button class="btn sm" id="cadd" style="margin-top:8px">บันทึกเมนู</button> <button type="button" class="btn sm ghost" id="wedit" style="margin-top:8px">แก้ค่าเวย์โปรตีน</button>
+</details></div>
+      <div id="fps2" hidden><div class="chips" id="fcat" role="group" aria-label="หมวดอาหาร"></div><div class="fgrid" id="flist" style="margin-top:8px"></div><button type="button" class="btn ghost" id="fmore" hidden style="width:100%;margin-top:10px"></button></div>
+      <div id="fpq" hidden></div>
     </div>
   </div>
-  <button type="button" id="fsum" aria-label="ดูรายการที่กินวันนี้"></button>
   <div id="bc" class="tm" role="dialog" aria-label="สแกนบาร์โค้ด" hidden><div class="bcbox">
   <h2>สแกนบาร์โค้ดของในห่อ</h2>
   <div id="bccam"><video id="bcv" playsinline muted></video><div class="bcline"></div></div>
@@ -973,7 +1018,7 @@ function renderFoodList(){
   const wy=((!q&&(FCAT==='all'||FCAT==='drink'))||q&&('เวย์โปรตีนwhey'.includes(q.toLowerCase())||q.includes('เวย์')))?`<button type="button" class="ftile" data-whey="1" title="เวย์โปรตีน · ค่าตามฉลากที่คุณใส่">${fic('can','')}<span class="fn">เวย์โปรตีน</span><b>${S.whey?fmt(S.whey.k):'?'}</b><small>${S.whey?'kcal/1 สกู๊ป':'แตะเพื่อตั้งค่า'}</small></button>`:'';
   $('flist').innerHTML=(list.length||wy)?wy+list.map(f=>{const bd=bad(f[5]);return `<button type="button" class="ftile${bd.length?' bad':''}" data-f="${esc(f[0])}" title="${esc(f[0])} · ${fmt(f[1])} kcal / ${esc(f[2])}${f[4]==='O'?` · โปรตีน ${f[7]} ก. คาร์บ ${f[8]} ก. ไขมัน ${f[9]} ก.`:''} · ที่มา: ${SRC[f[4]]||'ใส่เอง'}${bd.length?' · มี'+bd.map(k=>AN[k]).join(', '):''}">${fic(f[3],(f[4]==='U'||!EM[f[0]])?'':f[0])}<span class="fn">${esc(sn(f[0]))}</span><b>${fmt(f[1])}</b><small>kcal/${esc(su(f[2]))}</small>${bd.length?`<small style="color:#ff8a80">⚠ มีที่คุณแพ้</small>`:f[4]==='O'&&S.allergy.length?`<small style="color:#ffcc80">⚠ ดูฉลากเรื่องแพ้</small>`:''}</button>`}).join(''):'<p class="mut">ไม่เจอเมนูนี้ เพิ่มเองได้ด้านล่าง</p>';
 }
-function renderEaten(){
+function renderEaten(){renderFreq();fdNote();
   const d=$('fd').value||today(),L=S.foods[d]||[];
   const c=calc(),xb=xoBonus(d),target=c.target+xb,sum=L.reduce((a,x)=>a+x.k*x.q,0);
   const left=target-sum;
@@ -988,17 +1033,53 @@ function openWhey(){$('wsetup').hidden=false;$('wk').value=S.whey?S.whey.k:'';$(
 $('wedit').onclick=()=>{openWhey();$('wsetup').scrollIntoView({block:'center',behavior:'smooth'})};
 $('wcancel').onclick=()=>{$('wsetup').hidden=true};
 $('wsave').onclick=()=>{const k=Math.round(+$('wk').value);if(!(k>=20&&k<=600)){$('wmsg').textContent='ใส่แคลอรี่ต่อ 1 สกู๊ปตามฉลาก (ปกติประมาณ 100–150)';return}S.whey={k,m:$('wm').value};save();$('wsetup').hidden=true;renderFoodList();$('wmsg').textContent=''};
-$('flist').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const n=b.dataset.f;b.animate&&b.animate([{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:180});const f=allFood().find(x=>x[0]===n);const d=$('fd').value||today();(S.foods[d]||(S.foods[d]=[])).push({n:f[0],k:f[1],q:1,c:f[3]});save();renderEaten();added(d,1,sn(f[0]),f[1])});
+$('flist').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=allFood().find(x=>x[0]===b.dataset.f);if(f)fpQty(f)});
 $('eaten').addEventListener('click',e=>{const i=e.target.dataset.q;if(i===undefined)return;const d=$('fd').value||today(),L=S.foods[d];L[i].q=Math.round((L[i].q+ +e.target.dataset.dq)*2)/2;if(L[i].q<=0)L.splice(i,1);save();renderEaten()});
 $('cadd').onclick=()=>{const n=$('cn').value.trim(),k=+$('ck').value;if(!n||!k)return;S.custom.unshift([n,k,'ที่',cpick,'U','']);$('cn').value='';$('ck').value='';save();$('fq').value=n;renderFoodList()};
 $('fq').oninput=()=>{FLIM=FSTEP();renderFoodList()};
 $('fcat').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;FCAT=b.dataset.c;FLIM=FSTEP();$('fq').value='';renderFoodList()});
 $('fmore').onclick=()=>{FLIM+=FSTEP()*2;renderFoodList()};
 let UNDO=null,TT=0;
-function added(d,n,label,k){UNDO={d,n};$('tmsg').textContent=`เพิ่ม ${label} +${fmt(k)} kcal`;$('toast').hidden=false;clearTimeout(TT);TT=setTimeout(()=>{$('toast').hidden=true},4000)}
+function added(d,n,label,k){UNDO={d,n};if(!$('fpk').hidden)fpClose();$('tmsg').textContent=`เพิ่ม ${label} +${fmt(k)} kcal`;$('toast').hidden=false;clearTimeout(TT);TT=setTimeout(()=>{$('toast').hidden=true},4000)}
 $('tundo').onclick=()=>{if(UNDO){const L=S.foods[UNDO.d]||[];L.splice(L.length-UNDO.n,UNDO.n);if(UNDO.mj!=null&&MP){delete doneMap()[UNDO.mj];S.menu=MP;save();renderTMenu()}save();renderEaten();UNDO=null}$('toast').hidden=true};
 $('fsum').onclick=()=>$('eatcard').scrollIntoView({behavior:'smooth',block:'start'});
 $('fd').onchange=renderEaten;
+// ---------- หน้าเลือกอาหาร: แตะหมวด -> แตะจาน -> เลือกปริมาณ ----------
+let FPD=0;
+const fpCatPic=k=>{const f=allFood().find(x=>catOf(x)===k&&emOf(x[0],x[3]));return f?fic(f[3],f[0]):fic(k==='drink'?'milk':k==='pack'?'can':k==='fruit'?'fruit':'plate','')};
+function fpLevel(n){$('fps1').hidden=n!==1;$('fps2').hidden=n!==2;$('fpq').hidden=n!==3;$('fq').parentNode.hidden=n===3;
+  $('fpt').textContent=n===2?(($('fq').value.trim()&&'ผลการค้นหา')||(FCATS.find(c=>c[0]===FCAT)||[,'อาหาร'])[1]):n===3?'กินเท่าไร':'เพิ่มอาหาร';
+  $('fpback').style.visibility=n>1?'visible':'hidden';$('fpbd').scrollTop=0}
+function fpCats(){$('fpcats').innerHTML=FCATS.filter(([k])=>k!=='all'&&(k!=='mine'||S.custom.length)).map(([k,l])=>`<button type="button" class="fpc" data-pc="${k}">${fpCatPic(k)}<span>${l}</span><small>${allFood().filter(f=>catOf(f)===k).length} เมนู</small></button>`).join('')}
+function fpPush(n){FPD++;history.pushState({fpk:n},'')}
+function fpOpen(q){if($('fpk').hidden){$('fpk').hidden=false;document.body.classList.add('fpon');FPD=0;fpPush(1)}
+  $('fq').value=q||'';fpCats();if(q){FLIM=FSTEP();renderFoodList();fpLevel(2);fpPush(2)}else fpLevel(1);
+  if(!q&&innerWidth>820)setTimeout(()=>$('fq').focus({preventScroll:true}),50)}
+function fpClose(){if($('fpk').hidden)return;const n=FPD;FPD=0;$('fpk').hidden=true;document.body.classList.remove('fpon');$('fq').value='';if(n)history.go(-n)}
+addEventListener('popstate',e=>{if($('fpk').hidden)return;const n=e.state&&e.state.fpk;if(!n){FPD=0;$('fpk').hidden=true;document.body.classList.remove('fpon');$('fq').value='';return}
+  FPD=n;if(n===1){$('fq').value='';fpLevel(1)}else fpLevel(n)});
+function fpQty(f){const bd=bad(f[5]),qs=[[0.5,'ครึ่ง'],[1,'1'],[1.5,'1½'],[2,'2']];
+  $('fpq').innerHTML=`<div class="fpdish">${fic(f[3],(f[4]==='U'||!EM[f[0]])?'':f[0])}<b>${esc(f[0])}</b><span class="mut">1 ที่ = ${esc(f[2])} · ${fmt(f[1])} kcal</span>${bd.length?`<p class="fpwarn">⚠️ มี${bd.map(k=>AN[k]).join(', ')} ที่คุณตั้งว่าแพ้</p>`:''}</div>
+   <div class="fpqs">${qs.map(([q,l])=>`<button type="button" class="fpqb" data-pq="${q}"><b>${l}</b><small>ที่</small><span>${fmt(f[1]*q)} kcal</span></button>`).join('')}</div>
+   <p class="mut fpsrc">ⓘ ที่มา: ${SRC[f[4]]||'ใส่เอง'} · ค่าประมาณ ร้านจริงอาจต่าง ±20%</p>`;
+  $('fpq').dataset.f=f[0];fpLevel(3);fpPush(3)}
+$('fpq').addEventListener('click',e=>{const b=e.target.closest('[data-pq]');if(!b)return;const f=allFood().find(x=>x[0]===$('fpq').dataset.f);if(!f)return;const q=+b.dataset.pq,d=$('fd').value||today();
+  (S.foods[d]||(S.foods[d]=[])).push({n:f[0],k:f[1],q,c:f[3]});save();renderEaten();added(d,1,(q===0.5?'ครึ่งที่ ':q!==1?q+' ที่ ':'')+sn(f[0]),f[1]*q)});
+$('fpcats').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!b)return;FCAT=b.dataset.pc;FLIM=FSTEP();$('fq').value='';renderFoodList();fpLevel(2);fpPush(2)});
+$('fq').addEventListener('input',()=>{if($('fpk').hidden)return;const q=$('fq').value.trim();if(q&&!$('fps2').hidden)return fpLevel(2);if(q){fpLevel(2);fpPush(2)}else if(!$('fps2').hidden)history.back()});
+$('fpback').onclick=()=>history.back();$('fpx').onclick=fpClose;
+$('fpadd').onclick=()=>fpOpen();$('fpph').onclick=()=>$('phopen').click();$('fpbc').onclick=()=>$('bcopen').click();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fpk').hidden&&$('fph').hidden&&$('bc').hidden)history.back()});
+function renderFreq(){const t=today(),c={},x0=new Date(t+'T12:00:00');x0.setDate(x0.getDate()-30);const t30=`${x0.getFullYear()}-${String(x0.getMonth()+1).padStart(2,'0')}-${String(x0.getDate()).padStart(2,'0')}`;Object.keys(S.foods).filter(d=>d<t&&d>=t30).forEach(d=>(S.foods[d]||[]).forEach(x=>{const k=x.n;if(!c[k])c[k]={n:x.n,k:x.k,c:x.c,m:0};c[k].m++}));
+  const L=Object.values(c).filter(x=>x.m>=2).sort((a,b)=>b.m-a.m).slice(0,8);$('ffreq').hidden=!L.length;
+  $('ffl').innerHTML=L.map(x=>`<button type="button" class="ffi" data-fr="${esc(x.n)}">${x.n.includes('+')?ficM(x.c,x.n):fic(x.c,EM[x.n]?x.n:'')}<span>${esc(sn(x.n.split('+')[0].trim()))}</span><small>${fmt(x.k)}</small></button>`).join('')}
+$('ffl').addEventListener('click',e=>{const b=e.target.closest('[data-fr]');if(!b)return;const n=b.dataset.fr,f=allFood().find(x=>x[0]===n),d=$('fd').value||today();let it=f?{n:f[0],k:f[1],q:1,c:f[3]}:null;
+  if(!it){for(const k of Object.keys(S.foods).sort().reverse()){const x=(S.foods[k]||[]).find(y=>y.n===n);if(x){it={n:x.n,k:x.k,q:1,c:x.c};break}}}if(!it)return;
+  b.animate&&b.animate([{transform:'scale(.92)'},{transform:'scale(1)'}],{duration:180});(S.foods[d]||(S.foods[d]=[])).push(it);save();renderEaten();added(d,1,sn(n.split('+')[0].trim()),it.k)});
+function fdNote(){const d=$('fd').value,t=today(),el=$('fdnote');if(!el)return;el.hidden=!d||d===t;
+  if(!el.hidden)el.innerHTML=`📅 กำลังบันทึกของวันที่ ${new Date(d+'T00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'})} <button type="button" class="btn sm ghost" id="fdtoday">กลับเป็นวันนี้</button>`}
+$('fdnote').addEventListener('click',e=>{if(e.target.id==='fdtoday'){$('fd').value=today();renderEaten()}});
+
 
 // ---------- ชั่งน้ำหนัก ----------
 function renderLog(){
@@ -1572,7 +1653,7 @@ $('tmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.mm){S.mmode=b.dataset.mm;save();renderTMenu();return}
   if(b.dataset.ta){const j=+b.dataset.ta,it=slotItem(j),L=S.foods[d]||(S.foods[d]=[]);L.push({n:it.n,k:it.k,q:1,c:it.c});dm[j]='ate';S.menu=MP;save();if($('fd').value!==d)$('fd').value=d;renderEaten();renderTMenu();added(d,1,sn(it.n.split('+')[0].trim()),it.k);UNDO.mj=j}
   else if(b.dataset.tr){const j=+b.dataset.tr;MP.p[j]=pickSlot(SL[j][0],mTarget()*SL[j][2],MP.st,MP.p[j],MP.p)??MP.p[j];S.menu=MP;save();renderMenu()}
-  else if(b.dataset.to){const j=+b.dataset.to;dm[j]='other';S.menu=MP;save();renderTMenu();const q=$('fq');q.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>q.focus({preventScroll:true}),400)}
+  else if(b.dataset.to){const j=+b.dataset.to;dm[j]='other';S.menu=MP;save();renderTMenu();fpOpen()}
   else if(b.dataset.tu){const j=+b.dataset.tu;delete dm[j];S.menu=MP;save();renderTMenu()}
 });
 
@@ -1651,7 +1732,7 @@ function phRender(j){j=j||{};const t=$('fd').value||today();
 let PHJ={};
 $('phres').addEventListener('change',e=>{const i=e.target.dataset.pq;if(i==null)return;PHI[+i].q=+e.target.value;phRender(PHJ)});
 $('phres').addEventListener('click',e=>{const d=e.target.closest('[data-pd]');if(d){PHI.splice(+d.dataset.pd,1);phRender(PHJ);return}
-  const o=e.target.closest('[data-po]');if(o){$('fph').hidden=true;$('fq').value=o.dataset.po;$('fq').dispatchEvent(new Event('input'));$('fq').scrollIntoView({block:'center'});return}
+  const o=e.target.closest('[data-po]');if(o){$('fph').hidden=true;fpOpen(o.dataset.po);return}
   if(e.target.id==='phbc'){$('fph').hidden=true;bcOpen()}});
 $('phsave').onclick=()=>{if(!PHI.length)return;const d=$('fd').value||today(),L=S.foods[d]||(S.foods[d]=[]);let k=0;PHI.forEach(x=>{L.push({n:x.f[0],k:x.f[1],q:x.q,c:x.f[3]});k+=x.f[1]*x.q});save();renderEaten();added(d,PHI.length,PHI.length>1?`${PHI.length} อย่างจากรูป`:PHI[0].f[0],k);PHI=[];$('fph').hidden=true};
 $('bcgo').onclick=()=>{bcStop();$('bccam').hidden=true;bcLook($('bcn').value)};
