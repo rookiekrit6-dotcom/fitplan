@@ -9,7 +9,7 @@ const MODELS = {
   qwen: '@cf/qwen/qwen3.8-27b',
 };
 const DEFAULT_MODEL = 'scout';
-const PER_IP_PER_DAY = 60;
+const PER_IP_PER_DAY = 20;
 const MAX_BODY = 450 * 1024;
 
 const cors = (origin) => ({
