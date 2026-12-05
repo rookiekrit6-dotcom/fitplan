@@ -233,6 +233,16 @@ details.day[open]>summary{margin-bottom:6px}
 @media(prefers-reduced-motion:reduce){.fg.an .b{animation:none}}
 .fg.md .hold{position:absolute;left:8px;top:8px;font:600 13px/1 Prompt,sans-serif;font-style:normal;background:rgba(20,16,10,.72);color:#f3d98b;padding:5px 9px;border-radius:999px}
 .mv .fg.md .hold{font-size:12px}
+/* มือถือ: รายการท่าแบบย่อ รูปเล็กข้างชื่อ แตะรูปเพื่อขยาย/เล่นคลิป */
+@media(max-width:700px){.mv:not(.mvbig){grid-template-columns:22px 112px minmax(0,1fr);grid-template-areas:"c m t";align-items:start}
+.mv:not(.mvbig)>.fg,.mv:not(.mvbig)>.fg.md,.todaybig .mv:not(.mvbig)>.fg{width:112px;border-radius:10px}
+.mv:not(.mvbig)>.fg.md .pl{width:28px;height:28px}.mv:not(.mvbig)>.fg.md .pl:after{left:10px;top:7px;border-width:7px;border-left-width:10px}
+.mv:not(.mvbig) .fg.md .hold{left:4px;top:4px;font-size:10px;padding:3px 6px}.mv>input{margin-top:6px}}
+/* คอม: แถบเมนูบนให้อยู่บรรทัดเดียว */
+@media(min-width:821px){header nav .tab{padding:10px 12px;font-size:15px}}
+@media(min-width:821px) and (max-width:1023px){header nav .tab .ui{display:none}}
+/* คอม: หน้าอาหารไม่ยืดเต็มจอ */
+@media(min-width:821px){#food{max-width:760px;margin-inline:auto}}
 #shr img{width:100%;max-width:420px;border-radius:16px;display:block}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @media(min-width:821px){#food>.grid{grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr)}
@@ -393,12 +403,12 @@ body.fpon{overflow:hidden}
   <p>ลดน้ำหนักฟรี ไม่มีหมดอายุ</p>
   <div id="inst" hidden style="margin:-6px 0 14px"><button class="btn sm" id="instb" style="background:#fff;color:#c33d1c">ติดตั้งเป็นแอปบนเครื่องนี้</button> <span id="insti" style="font-size:14px"></span></div>
   <nav role="tablist">
-    <button class="tab" data-v="plan" data-i="target" aria-selected="true">แผนลดน้ำหนัก</button>
-    <button class="tab" data-v="ex" data-i="dumb">ตารางออกกำลังกาย</button>
-    <button class="tab" data-v="food" data-i="bowl">บันทึกอาหาร</button>
+    <button class="tab" data-v="plan" data-i="target" aria-selected="true">แผน</button>
+    <button class="tab" data-v="ex" data-i="dumb">ออกกำลังกาย</button>
+    <button class="tab" data-v="food" data-i="bowl">อาหาร</button>
     <button class="tab" data-v="menu" data-i="chef">เมนูแนะนำ</button>
     <button class="tab" data-v="cook" data-i="fork">สูตรทำเอง</button>
-    <button class="tab" data-v="log" data-i="scale">ความคืบหน้า</button>
+    <button class="tab" data-v="log" data-i="scale">ผลลัพธ์</button>
     <button class="tab" data-v="lib" data-i="book">คลังท่า</button>
     <button class="tab" data-v="src" data-i="check">แหล่งอ้างอิง</button>
   </nav>
@@ -976,7 +986,7 @@ function plateau(){
   const p=P();if(W[W.length-1].w<=p.goal)return'';
   const sl=linreg(W.map(x=>({x:dnum(x.d),y:x.w})))*7;if(sl<=-0.1)return'';
   return `<div class="note warn"><b>น้ำหนักนิ่งมา 2–3 สัปดาห์</b> (แนวโน้ม ${(sl>0?'+':'')+sl.toFixed(2)} กก./สัปดาห์) เช็กทีละข้อ:
-  <ol style="margin:6px 0 0;padding-left:20px"><li>บันทึกอาหารครบไหม โดยเฉพาะเครื่องดื่มหวาน ของว่าง และน้ำมัน</li><li>ดูรอบเอวในแท็บความคืบหน้า ถ้ารอบเอวลดอยู่ แปลว่ายังไปถูกทาง</li><li>น้ำหนักแกว่งจากน้ำ เกลือ และรอบเดือนได้ ให้ดูแนวโน้มต่ออีก 1–2 สัปดาห์</li><li>ถ้ายังนิ่ง ลองติ๊ก "ใช้ค่าเผาผลาญจริง" ด้านบน หรือเพิ่มเวลาเดินวันละ 15–20 นาที</li><li>อย่าลดอาหารต่ำกว่าเกณฑ์ขั้นต่ำ ถ้าเหนื่อยผิดปกติหรือมีโรคประจำตัว ให้ปรึกษาแพทย์</li></ol></div>`;
+  <ol style="margin:6px 0 0;padding-left:20px"><li>บันทึกอาหารครบไหม โดยเฉพาะเครื่องดื่มหวาน ของว่าง และน้ำมัน</li><li>ดูรอบเอวในแท็บผลลัพธ์ ถ้ารอบเอวลดอยู่ แปลว่ายังไปถูกทาง</li><li>น้ำหนักแกว่งจากน้ำ เกลือ และรอบเดือนได้ ให้ดูแนวโน้มต่ออีก 1–2 สัปดาห์</li><li>ถ้ายังนิ่ง ลองติ๊ก "ใช้ค่าเผาผลาญจริง" ด้านบน หรือเพิ่มเวลาเดินวันละ 15–20 นาที</li><li>อย่าลดอาหารต่ำกว่าเกณฑ์ขั้นต่ำ ถ้าเหนื่อยผิดปกติหรือมีโรคประจำตัว ให้ปรึกษาแพทย์</li></ol></div>`;
 }
 $('pnote').addEventListener('change',e=>{if(e.target.id==='usereal'){S.p.useReal=e.target.checked;save();renderAll()}});
 
@@ -1367,19 +1377,20 @@ function stats(){
 const BD=[['run','ก้าวแรก','ออกกำลังกายครั้งแรก',s=>s.exDays>=1],['flame','ไฟติด','ออกกำลังกายติดกัน 3 วัน',s=>s.streak>=3],['dumb','สายเหล็ก','ออกกำลังกายติดกัน 7 วัน',s=>s.streak>=7],['check','นักวินัย','ออกกำลังกายรวม 30 วัน',s=>s.exDays>=30],['fork','คุมกินได้','กินไม่เกินเป้า 7 วัน',s=>s.foodOk>=7],['chef','เซียนคุมกิน','กินไม่เกินเป้า 30 วัน',s=>s.foodOk>=30],['glass','ชุ่มฉ่ำ','ดื่มน้ำครบ 7 วัน',s=>s.waterDays>=7],['scale','ชั่งสม่ำเสมอ','ชั่งน้ำหนัก 8 ครั้ง',s=>s.weighs>=8],['down','ลงแล้ว 1 กก.','น้ำหนักลด 1 กก.',s=>s.lost>=1],['medal','ลงแล้ว 3 กก.','น้ำหนักลด 3 กก.',s=>s.lost>=3],['target','ลงแล้ว 5 กก.','น้ำหนักลด 5 กก.',s=>s.lost>=5],['body','ร่างใหม่','น้ำหนักลด 10 กก.',s=>s.lost>=10]];
 function renderProgress(){
   const s=stats(),days=Array.from({length:7},(_,i)=>dayStr(i));
-  const exN=days.filter(s.ex).length,logged=days.filter(d=>(S.foods[d]||[]).length),okN=logged.filter(d=>daySum(d)<=s.t+xoBonus(d)).length,flr=$('sex').value==='f'?1200:1500,lowN=(S.mode||'lose')==='lose'?logged.filter(d=>daySum(d)<flr).length:0;
-  const avg=logged.length?logged.reduce((a,d)=>a+daySum(d),0)/logged.length:0;
+  const exN=days.filter(s.ex).length,logged=days.filter(d=>(S.foods[d]||[]).length),full=logged.filter(d=>d!==days[0]),cnt=logged.filter(d=>d!==days[0]||daySum(d)>s.t+xoBonus(d)),okN=cnt.filter(d=>daySum(d)<=s.t+xoBonus(d)).length,flr=$('sex').value==='f'?1200:1500,lowN=(S.mode||'lose')==='lose'?full.filter(d=>daySum(d)<flr).length:0;
+  // วันนี้ยังไม่จบวัน: ไม่นับเป็นวันกินน้อย และไม่เอาไปเฉลี่ย
+  const avg=full.length?full.reduce((a,d)=>a+daySum(d),0)/full.length:0;
   const wIn=s.W.filter(x=>x.d>=days[6]),prev=s.W.filter(x=>x.d<days[6]).pop();
   const base=prev||(S.w0&&wIn.length?{w:S.w0}:wIn[0]),last=wIn[wIn.length-1];
-  const chg=base&&last&&base!==last?last.w-base.w:null;
+  const chg=base&&last&&base!==last&&!last.ob?last.w-base.w:null;
   const wn=days.filter(d=>(S.water[d]||0)>=s.g).length;
-  $('wk7').innerHTML=[['scale',chg===null?'–':(chg>0?'+':'')+chg.toFixed(1)+' กก.','น้ำหนักเปลี่ยน'],['dumb',exN+' / '+$('dpw').value,'วันออกกำลังกาย'],['fork',(okN-lowN)+' / '+logged.length,'วันกินพอดีเป้า'+(lowN?` · ${lowN} วันน้อยเกินไป`:'')],['flame',logged.length?fmt(avg):'–','กินเฉลี่ย kcal/วัน'],['glass',wn+' / 7','วันดื่มน้ำครบ'],['check',s.streak+' วัน','ออกกำลังกายติดกันตอนนี้']].filter(([i])=>S.mode!=='ex'||!['fork','flame'].includes(i)).map(([i,b,t])=>`<div class="st">${ui(i)}<b>${b}</b><span>${t}</span></div>`).join('');
+  $('wk7').innerHTML=[['scale',chg===null?'–':(chg>0?'+':'')+chg.toFixed(1)+' กก.','น้ำหนักเปลี่ยน'],['dumb',exN+' / '+$('dpw').value,'วันออกกำลังกาย'],['fork',cnt.length?(okN-lowN)+' / '+cnt.length:'–','วันกินพอดีเป้า'+(lowN?` · ${lowN} วันน้อยเกินไป`:'')],['flame',full.length?fmt(avg):'–','กินเฉลี่ย kcal/วัน'+(full.length?'':' (นับตั้งแต่พรุ่งนี้)')],['glass',wn+' / 7','วันดื่มน้ำครบ'],['check',s.streak+' วัน','ออกกำลังกายติดกันตอนนี้']].filter(([i])=>S.mode!=='ex'||!['fork','flame'].includes(i)).map(([i,b,t])=>`<div class="st">${ui(i)}<b>${b}</b><span>${t}</span></div>`).join('');
   let m=[];
-  if(!logged.length&&!exN&&!wIn.length)m.push('ยังไม่มีข้อมูลสัปดาห์นี้');
-  else{if(exN<+$('dpw').value)m.push(`ออกกำลังกายขาดอีก ${+$('dpw').value-exN} วัน`);else m.push('ออกกำลังกายครบเป้าแล้ว 👍');
-    if(logged.length&&okN<logged.length)m.push(`กินเกินเป้า ${logged.length-okN} วัน`);
+  if(!logged.length&&!exN&&!wIn.filter(x=>!x.ob).length)m.push('บันทึกอาหาร ชั่งน้ำหนัก หรือออกกำลังกายสัก 2–3 วัน ตัวเลขจะขึ้นที่นี่');
+  else{if(exN<+$('dpw').value)m.push(`ออกกำลังกายอีก ${+$('dpw').value-exN} วันก็ครบเป้า ${+$('dpw').value} วัน/สัปดาห์`);else m.push('ออกกำลังกายครบเป้าแล้ว 👍');
+    if(cnt.length&&okN<cnt.length)m.push(`กินเกินเป้า ${cnt.length-okN} วัน`);
     if(chg!==null&&chg>0)m.push('น้ำหนักขึ้นนิดหน่อยเป็นเรื่องปกติ ดูแนวโน้ม 2–3 สัปดาห์');}
-  const fl=$('sex').value==='f'?1200:1500,low=(S.mode||'lose')==='lose'&&logged.length>=3&&avg<fl;
+  const fl=$('sex').value==='f'?1200:1500,low=(S.mode||'lose')==='lose'&&full.length>=3&&avg<fl;
   if(low)m.unshift(`⚠ กินเฉลี่ย ${fmt(avg)} kcal/วัน ต่ำกว่าขั้นต่ำ ${fmt(fl)} ถ้าบันทึกครบแล้วควรกินเพิ่ม (น้อยไปเสี่ยงขาดสารอาหารและเสียกล้ามเนื้อ)`);
   $('wk7n').className=low?'warn wk7w':'mut';$('wk7n').textContent=m.join(' · ');
   $('bdsum').textContent=`🏅 เหรียญรางวัล · ได้แล้ว ${BD.filter(b=>b[3](s)).length}/${BD.length}`;
@@ -1424,7 +1435,7 @@ $('crows').addEventListener('click',e=>{const j=e.target.dataset.rd;if(j===undef
 $('csv').oninput=renderCook;
 $('cclr').onclick=()=>{S.rec=[];save();renderCook()};
 $('csave').onclick=()=>{const n=$('cname').value.trim(),t=recTot(),sv=Math.max(1,+$('csv').value||1);if(!n||!S.rec.length){$('cmsg').textContent='ใส่ชื่อเมนูและวัตถุดิบก่อน';return}
-  S.custom=S.custom.filter(c=>c[0]!==n);S.custom.unshift([n,Math.round(t.k/sv),'ที่ (สูตรของฉัน)','plate','U','']);save();renderFoodList();$('cmsg').textContent=`บันทึก "${n}" ${fmt(t.k/sv)} kcal/ที่ แล้ว ไปเพิ่มได้ในแท็บบันทึกอาหาร`};
+  S.custom=S.custom.filter(c=>c[0]!==n);S.custom.unshift([n,Math.round(t.k/sv),'ที่ (สูตรของฉัน)','plate','U','']);save();renderFoodList();$('cmsg').textContent=`บันทึก "${n}" ${fmt(t.k/sv)} kcal/ที่ แล้ว ไปเพิ่มได้ในแท็บอาหาร`};
 $('ladd2').onclick=()=>{const n=$('ln').value.trim(),g=+$('lg').value,k=+$('lk').value;if(!n||!(g>0)||!(k>=0)){$('lmsg').textContent='ใส่ชื่อ ขนาดหน่วยบริโภค และพลังงานให้ครบ';return}
   const num=id=>$(id).value===''?null:+$(id).value,p=num('lp')||0,f=num('lf')||0,c=num('lc')||0;
   const chk=p*4+f*9+c*4,warn=(p||f||c)&&Math.abs(chk-k)>Math.max(10,k*0.2)?` · โปรตีน ไขมัน และคาร์บรวมได้ ${fmt(chk)} kcal ต่างจากที่ใส่ไว้ ลองเช็กตัวเลขบนฉลากอีกครั้ง`:'';
@@ -1573,8 +1584,8 @@ const obSteps=()=>OM==='ex'?[1,3]:[1,2,3];
 const obShow=()=>{document.querySelectorAll('#o_mode [data-om]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.om===OM));document.querySelectorAll('#ob .lose-o').forEach(x=>x.hidden=OM!=='lose');$('o_algw').hidden=OM==='ex';document.querySelectorAll('#ob section').forEach(x=>x.hidden=+x.dataset.s!==OS);const st=obSteps();$('obstep').textContent=`ขั้นที่ ${st.indexOf(OS)+1} จาก ${st.length}`;$('o_back').style.visibility=OS>1?'visible':'hidden';$('o_next').textContent=OS<3?'ถัดไป':'เริ่มเลย';$('o_err').textContent='';
   $('o_alg').innerHTML=ALG.map(([k,n])=>`<button type="button" data-a="${k}" aria-pressed="${OA.includes(k)}">${n}</button>`).join('');if(OS===2)obHint()};
 function obHint(){const w=+$('o_w').value,g=+$('o_goal').value;if(!(w>0)||!(g>0)||g>=w){$('o_hint').textContent='';return}
-  const sx=$('o_sex').value,ag=+$('o_age').value||30,hh=+$('o_h').value||170,tdee=(10*w+6.25*hh-5*ag+(sx==='m'?5:-161))*(+$('o_act').value||1.2),fl=sx==='m'?1500:1200,maxDef=Math.max(1,Math.min(1000,w*11,tdee-fl)),d=Math.ceil((w-g)*7700/maxDef);$('o_hint').dataset.d=Math.max(d,30);$('o_hint').innerHTML=`ลด ${(w-g).toFixed(1)} กก. ให้ปลอดภัย ควรใช้อย่างน้อย <b>${d} วัน</b> (ลดไม่เกิน 1% ของน้ำหนักตัวต่อสัปดาห์ และกินไม่ต่ำกว่า ${fmt(fl)} kcal/วัน) <button class="btn sm ghost" type="button" id="o_use">ใช้ ${Math.max(d,30)} วัน</button>`;$('o_use').onclick=()=>{$('o_days').value=Math.max(d,30)}}
-['o_w','o_goal','o_act'].forEach(i=>$(i).addEventListener('input',obHint));
+  const sx=$('o_sex').value,ag=+$('o_age').value||30,hh=+$('o_h').value||170,tdee=(10*w+6.25*hh-5*ag+(sx==='m'?5:-161))*(+$('o_act').value||1.2),fl=sx==='m'?1500:1200,maxDef=Math.max(1,Math.min(1000,w*11,tdee-fl)),d=Math.ceil((w-g)*7700/maxDef);$('o_hint').dataset.d=Math.max(d,30);$('o_hint').innerHTML=`ลด ${(w-g).toFixed(1)} กก. ให้ปลอดภัย ควรใช้อย่างน้อย <b>${d} วัน</b> (ลดไม่เกิน 1% ของน้ำหนักตัวต่อสัปดาห์ และกินไม่ต่ำกว่า ${fmt(fl)} kcal/วัน)${+$('o_days').value<Math.max(d,30)?` <button class="btn sm ghost" type="button" id="o_use">ใช้ ${Math.max(d,30)} วัน</button>`:''}`;if($('o_use'))$('o_use').onclick=()=>{$('o_days').value=Math.max(d,30);obHint()}}
+['o_w','o_goal','o_act'].forEach(i=>$(i).addEventListener('input',obHint));$('o_days').addEventListener('input',()=>{delete $('ob').dataset.warned;obHint()});
 $('o_alg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.a;OA=OA.includes(k)?OA.filter(x=>x!==k):[...OA,k];b.setAttribute('aria-pressed',OA.includes(k))});
 const inR=(v,[a,b])=>v!==''&&isFinite(+v)&&+v>=a&&+v<=b;
 $('o_back').onclick=()=>{if(OS>1){const st=obSteps();OS=st[Math.max(0,st.indexOf(OS)-1)];obShow()}};
@@ -1583,7 +1594,7 @@ $('o_soft').addEventListener('change',()=>{$('o_soft').dataset.t=1});
 $('o_next').onclick=()=>{
   if(OS===1&&!$('o_sex').value){$('o_err').textContent='เลือกเพศก่อนครับ (ใช้คำนวณแคลอรี่ ชาย/หญิงต่างกันประมาณ 200–260 kcal ต่อวัน)';$('o_sex').focus();return}
   if(OS===1){const bad=['o_age','o_h','o_w'].filter((i,j)=>!inR($(i).value,[LIM.age,LIM.h,LIM.w][j]));if(bad.length){$('o_err').textContent=+$('o_age').value>0&&+$('o_age').value<18?'อายุต่ำกว่า 18 ปี ควรให้แพทย์หรือนักกำหนดอาหารวางแผนให้ครับ':'กรอกอายุ (18–100) ส่วนสูง (120–230 ซม.) และน้ำหนัก (30–300 กก.) ให้ครบ';return}}
-  if(OS===2&&OM==='lose'){if(!inR($('o_goal').value,LIM.goal)||!inR($('o_days').value,LIM.days)){$('o_err').textContent='กรอกน้ำหนักเป้าหมาย และจำนวนวัน (7–1,095 วัน)';return}const sd=+($('o_hint').dataset.d||0);if(sd&&+$('o_days').value<sd&&!$('ob').dataset.warned){$('ob').dataset.warned=1;$('o_err').textContent='จำนวนวันน้อยเกินไปสำหรับการลดอย่างปลอดภัย ปรับเป็น '+sd+' วันให้แล้ว (กด "ถัดไป" อีกครั้งถ้าจะใช้ค่านี้)';$('o_days').value=sd;return}}
+  if(OS===2&&OM==='lose'){if(!inR($('o_goal').value,LIM.goal)||!inR($('o_days').value,LIM.days)){$('o_err').textContent='กรอกน้ำหนักเป้าหมาย และจำนวนวัน (7–1,095 วัน)';return}const sd=+($('o_hint').dataset.d||0);if(sd&&+$('o_days').value<sd&&!$('ob').dataset.warned){$('ob').dataset.warned=1;$('o_err').textContent='จำนวนวันน้อยเกินไปสำหรับการลดอย่างปลอดภัย ปรับเป็น '+sd+' วันให้แล้ว กด "ถัดไป" อีกครั้งเพื่อใช้ค่านี้';$('o_days').value=sd;obHint();return}}
   if(OS===1&&!$('o_soft').dataset.t){const bmi=+$('o_w').value/((+$('o_h').value/100)**2);$('o_soft').checked=bmi>=30||+$('o_age').value>=60}
   if(OS<3){const st=obSteps();OS=st[st.indexOf(OS)+1];obShow();return}
   [['sex','o_sex'],['age','o_age'],['h','o_h'],['w','o_w'],['goal','o_goal'],['days','o_days'],['act','o_act'],['lvl','o_lvl'],['dpw','o_dpw']].forEach(([a,b])=>$(a).value=$(b).value);
@@ -1654,7 +1665,7 @@ $('cpick').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(
 document.querySelectorAll('.tab').forEach(b=>b.insertAdjacentHTML('afterbegin',ui(b.dataset.i)));
 
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details[data-mv]'))return;const b=d.querySelector('.dv');if(d.open&&b&&!b.innerHTML&&!d.closest('.mv'))b.innerHTML=mfig(d.dataset.mv,1).replace('fg md','fg md big')},true);
-document.addEventListener('click',e=>{const f=e.target.closest('.mv > .fg.md');if(!f)return;const id=f.parentElement.querySelector('details[data-mv]')?.dataset.mv;if(id&&MVV.has(id)&&!f.querySelector('video')){f.innerHTML=`<video src="mv/${id}.mp4" poster="mv/${id}.jpg" autoplay muted loop playsinline></video>`}else{const v=f.querySelector('video');if(v)v.paused?v.play():v.pause()}});
+document.addEventListener('click',e=>{const f=e.target.closest('.mv > .fg.md');if(!f)return;f.parentElement.classList.add('mvbig');const id=f.parentElement.querySelector('details[data-mv]')?.dataset.mv;if(id&&MVV.has(id)&&!f.querySelector('video')){f.innerHTML=`<video src="mv/${id}.mp4" poster="mv/${id}.jpg" autoplay muted loop playsinline></video>`}else{const v=f.querySelector('video');if(v)v.paused?v.play():v.pause()}});
 drawPick();drawAlg();drawIngSel();renderFoodList();renderAll();
 $('malgl').onclick=e=>{e.preventDefault();go('plan');const d=$('pset');d.open=true;$('padv').open=true;setTimeout(()=>$('alg').scrollIntoView({block:'center'}),250)};
 $('reob').onclick=openOb;if(FIRST)openOb();$('pset').open=innerWidth>820;
