@@ -371,6 +371,19 @@ body.fpon{overflow:hidden}
 .fsetx{border:0;border-left:1px solid var(--cardline);background:none;color:var(--mut);padding:0 12px;cursor:pointer;font:600 14px Sarabun,sans-serif}.fsetx.sure{color:#fff;background:#b3261e}
 .fsub{margin:8px 0 4px;font-size:13px}
 #fsetsave{margin-top:10px}#fsetf{margin-top:10px}.fsetl{display:grid;gap:6px;margin-top:8px}.fsetc{display:flex;gap:8px;align-items:center;font-weight:400}
+
+/* ---- phases 2-5: ง่ายขึ้น ---- */
+#tdo{display:block}
+#tdo .tdh{margin-bottom:10px}
+@media(max-width:820px){#tdo{display:grid;grid-template-columns:1fr 1fr;gap:10px}#tdo .tdh,#tdo .tdn{grid-column:1/-1;margin:0}
+ #tdo .tdi{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;align-items:start;min-height:118px;padding:12px;border:1px solid var(--cardline);border-radius:16px;background:light-dark(#fffdf6,#1f1810);text-align:left}
+ #tdo .tdi .tdc{grid-column:2;grid-row:1}#tdo .tdi .tdx{grid-column:1/-1;grid-row:1/3;display:flex;flex-direction:column;gap:4px}#tdo .tdi .tda{display:none}
+ #tdo .tdi .tdx b{display:flex;flex-direction:column;gap:2px;font-size:17px}#tdo .tdi .tdic{font-size:28px;line-height:1.1}#tdo .tdi small{font-size:13px;line-height:1.35}}
+.tdic{margin-right:6px}
+.qwr{display:grid;grid-template-columns:52px 1fr 52px auto;gap:8px}.qws{font-size:24px;padding:0;min-height:48px}
+#nudge .nz{font-size:14px;padding:8px 12px;gap:8px}#nudge .nz .btn{padding:6px 10px;font-size:13px;min-height:34px}
+.padv{margin-top:12px}.padv>summary{cursor:pointer;color:var(--gold);font-weight:600}
+#wk7n{margin:0 0 12px;font-size:16px}
 </style>
 </head>
 <body>
@@ -406,18 +419,19 @@ body.fpon{overflow:hidden}
       <div><label for="w">น้ำหนักตอนนี้ (กก.)</label><input id="w" type="number" step="0.1" value="80"></div></div>
       <div class="row2 lose-only"><div><label for="goal">น้ำหนักเป้าหมาย</label><input id="goal" type="number" step="0.1" value="72"></div>
       <div><label for="days">ทำกี่วัน</label><input id="days" type="number" value="90"></div></div>
-      <label for="act">ชีวิตประจำวัน (ไม่นับออกกำลังกาย)</label>
+      <details class="padv" id="padv"><summary>ตั้งค่าเพิ่มเติม (กิจวัตร วันเริ่ม แพ้อาหาร)</summary><label for="act">ชีวิตประจำวัน (ไม่นับออกกำลังกาย)</label>
       <select id="act"><option value="1.2">นั่งทำงานเป็นหลัก (×1.2)</option><option value="1.375">ยืน/เดินบ่อย (×1.375)</option><option value="1.55">งานใช้แรงทั้งวัน (×1.55)</option></select>
       <label for="start">เริ่มวันที่</label><input id="start" type="date">
       <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;margin-top:14px"><input type="checkbox" id="eatback" style="width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--c)"> นับแคลอรี่ออกกำลังกายเพิ่มในโควต้ากิน</label><details class="info"><summary>ⓘ ทำไมแนะนำให้ปิด</summary><p class="mut">คนส่วนใหญ่และนาฬิกาประเมินการเผาผลาญเกินจริง ถ้าเปิด เว็บจะนับให้แค่ครึ่งเดียวของที่บันทึกเอง</p></details>
       <label>แพ้อาหาร (ตัดออกจากเมนูแนะนำ)</label><div class="chips" id="alg"></div>
       <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin-top:12px"><input type="checkbox" id="msg" style="width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--c)"> เลี่ยงผงชูรส</label><details class="info"><summary>ⓘ เว็บช่วยอะไร</summary><p class="mut">บอกให้สั่งร้านว่า "ไม่ใส่ผงชูรส" และเตือนให้ดูฉลาก (INS 621) ในของซื้อ</p></details>
+      </details>
       <button class="btn sm ghost" id="reob" style="margin-top:14px">เปิดตัวช่วยตั้งค่าใหม่</button>
     </details>
     <div>
       <div class="hero" id="phero"></div>
       <div class="card tdo" id="tdo"></div>
-      <div class="card qw"><label for="qw">ชั่งน้ำหนักวันนี้ (กก.)</label><div class="qwr"><input id="qw" type="number" step="0.1" inputmode="decimal" placeholder="เช่น 71.4"><button class="btn" id="qwb">บันทึก</button></div><div class="mut" id="qwm"></div></div>
+      <div class="card qw"><label for="qw">ชั่งน้ำหนักวันนี้ (กก.)</label><div class="qwr"><button type="button" class="btn ghost qws" data-qs="-0.1" aria-label="ลด 0.1 กก.">−</button><input id="qw" type="number" step="0.1" inputmode="decimal" placeholder="เช่น 71.4"><button type="button" class="btn ghost qws" data-qs="0.1" aria-label="เพิ่ม 0.1 กก.">+</button><button class="btn" id="qwb">บันทึก</button></div><div class="mut" id="qwm"></div></div>
       <button type="button" class="btn ghost" id="qex" style="width:100%;margin:-4px 0 12px">+ บันทึกออกกำลังกายที่ทำเอง</button>
       <details class="more"><summary>ⓘ ดูตัวเลขเพิ่ม</summary><div class="stats" id="pstats"></div></details>
       <div class="card"><h3>เส้นทางน้ำหนัก</h3><div class="mut"><span class="lose-only">เส้นประ = ตามแผน · </span>จุด = ที่ชั่งจริง</div><div class="fig" id="chart"><svg></svg></div></div>
@@ -428,11 +442,11 @@ body.fpon{overflow:hidden}
 
 <section class="view" id="ex">
   <div class="seg" id="extab" style="margin:0 0 14px"><button type="button" data-et="plan" aria-pressed="true">ตารางของเว็บ</button><button type="button" data-et="own" aria-pressed="false">ออกกำลังกายเอง</button></div>
-  <div class="et-plan"><p class="mut" id="exsum" style="margin:0 0 10px"></p>
+  <div class="et-plan">
   <div class="days" id="week"></div>
   <p class="mut" style="margin:14px 0 0">ไปวิ่ง ว่ายน้ำ เล่นกีฬา หรือเข้ายิมเอง? <a href="#" id="toown" style="color:var(--gold1)">บันทึกที่แท็บ "ออกกำลังกายเอง" →</a></p></div>
   <div class="card et-own" id="xocard"><h3>บันทึกออกกำลังกายเอง</h3>
-    <p class="mut" style="margin:4px 0 10px">กีฬา เข้ายิม หรือตัวเลขจากนาฬิกา (ตารางของเว็บนับให้เองแล้ว)</p>
+    
     <div class="seg" id="xomode" style="margin-bottom:10px"><button type="button" aria-pressed="true" data-xm="a">เลือกกิจกรรม</button><button type="button" aria-pressed="false" data-xm="w">ใส่แคลอรี่จากนาฬิกา</button></div>
     <label for="xod">วันไหน</label><select id="xod"><option value="0">วันนี้</option><option value="1">เมื่อวาน</option><option value="2">2 วันก่อน</option></select>
     <div id="xoa" class="xogrid"><div class="xolw"><div class="xolst" id="xolst" role="listbox" aria-label="เลือกกิจกรรม"></div><div class="xomore" id="xomore" aria-hidden="true">เลื่อนดูอีก ↓</div></div><div class="xodet"><input type="hidden" id="xoact"><div id="xoinfo" class="mut">เลือกกิจกรรมทางซ้ายก่อน</div>
@@ -445,6 +459,7 @@ body.fpon{overflow:hidden}
     <div class="xook" id="xook" hidden></div>
     <div id="xolist" style="margin-top:10px"></div></div>
   <details class="card more et-plan" style="margin-top:16px"><summary>⚙ ตั้งค่าตาราง (ระดับ วันต่อสัปดาห์ เวลา)</summary>
+    <p class="mut" id="exsum" style="margin:8px 0 0"></p>
     <div class="row2" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
       <div><label for="lvl">ระดับ</label><select id="lvl"><option value="1">มือใหม่</option><option value="2">ปานกลาง</option><option value="3">หนัก</option></select></div>
       <div><label for="dpw">ออกกี่วัน/สัปดาห์</label><select id="dpw"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
@@ -506,7 +521,7 @@ body.fpon{overflow:hidden}
 
 <section class="view" id="log">
   <h2>สัปดาห์นี้เป็นยังไงบ้าง</h2>
-  <div class="stats" id="wk7"></div><p id="wk7n"></p>
+  <p id="wk7n"></p><div class="stats" id="wk7"></div>
   <details class="card fold" id="bdfold"><summary id="bdsum">🏅 เหรียญรางวัล</summary><div class="badges" id="badges"></div></details>
   <div class="card" style="margin-top:14px"><h3>ประวัติน้ำหนัก</h3><p class="mut">ชั่งน้ำหนักวันนี้ได้ที่หน้า "แผน" จุดจะขึ้นบนกราฟให้เทียบกับแผน</p><div id="wl"></div>
     <details class="more" style="margin-top:10px"><summary>+ บันทึกน้ำหนักย้อนหลัง</summary>
@@ -1011,7 +1026,7 @@ function renderEx(){
     if(d.rest)return wrap(`<span>${d.n}${tl}</span><span class="mut">วันพัก</span>`,`<button class="btn ${isT?'gobtn':'sm'}" data-go="${di}" style="${isT?'':'margin:8px 0'}">${ui('play')}ยืดเหยียด ${Math.round(P.secs/60)} นาที</button><p class="mut">วันพัก: เดินเล่น 20–30 นาที + ยืดเบา ๆ</p><div class="mut sec">1. วอร์มอัพ</div>${d.warm.map(id=>mv(id,'w:'+id)).join('')}<div class="mut sec">2. ยืดเหยียด</div>${d.list.map(id=>mv(id)).join('')}`);
     const avg=d.list.reduce((s,id)=>s+M[id][3],0)/d.list.length;
     const k=P.kc;
-    return wrap(`<span>${d.n}${tl}</span><span class="mut">${d.focus} · ~${fmt(k)} kcal</span>`,`<button class="btn ${isT?'gobtn':'sm'}" data-go="${di}" style="${isT?'':'margin:8px 0'}">${ui('play')}เริ่มจับเวลา ${Math.round(P.secs/60)} นาที</button><p class="mut tmsum">ท่าละ ${d.work} วิ · พักระหว่างท่า ${d.restS} วิ · ${d.R} รอบ${d.R>1?' · พักยาว 1 นาทีระหว่างรอบ':''}</p><details class="info"><summary>ⓘ วิธีเล่น</summary><p class="mut">วอร์มอัพ 1 นาทีครึ่ง → ทำท่าตามลำดับ ${d.list.length} ท่า วน ${d.R} รอบ (มีพักระหว่างท่า และพักยาวระหว่างรอบ) → คูลดาวน์ยืดเหยียด ${d.cool.length} ท่า ตัวจับเวลาบอกทุกช่วง ถ้าเหนื่อยกด "หยุดพัก" ได้ตลอด</p></details><div class="mut sec">1. วอร์มอัพ</div>${d.warm.map(id=>mv(id,'w:'+id)).join('')}<div class="mut sec">2. ท่าหลัก วน ${d.R} รอบ ตามลำดับนี้</div>${d.list.map(id=>mv(id)).join('')}<div class="mut sec">3. คูลดาวน์</div>${d.cool.map(id=>mv(id)).join('')}`);
+    return wrap(`<span>${d.n}${tl}</span><span class="mut">${d.focus} · ~${fmt(k)} kcal</span>`,`<button class="btn ${isT?'gobtn':'sm'}" data-go="${di}" style="${isT?'':'margin:8px 0'}">${ui('play')}เริ่มจับเวลา ${Math.round(P.secs/60)} นาที</button><details class="info"><summary>ⓘ วิธีเล่น</summary><p class="mut tmsum" style="margin:6px 0">ท่าละ ${d.work} วิ · พักระหว่างท่า ${d.restS} วิ · ${d.R} รอบ${d.R>1?' · พักยาว 1 นาทีระหว่างรอบ':''}</p><p class="mut">วอร์มอัพ 1 นาทีครึ่ง → ทำท่าตามลำดับ ${d.list.length} ท่า วน ${d.R} รอบ (มีพักระหว่างท่า และพักยาวระหว่างรอบ) → คูลดาวน์ยืดเหยียด ${d.cool.length} ท่า ตัวจับเวลาบอกทุกช่วง ถ้าเหนื่อยกด "หยุดพัก" ได้ตลอด</p></details><div class="mut sec">1. วอร์มอัพ</div>${d.warm.map(id=>mv(id,'w:'+id)).join('')}<div class="mut sec">2. ท่าหลัก วน ${d.R} รอบ ตามลำดับนี้</div>${d.list.map(id=>mv(id)).join('')}<div class="mut sec">3. คูลดาวน์</div>${d.cool.map(id=>mv(id)).join('')}`);
   }).join('');
   const ps=progStep();
   $('exsum').textContent=(ps?`ความหนักขั้นที่ ${ps}/2 (ทำท่านานขึ้น ${5*ps} วิ) · `:'')+`ทั้งสัปดาห์เผาราว ${fmt(exKcalWeek())} kcal`;
@@ -1126,7 +1141,7 @@ $('ladd').onclick=()=>{const d=$('ld').value||today(),w=+$('lw').value;if(!w)ret
 $('wl').addEventListener('click',e=>{const d=e.target.dataset.del;if(!d)return;S.wlog=S.wlog.filter(x=>x.d!==d);save();renderAll()});
 
 // ---------- คลังท่า ----------
-$('libx').innerHTML=MV.map(m=>`<div class="card">${fig(m[0],1)}<h3>${m[1]}</h3><span class="tag">${m[2]}</span> <span class="mut">${m[4]} · MET ${m[3]} (Compendium ${MCs(m[0])})</span><ol>${m[5].map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join('');
+$('libx').innerHTML=MV.map(m=>`<div class="card">${fig(m[0],1)}<h3>${m[1]}</h3><span class="tag">${m[2]}</span> <span class="mut" title="MET ${m[3]} (Compendium ${MCs(m[0])})">${m[4]} · ความหนัก${m[3]<3?'เบา':m[3]<6?'ปานกลาง':'หนัก'}</span><ol>${m[5].map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join('');
 
 
 // ---------- เมนูแนะนำ ----------
@@ -1353,7 +1368,7 @@ function renderProgress(){
   const base=prev||(S.w0&&wIn.length?{w:S.w0}:wIn[0]),last=wIn[wIn.length-1];
   const chg=base&&last&&base!==last?last.w-base.w:null;
   const wn=days.filter(d=>(S.water[d]||0)>=s.g).length;
-  $('wk7').innerHTML=[['scale',chg===null?'–':(chg>0?'+':'')+chg.toFixed(1)+' กก.','น้ำหนักเปลี่ยน'],['dumb',exN+' / '+$('dpw').value,'วันออกกำลังกาย (เป้าต่อสัปดาห์)'],['fork',(okN-lowN)+' / '+logged.length,'วันกินพอดีเป้า / วันที่บันทึก'+(lowN?` · ${lowN} วันกินน้อยเกินไป`:'')],['flame',logged.length?fmt(avg):'–','กินเฉลี่ย kcal/วัน'],['glass',wn+' / 7','วันดื่มน้ำครบ'],['check',s.streak+' วัน','ออกกำลังกายติดกันตอนนี้']].filter(([i])=>S.mode!=='ex'||!['fork','flame'].includes(i)).map(([i,b,t])=>`<div class="st">${ui(i)}<b>${b}</b><span>${t}</span></div>`).join('');
+  $('wk7').innerHTML=[['scale',chg===null?'–':(chg>0?'+':'')+chg.toFixed(1)+' กก.','น้ำหนักเปลี่ยน'],['dumb',exN+' / '+$('dpw').value,'วันออกกำลังกาย'],['fork',(okN-lowN)+' / '+logged.length,'วันกินพอดีเป้า'+(lowN?` · ${lowN} วันน้อยเกินไป`:'')],['flame',logged.length?fmt(avg):'–','กินเฉลี่ย kcal/วัน'],['glass',wn+' / 7','วันดื่มน้ำครบ'],['check',s.streak+' วัน','ออกกำลังกายติดกันตอนนี้']].filter(([i])=>S.mode!=='ex'||!['fork','flame'].includes(i)).map(([i,b,t])=>`<div class="st">${ui(i)}<b>${b}</b><span>${t}</span></div>`).join('');
   let m=[];
   if(!logged.length&&!exN&&!wIn.length)m.push('ยังไม่มีข้อมูลสัปดาห์นี้ เริ่มจากบันทึกอาหารมื้อถัดไป หรือกดเริ่มจับเวลาในตารางออกกำลังกาย');
   else{if(exN<+$('dpw').value)m.push(`ออกกำลังกายขาดอีก ${+$('dpw').value-exN} วันจากเป้า`);else m.push('ออกกำลังกายครบตามเป้าสัปดาห์นี้');
@@ -1600,7 +1615,7 @@ function renderToday(){const el=$('tdo');if(!el)return;const t=today(),st=stats(
   const ml=wAdds(t).reduce((a,x)=>a+x,0),gml=$('sex').value==='f'?1600:2000;
   I.push({k:'water',ok:ml>=gml,p:Math.min(1,ml/gml),t:'ดื่มน้ำ',s:`${fmt(ml)} / ${fmt(gml)} มล.`});
   const n=I.filter(x=>x.ok).length,all=n===I.length;
-  try{qwInfo()}catch(e){}el.innerHTML=`<h3 class="tdh"><span>วันนี้ต้องทำ</span><span class="mut">${n}/${I.length}</span></h3>${I.map(x=>`<button type="button" class="tdi${x.ok?' ok':''}${x.bad?' bad':''}" data-to="${x.k}"><span class="tdc" aria-hidden="true"${!x.ok&&!x.bad&&x.p>0?` style="background:conic-gradient(var(--gold) ${Math.round(x.p*100)}%,transparent 0)"`:''}>${x.ok?'✓':x.bad?'!':''}</span><span class="tdx"><b>${x.t}</b><small>${x.s}</small></span><span class="tda" aria-hidden="true">›</span></button>`).join('')}<p class="tdn">${all?'<b>ครบแล้ววันนี้ 🎉</b> ':''}พรุ่งนี้: ${tmrw()}${wd?'':''}</p>`}
+  try{qwInfo()}catch(e){}el.innerHTML=`<h3 class="tdh"><span>วันนี้ต้องทำ</span><span class="mut">${n}/${I.length}</span></h3>${I.map(x=>`<button type="button" class="tdi${x.ok?' ok':''}${x.bad?' bad':''}" data-to="${x.k}"><span class="tdc" aria-hidden="true"${!x.ok&&!x.bad&&x.p>0?` style="background:conic-gradient(var(--gold) ${Math.round(x.p*100)}%,transparent 0)"`:''}>${x.ok?'✓':x.bad?'!':''}</span><span class="tdx"><b><span class="tdic" aria-hidden="true">${({w:'⚖️',ex:'🏃',food:'🍚',water:'💧'})[x.k]||''}</span>${x.t}</b><small>${x.s}</small></span><span class="tda" aria-hidden="true">›</span></button>`).join('')}<p class="tdn">${all?'<b>ครบแล้ววันนี้ 🎉</b> ':''}พรุ่งนี้: ${tmrw()}${wd?'':''}</p>`}
 function goTo(k){const t=today();if(k==='w'){go('plan');const q=$('qw');q.closest('.card').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>q.focus({preventScroll:true}),350);return}
   if(k==='ex'){go('ex');return}
   if(k==='food'||k==='water'){$('fd').value=t;go('food');renderEaten();renderWater();setTimeout(()=>(k==='water'?$('water'):$('fstats')).scrollIntoView({behavior:'smooth',block:'start'}),60);return}
@@ -1636,11 +1651,12 @@ document.querySelectorAll('.tab').forEach(b=>b.insertAdjacentHTML('afterbegin',u
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details[data-mv]'))return;const b=d.querySelector('.dv');if(d.open&&b&&!b.innerHTML&&!d.closest('.mv'))b.innerHTML=mfig(d.dataset.mv,1).replace('fg md','fg md big')},true);
 document.addEventListener('click',e=>{const f=e.target.closest('.mv > .fg.md');if(!f)return;const id=f.parentElement.querySelector('details[data-mv]')?.dataset.mv;if(id&&MVV.has(id)&&!f.querySelector('video')){f.innerHTML=`<video src="mv/${id}.mp4" poster="mv/${id}.jpg" autoplay muted loop playsinline></video>`}else{const v=f.querySelector('video');if(v)v.paused?v.play():v.pause()}});
 drawPick();drawAlg();drawIngSel();renderFoodList();renderAll();
-$('malgl').onclick=e=>{e.preventDefault();go('plan');const d=$('pset');d.open=true;setTimeout(()=>$('alg').scrollIntoView({block:'center'}),250)};
+$('malgl').onclick=e=>{e.preventDefault();go('plan');const d=$('pset');d.open=true;$('padv').open=true;setTimeout(()=>$('alg').scrollIntoView({block:'center'}),250)};
 $('reob').onclick=openOb;if(FIRST)openOb();$('pset').open=innerWidth>820;
 $('qwb').onclick=()=>{const w=+$('qw').value;if(!(w>20&&w<400)){$('qwm').textContent='ใส่น้ำหนักเป็นกิโลกรัม เช่น 71.4';return}const d=today();S.wlog=S.wlog.filter(x=>x.d!==d);S.wlog.push({d,w,real:1});$('w').value=[...S.wlog].sort((a,b)=>b.d.localeCompare(a.d))[0].w;$('qw').value='';save();renderAll();qwInfo()};
 function qwInfo(){const l=[...(S.wlog||[])].sort((a,b)=>b.d.localeCompare(a.d))[0];$('qwm').textContent=l?(l.d===today()?(obW(l)?`ใช้น้ำหนักตอนตั้งค่า ${l.w} กก. เป็นจุดเริ่ม`:`บันทึกวันนี้แล้ว ${l.w} กก. · ชั่งซ้ำได้ ระบบจะแทนค่าเดิม`):`ชั่งล่าสุด ${l.w} กก. (${new Date(l.d+'T00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'})})`):''}
 qwInfo();
+document.querySelector('.qwr').addEventListener('click',e=>{const b=e.target.closest('[data-qs]');if(!b)return;const q=$('qw');let v=parseFloat(q.value);if(!isFinite(v)){const l=[...(S.wlog||[])].sort((a,b)=>b.d.localeCompare(a.d))[0];v=l?+l.w:+$('w').value||0;if(!v)return;q.value=v.toFixed(1);return}q.value=Math.max(20,v+ +b.dataset.qs).toFixed(1)});
 
 // ---------- ตั้งเตือนในปฏิทิน ----------
 const RD=['MO','TU','WE','TH','FR','SA','SU'];
