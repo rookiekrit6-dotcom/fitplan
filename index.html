@@ -360,6 +360,17 @@ body.fpon{overflow:hidden}
 .fpqb b{font:700 28px Prompt,sans-serif;color:var(--gold)}.fpqb span{color:var(--mut);font-size:13px}
 .fpqb[data-pq="1"]{background:linear-gradient(var(--gold1),var(--gold2));color:#1a1209;border-color:transparent}.fpqb[data-pq="1"] b,.fpqb[data-pq="1"] span{color:#1a1209}
 .fpsrc{text-align:center;margin-top:16px;font-size:13px}
+
+#frep{display:grid;gap:10px;margin-bottom:6px}#frep:empty{display:none}
+.frepy{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:56px;font-size:18px;border-radius:16px;text-align:left}
+.frepy small{font-size:13px;color:var(--mut);font-weight:400}
+.fsets{display:flex;flex-wrap:wrap;gap:8px}
+.fset{display:inline-flex;align-items:stretch;border:1px solid var(--cardline);border-radius:14px;overflow:hidden;background:light-dark(#fffdf6,#1f1810)}
+.fsetb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;border:0;background:none;color:var(--ink);font:700 16px Sarabun,sans-serif;cursor:pointer;text-align:left}
+.fsetb small{font-weight:400;font-size:12px;color:var(--mut)}
+.fsetx{border:0;border-left:1px solid var(--cardline);background:none;color:var(--mut);padding:0 12px;cursor:pointer;font:600 14px Sarabun,sans-serif}.fsetx.sure{color:#fff;background:#b3261e}
+.fsub{margin:8px 0 4px;font-size:13px}
+#fsetsave{margin-top:10px}#fsetf{margin-top:10px}.fsetl{display:grid;gap:6px;margin-top:8px}.fsetc{display:flex;gap:8px;align-items:center;font-weight:400}
 </style>
 </head>
 <body>
@@ -454,8 +465,8 @@ body.fpon{overflow:hidden}
     <button type="button" class="btn ghost fmid" id="fpph">📷 ถ่ายรูป</button>
     <button type="button" class="btn ghost fmid" id="fpbc">▥ สแกนซอง</button>
   </div>
-  <div class="card" id="ffreq" hidden><h3>กินบ่อย <span class="mut">แตะ = เพิ่ม 1 ที่</span></h3><div class="frow" id="ffl"></div></div>
-  <div class="card" id="eatcard"><h3>วันนี้กินอะไรไป</h3><div class="bar" hidden><i id="fbar"></i></div><div id="eaten"></div></div>
+  <div class="card" id="ffreq" hidden><h3>กินซ้ำ แตะเดียว</h3><div id="frep"></div><p class="mut fsub" id="fflh">กินบ่อย (แตะ = เพิ่ม 1 ที่)</p><div class="frow" id="ffl"></div></div>
+  <div class="card" id="eatcard"><h3>วันนี้กินอะไรไป</h3><div class="bar" hidden><i id="fbar"></i></div><div id="eaten"></div><button type="button" class="btn sm ghost" id="fsetsave" hidden>⭐ บันทึกรายการนี้เป็นชุดประจำ</button><div id="fsetf" hidden></div></div>
   <details class="card tmfold" id="tmfold"><summary>🍱 เมนูแนะนำวันนี้ <span class="mut">ไม่รู้จะกินอะไร แตะดู</span></summary><div id="tmenu"></div></details>
   <div class="card" id="watcard" style="margin-top:14px"><h3>น้ำดื่มวันนี้</h3><div id="water" style="margin-top:6px"></div><div class="mut" id="wsum"></div></div>
   <details class="fback"><summary>📅 บันทึกย้อนหลัง</summary><label for="fd">เลือกวันที่</label><input id="fd" type="date"></details>
@@ -1071,11 +1082,32 @@ $('fpback').onclick=()=>history.back();$('fpx').onclick=fpClose;
 $('fpadd').onclick=()=>fpOpen();$('fpph').onclick=()=>$('phopen').click();$('fpbc').onclick=()=>$('bcopen').click();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fpk').hidden&&$('fph').hidden&&$('bc').hidden)history.back()});
 function renderFreq(){const t=today(),c={},x0=new Date(t+'T12:00:00');x0.setDate(x0.getDate()-30);const t30=`${x0.getFullYear()}-${String(x0.getMonth()+1).padStart(2,'0')}-${String(x0.getDate()).padStart(2,'0')}`;Object.keys(S.foods).filter(d=>d<t&&d>=t30).forEach(d=>(S.foods[d]||[]).forEach(x=>{const k=x.n;if(!c[k])c[k]={n:x.n,k:x.k,c:x.c,m:0};c[k].m++}));
-  const L=Object.values(c).filter(x=>x.m>=2).sort((a,b)=>b.m-a.m).slice(0,8);$('ffreq').hidden=!L.length;
+  const L=Object.values(c).filter(x=>x.m>=2).sort((a,b)=>b.m-a.m).slice(0,8);const R=renderRep();$('ffreq').hidden=!L.length&&!R;$('fflh').hidden=!L.length;
   $('ffl').innerHTML=L.map(x=>`<button type="button" class="ffi" data-fr="${esc(x.n)}">${x.n.includes('+')?ficM(x.c,x.n):fic(x.c,EM[x.n]?x.n:'')}<span>${esc(sn(x.n.split('+')[0].trim()))}</span><small>${fmt(x.k)}</small></button>`).join('')}
 $('ffl').addEventListener('click',e=>{const b=e.target.closest('[data-fr]');if(!b)return;const n=b.dataset.fr,f=allFood().find(x=>x[0]===n),d=$('fd').value||today();let it=f?{n:f[0],k:f[1],q:1,c:f[3]}:null;
   if(!it){for(const k of Object.keys(S.foods).sort().reverse()){const x=(S.foods[k]||[]).find(y=>y.n===n);if(x){it={n:x.n,k:x.k,q:1,c:x.c};break}}}if(!it)return;
   b.animate&&b.animate([{transform:'scale(.92)'},{transform:'scale(1)'}],{duration:180});(S.foods[d]||(S.foods[d]=[])).push(it);save();renderEaten();added(d,1,sn(n.split('+')[0].trim()),it.k)});
+
+// ---------- กินซ้ำ: เหมือนเมื่อวาน + ชุดประจำ ----------
+const dPrev=d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-1);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+const kSum=L=>L.reduce((a,x)=>a+x.k*x.q,0);
+function renderRep(){const d=$('fd').value||today(),y=S.foods[dPrev(d)]||[],sets=S.sets||[];let h='';
+  if(y.length)h+=`<button type="button" class="btn ghost frepy" id="fyest"><span>↻ กินเหมือนเมื่อวาน</span><small>${y.length} อย่าง · ${fmt(kSum(y))} kcal</small></button>`;
+  if(sets.length)h+=`<div class="fsets">${sets.map((t,i)=>`<span class="fset"><button type="button" class="fsetb" data-set="${i}">⭐ ${esc(t.n)}<small>${t.items.length} อย่าง · ${fmt(kSum(t.items))} kcal</small></button><button type="button" class="fsetx" data-setx="${i}" aria-label="ลบชุด ${esc(t.n)}">✕</button></span>`).join('')}</div>`;
+  $('frep').innerHTML=h;const L=S.foods[d]||[];$('fsetsave').hidden=!L.length||!$('fsetf').hidden;return !!h}
+function addMany(items,label){const d=$('fd').value||today(),L=S.foods[d]||(S.foods[d]=[]);items.forEach(x=>L.push({n:x.n,k:x.k,q:x.q,c:x.c}));save();renderEaten();added(d,items.length,label,kSum(items))}
+$('frep').addEventListener('click',e=>{const t=e.target;
+  if(t.closest('#fyest')){const d=$('fd').value||today(),y=S.foods[dPrev(d)]||[];if(y.length)addMany(y,`เหมือนเมื่อวาน ${y.length} อย่าง`);return}
+  const sb=t.closest('[data-set]');if(sb){const st=(S.sets||[])[+sb.dataset.set];if(st)addMany(st.items,`ชุด ${st.n}`);return}
+  const sx=t.closest('[data-setx]');if(sx){if(sx.dataset.ok){S.sets.splice(+sx.dataset.setx,1);save();renderFreq()}else{sx.dataset.ok=1;sx.textContent='ลบ?';sx.classList.add('sure');setTimeout(()=>{if(sx.isConnected){delete sx.dataset.ok;sx.textContent='✕';sx.classList.remove('sure')}},3000)}}});
+$('fsetsave').onclick=()=>{const d=$('fd').value||today(),L=S.foods[d]||[];if(!L.length)return;const n=(S.sets||[]).length+1;
+  $('fsetf').innerHTML=`<label for="fsetn">ชื่อชุด</label><input id="fsetn" maxlength="30" value="${n===1?'มื้อประจำ':'ชุดที่ '+n}"><div class="fsetl">${L.map((x,i)=>`<label class="fsetc"><input type="checkbox" data-si="${i}" checked> ${esc(x.n)} <span class="mut">${fmt(x.k*x.q)} kcal</span></label>`).join('')}</div><div class="tmbtn" style="justify-content:flex-start;gap:8px;margin-top:10px"><button type="button" class="btn sm" id="fsetok">บันทึกชุด</button><button type="button" class="btn sm ghost" id="fsetno">ยกเลิก</button></div><p class="mut" id="fsetmsg"></p>`;
+  $('fsetf').hidden=false;$('fsetsave').hidden=true};
+$('fsetf').addEventListener('click',e=>{if(e.target.id==='fsetno'){$('fsetf').hidden=true;renderFreq();return}
+  if(e.target.id!=='fsetok')return;const d=$('fd').value||today(),L=S.foods[d]||[],items=[...$('fsetf').querySelectorAll('[data-si]')].filter(c=>c.checked).map(c=>L[+c.dataset.si]).filter(Boolean).map(x=>({n:x.n,k:x.k,q:x.q,c:x.c}));
+  const n=$('fsetn').value.trim();if(!n||!items.length){$('fsetmsg').textContent='ใส่ชื่อชุดและเลือกอย่างน้อย 1 อย่าง';return}
+  S.sets=S.sets||[];if(S.sets.length>=8){$('fsetmsg').textContent='มีชุดได้สูงสุด 8 ชุด ลบชุดเก่าก่อน';return}
+  S.sets.push({n,items});save();$('fsetf').hidden=true;renderFreq();$('ffreq').scrollIntoView({behavior:'smooth',block:'center'})});
 function fdNote(){const d=$('fd').value,t=today(),el=$('fdnote');if(!el)return;el.hidden=!d||d===t;
   if(!el.hidden)el.innerHTML=`📅 กำลังบันทึกของวันที่ ${new Date(d+'T00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'})} <button type="button" class="btn sm ghost" id="fdtoday">กลับเป็นวันนี้</button>`}
 $('fdnote').addEventListener('click',e=>{if(e.target.id==='fdtoday'){$('fd').value=today();renderEaten()}});
