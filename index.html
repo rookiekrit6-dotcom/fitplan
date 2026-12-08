@@ -233,6 +233,55 @@ details.day[open]>summary{margin-bottom:6px}
 @media(prefers-reduced-motion:reduce){.fg.an .b{animation:none}}
 .fg.md .hold{position:absolute;left:8px;top:8px;font:600 13px/1 Prompt,sans-serif;font-style:normal;background:rgba(20,16,10,.72);color:#f3d98b;padding:5px 9px;border-radius:999px}
 .mv .fg.md .hold{font-size:12px}
+/* ---------- หน้าสถิติ ---------- */
+.sth{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(min-width:821px){.sth{grid-template-columns:repeat(4,minmax(0,1fr))}#stv{max-width:980px;margin-inline:auto}}
+.sth .sb{background:var(--card);border:1px solid var(--cardline,var(--line));border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.sth .sb b{font-size:28px;line-height:1.15;color:var(--gold);font-variant-numeric:tabular-nums}
+.sth .sb span{font-size:13px;color:var(--mut)}.sth .sb small{font-size:12px;color:var(--mut)}
+.sth .sb.hi{background:linear-gradient(160deg,var(--gold1),var(--gold2));border-color:transparent}.sth .sb.hi b,.sth .sb.hi span,.sth .sb.hi small{color:#1a1209}
+.stc{margin-top:14px}.stc h3{margin:0 0 10px}
+.stlg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut);margin-bottom:10px}.stlg span{display:inline-flex;align-items:center;gap:5px}
+.d1{background:var(--gold)}.d0{background:#ffffff26}.dx{background:var(--bad)}.dr{background:#8fb3ff}
+.stcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.stcal .wh{font-size:12px;color:var(--mut);text-align:center;padding-bottom:2px}
+.cd{border:1px solid var(--line);border-radius:10px;background:#0003;padding:5px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:48px;cursor:pointer;color:var(--ink);font:600 13px Sarabun,sans-serif}
+.cd .dots{display:grid;grid-template-columns:repeat(2,auto);gap:2px 3px}
+.stcal .ic,.stlg .ic{display:inline-grid;place-items:center;width:17px;height:17px;font-size:12px;line-height:1;border-radius:50%;font-style:normal;font-weight:400}.ic.d0{filter:grayscale(1);opacity:.25}.ic.dx{background:#d7263d55;box-shadow:0 0 0 1.5px var(--bad)}
+.stlg .ic{margin-right:3px}
+.cd.full{border-color:var(--gold);background:#d4a64a1f}.cd.full .n:after{content:" ★";color:var(--gold)}
+.cd.now{outline:2px solid var(--gold);outline-offset:1px}.cd.sel{background:#d4a64a33}.cd.pre{visibility:hidden}
+.stday{margin-top:10px;font-size:14px;line-height:1.6;min-height:1.6em}.stday b{color:var(--gold)}
+.rk{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:4px 10px;padding:9px 0;border-top:1px solid var(--line)}.rk:first-child{border-top:0}
+.rk .no{font-weight:800;color:var(--gold);font-size:18px;text-align:center}.rk .nm{font-weight:600}.rk .pc{font-weight:800;font-variant-numeric:tabular-nums}
+.rk .bar{grid-column:2/-1;height:8px;border-radius:99px;background:#ffffff14;overflow:hidden}.rk .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold2),var(--gold1))}
+.rk .sub{grid-column:2/-1;font-size:12px;color:var(--mut)}.rk.low .bar i{background:var(--bad)}.rk.low .pc{color:var(--bad)}
+.stpills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}@media(min-width:821px){.stpills{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stpills div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--mut)}.stpills b{display:block;font-size:20px;color:var(--ink)}.stpills .g b{color:var(--gold)}.stpills .r b{color:var(--bad)}
+.top5{list-style:none;margin:6px 0 0;padding:0}.top5 li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.top5 li:first-child{border-top:0}.top5 .no{color:var(--gold);font-weight:800;text-align:center}.top5 .c{color:var(--mut);font-variant-numeric:tabular-nums}
+.stbig{font-size:15px;margin:0}.stbig b{font-size:22px;color:var(--gold)}
+@media(min-width:821px){#log>#logtab{margin-left:max(0px,calc((100% - 980px)/2))!important}}
+
+.cd{min-height:58px;gap:2px;justify-content:center}.cd .n{font-size:12px;color:var(--mut);font-weight:600}.cd .sc{font-size:17px;font-weight:800;line-height:1}
+.cd.full{background:linear-gradient(160deg,var(--gold1),var(--gold2));border-color:transparent}.cd.full .n,.cd.full .sc{color:#1a1209}.cd.full .n:after{content:none}
+.cd.mid{border-color:#d4a64099}.cd.mid .sc{color:var(--gold)}.cd.low .sc{color:var(--ink)}.cd.none .sc{color:var(--mut)}.cd.none{border-style:dashed}
+.stday{margin-top:12px}.sdh{font-weight:700;color:var(--gold);margin-bottom:8px}.chs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media(min-width:821px){.chs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ch{display:flex;align-items:center;gap:8px;border-radius:12px;padding:10px 12px;font-size:22px;border:1px solid var(--line)}.ch b{font-size:16px}.ch.y{background:#d4a64a26;border-color:#d4a64a66}.ch.y b{color:var(--gold)}.ch.n{background:#d7263d1f;border-color:#d7263d66}.ch.n b{color:var(--bad)}.ch.p{opacity:.6}
+.ch{font-size:20px}.ch small{font-size:13px;color:var(--ink)}
+
+/* ปุ่มกราฟ + หน้ากราฟ */
+.gbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:4px}
+.gb{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);border:1px solid #d4a64066;border-radius:16px;padding:12px 14px 10px;color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+.gb .gt{font-size:14px;color:var(--mut);font-weight:600}.gb b{font-size:20px;color:var(--gold);font-variant-numeric:tabular-nums}.gb .go{position:absolute;right:12px;top:10px;color:var(--gold);font-size:20px}
+.gb .spk{width:100%;height:32px;margin-top:4px;overflow:visible}
+#gv .gvb{width:min(760px,96vw);max-height:94vh}.gvh{display:flex;align-items:center;justify-content:space-between;gap:10px}.gvh h3{margin:0}
+.gvs{display:block;width:100%;height:min(46vh,320px);touch-action:pan-y}
+.gvtip{min-height:1.6em;text-align:center;font-size:15px;margin:6px 0 4px}.gvtip b{color:var(--gold)}
+#gvsum{margin-bottom:0}
+.gb[hidden]{display:none}
+.stpills .b b{color:#6fa3a0}
+.gvnav{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px;margin:6px 0 10px}.gvnav .btn{min-height:44px;font-size:22px;padding:0}.gvnav .gvtip{margin:0}
+.gvs{cursor:pointer;user-select:none;-webkit-user-select:none}
 /* มือถือ: รายการท่าแบบย่อ รูปเล็กข้างชื่อ แตะรูปเพื่อขยาย/เล่นคลิป */
 @media(max-width:700px){.mv:not(.mvbig){grid-template-columns:22px 112px minmax(0,1fr);grid-template-areas:"c m t";align-items:start}
 .mv:not(.mvbig)>.fg,.mv:not(.mvbig)>.fg.md,.todaybig .mv:not(.mvbig)>.fg{width:112px;border-radius:10px}
@@ -531,6 +580,17 @@ body.fpon{overflow:hidden}
 </section>
 
 <section class="view" id="log">
+<div class="seg" id="logtab" style="margin:0 0 14px"><button type="button" data-lt="st" aria-pressed="true">📊 สถิติ</button><button type="button" data-lt="body" aria-pressed="false">⚖️ น้ำหนักและสัดส่วน</button></div>
+<div id="stv">
+  <div class="seg" id="strg" style="margin:0 0 12px"><button type="button" data-r="7" aria-pressed="true">7 วัน</button><button type="button" data-r="30" aria-pressed="false">30 วัน</button><button type="button" data-r="0" aria-pressed="false">ทั้งหมด</button></div>
+  <div class="sth" id="sth"></div>
+  <div class="gbtns"><button type="button" class="gb" data-g="kcal"><span class="gt">📊 แคลอรี่</span><b id="gb_kcal"></b><svg class="spk" id="spk_kcal" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"></svg><span class="go">›</span></button><button type="button" class="gb" data-g="w"><span class="gt">📈 น้ำหนัก</span><b id="gb_w"></b><svg class="spk" id="spk_w" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"></svg><span class="go">›</span></button></div>
+  <div class="card stc"><h3>ปฏิทินกิจกรรม</h3><p class="stlg">แตะวันเพื่อดูว่าขาดอะไร</p><div id="stcal"></div><div id="stday" class="stday"></div></div>
+  <div class="card stc"><h3>อันดับกิจกรรม</h3><div id="strank"></div></div>
+  <div class="card stc"><h3>🍚 อาหาร</h3><div id="stfood"></div></div>
+  <div class="card stc"><h3>🏃 ออกกำลังกาย</h3><div id="stex"></div></div>
+</div>
+<div id="bodyv" hidden></div>
   <h2>สัปดาห์นี้เป็นยังไงบ้าง</h2>
   <p id="wk7n"></p><div class="stats" id="wk7"></div>
   <details class="card fold" id="bdfold"><summary id="bdsum">🏅 เหรียญรางวัล</summary><div class="badges" id="badges"></div></details>
@@ -703,6 +763,13 @@ body.fpon{overflow:hidden}
 </div>
 <footer>ตัวเลขทั้งหมดเป็นค่าประมาณจากแหล่งทางการ ดูรายละเอียดในแท็บแหล่งอ้างอิง ไม่ใช่คำแนะนำทางการแพทย์ หากมีโรคประจำตัว ตั้งครรภ์ หรือเจ็บขณะออกกำลังกาย ควรปรึกษาแพทย์ ข้อมูลเก็บในเครื่องของคุณเท่านั้น (ยกเว้นรูปอาหารที่คุณเลือกส่งให้ AI ดู ซึ่งไม่ถูกเก็บไว้)</footer>
 
+<div id="gv" class="tm" role="dialog" aria-label="กราฟสถิติ" hidden><div class="bcbox gvb">
+  <div class="gvh"><h3 id="gvt"></h3><button type="button" class="btn ghost sm" id="gvx" aria-label="ปิด">✕</button></div>
+  <div class="seg" id="gvr" style="margin:4px 0 10px"><button type="button" data-r="7" aria-pressed="false">7 วัน</button><button type="button" data-r="30" aria-pressed="true">30 วัน</button><button type="button" data-r="0" aria-pressed="false">ทั้งหมด</button></div>
+  <svg id="gvs" class="gvs" aria-hidden="true"></svg>
+  <div class="gvnav"><button type="button" class="btn ghost sm" id="gvp" aria-label="วันก่อนหน้า">‹</button><div id="gvtip" class="gvtip"></div><button type="button" class="btn ghost sm" id="gvn" aria-label="วันถัดไป">›</button></div>
+  <div id="gvsum" class="stpills"></div>
+</div></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1088,7 +1155,7 @@ $('tundo').onclick=()=>{if(UNDO){const L=S.foods[UNDO.d]||[];L.splice(L.length-U
 $('fsum').onclick=()=>$('eatcard').scrollIntoView({behavior:'smooth',block:'start'});
 $('fd').onchange=renderEaten;
 // ---------- หน้าเลือกอาหาร: แตะหมวด -> แตะจาน -> เลือกปริมาณ ----------
-let FPD=0;var OVPEND=0;const OVS=['tm','fph','bc'];
+let FPD=0;var OVPEND=0;const OVS=['tm','fph','bc','gv'];
 const fpCatPic=k=>{const f=allFood().find(x=>catOf(x)===k&&emOf(x[0],x[3]));return f?fic(f[3],f[0]):fic(k==='drink'?'milk':k==='pack'?'can':k==='fruit'?'fruit':'plate','')};
 function fpLevel(n){$('fps1').hidden=n!==1;$('fps2').hidden=n!==2;$('fpq').hidden=n!==3;$('fq').parentNode.hidden=n===3;
   $('fpt').textContent=n===2?(($('fq').value.trim()&&'ผลการค้นหา')||(FCATS.find(c=>c[0]===FCAT)||[,'อาหาร'])[1]):n===3?'กินเท่าไร':'เพิ่มอาหาร';
@@ -1637,7 +1704,113 @@ function goTo(k){const t=today();if(k==='w'){go('plan');const q=$('qw');q.closes
   if(k==='food'||k==='water'){$('fd').value=t;go('food');renderEaten();renderWater();setTimeout(()=>(k==='water'?$('water'):$('fstats')).scrollIntoView({behavior:'smooth',block:'start'}),60);return}
   if(k==='plan'){go('plan');scrollTo({top:0,behavior:'smooth'})}}
 $('tdo').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)goTo(b.dataset.to)});
-function renderAll(){renderNudge();setTimeout(renderXO);S.ex={lvl:$('lvl').value,dpw:$('dpw').value,min:$('min').value,soft:$('soft').checked,prog:$('prog').checked};renderPlan();renderEx();renderEaten();renderLog();renderWater();renderMenu();renderProgress();renderMeas();renderPhotos();renderShare();renderCook();renderToday()}
+const FL=()=>$('sex').value==='f'?1200:1500;
+// ---------- หน้าสถิติ ----------
+{const body=$('bodyv'),log=$('log');[...log.children].filter(e=>!['logtab','stv','bodyv'].includes(e.id)).forEach(e=>body.append(e));
+$('logtab').addEventListener('click',e=>{const b=e.target.closest('[data-lt]');if(!b)return;$('logtab').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('stv').hidden=b.dataset.lt!=='st';body.hidden=b.dataset.lt==='st'});
+$('strg').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;$('strg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));STR=+b.dataset.r;STSEL=null;renderStats()});
+$('stcal').addEventListener('click',e=>{const c=e.target.closest('.cd[data-d]');if(!c)return;STSEL=c.dataset.d;renderStats()});}
+var STR=7,STSEL=null;
+const thD=d=>new Date(d+'T00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'});
+function dayInfo(d,st,wk){const t=today(),di=(new Date(d+'T00:00').getDay()+6)%7,rest=!!wk[di].rest,lose=(S.mode||'lose')==='lose',flr=$('sex').value==='f'?1200:1500,gml=$('sex').value==='f'?1600:2000;
+  const w=(S.wlog||[]).some(x=>x.d===d&&!x.ob)?1:0,ex=st.ex(d)?1:rest?'r':0;
+  const n=(S.foods[d]||[]).length,sum=daySum(d),tg=st.t+xoBonus(d),food=!lose?null:!n?0:sum>tg?'o':(d!==t&&sum<flr)?'l':1;
+  const ml=S.wadd&&S.wadd[d]?S.wadd[d].reduce((a,x)=>a+x,0):(S.water[d]||0)*250,water=ml>=gml?1:0;
+  const ok=v=>v===1||v==='r';return {d,w,ex,food,water,sum,tg,ml,gml,full:ok(w)&&ok(ex)&&(food===null||ok(food))&&ok(water)}}
+function renderStats(){if(!$('stv'))return;const st=stats(),wk=buildWeek(),t=today(),start=$('start').value||t;
+  const since=Math.max(0,Math.round((new Date(t+'T00:00')-new Date(start+'T00:00'))/864e5));
+  const N=STR?Math.min(STR,since+1):since+1,days=Array.from({length:N},(_,i)=>dayStr(N-1-i)),I=days.map(d=>dayInfo(d,st,wk));
+  const past=I.filter(x=>x.d!==t),HD=I.filter(x=>x.d!==t||x.full),fullN=HD.filter(x=>x.full).length,NH=HD.length;
+  let cur=0;for(let o=dayInfo(t,st,wk).full?0:1;o<=since&&dayInfo(dayStr(o),st,wk).full;o++)cur++;
+  let best=0,run=0;for(let o=since;o>=0;o--){if(dayInfo(dayStr(o),st,wk).full){run++;best=Math.max(best,run)}else run=0}
+  const W=st.W.filter(x=>!x.ob||x===st.W[0]),lost=W.length>1?W[0].w-W[W.length-1].w:0,tot=+$('days').value||1,el=since+1;
+  $('sth').innerHTML=[[(S.mode||'lose')==='lose'?(lost>0?'−'+lost.toFixed(1)+' กก.':'–'):(W.length>1?(lost>=0?'−':'+')+Math.abs(lost).toFixed(1)+' กก.':'–'),(S.mode||'lose')==='lose'?'ลดไปแล้ว':'น้ำหนัก',W.length>1?`${(+W[0].w).toFixed(1)} → ${(+W[W.length-1].w).toFixed(1)}`:'',1],
+    [NH?fullN+'/'+NH+' วัน':'–','ทำครบ ★',NH?Math.round(fullN/NH*100)+'%':'เริ่มนับพรุ่งนี้'],
+    [cur+' วัน','ครบติดกัน','ดีสุด '+best+' วัน'],
+    [el+'/'+fmt(tot),'วันของแผน',Math.min(100,Math.round(el/tot*100))+'%']]
+    .map(([b,s,m,h])=>`<div class="sb${h?' hi':''}"><b>${b}</b><span>${s}</span><small>${m}</small></div>`).join('');
+  // ปฏิทิน
+  const CI=I.slice(-35),cls=v=>v===1||v==='r'?'':v===0?'d0':'dx',lead=(new Date(CI[0].d+'T00:00').getDay()+6)%7;
+  $('stcal').className='stcal';$('stcal').innerHTML=['จ','อ','พ','พฤ','ศ','ส','อา'].map(x=>`<div class="wh">${x}</div>`).join('')+'<div class="cd pre"></div>'.repeat(lead)+
+    CI.map(x=>{const L=[x.w,x.ex,x.food,x.water].filter(v=>v!==null),k=L.filter(v=>v===1||v==='r').length,bad=L.some(v=>v==='o'||v==='l');return `<button type="button" class="cd${x.full?' full':k>=L.length-1?' mid':k?' low':' none'}${bad?' bad':''}${x.d===t?' now':''}${x.d===STSEL?' sel':''}" data-d="${x.d}" aria-label="${thD(x.d)} ${k}/${L.length}"><span class="n">${+x.d.slice(8)}</span><span class="sc">${x.full?'★':k+'/'+L.length}</span></button>`}).join('');
+  const sel=I.find(x=>x.d===(STSEL||t))||I[I.length-1];
+  const mk=v=>v===1||v==='r'?'✓':sel.d===t&&v===0?'–':'✗',fx=sel.food==='o'?' เกิน '+fmt(sel.sum-sel.tg):sel.food==='l'?' น้อยไป':sel.food===0&&sel.d!==t?' ไม่บันทึก':'';
+  const ch=(ic,v,tx)=>`<span class="ch ${v===1||v==='r'?'y':sel.d===t&&v===0?'p':'n'}">${ic}<b>${v===1||v==='r'?'✓':sel.d===t&&v===0?'–':'✗'}</b>${tx?`<small>${tx.trim()}</small>`:''}</span>`;
+  $('stday').innerHTML=`<div class="sdh">${sel.d===t?'วันนี้':thD(sel.d)}</div><div class="chs">${ch('⚖️',sel.w)}${sel.ex==='r'?'<span class="ch y">🌙<b>พัก</b></span>':ch('🏃',sel.ex)}${sel.food===null?'':ch('🍚',sel.food,fx)}${ch('💧',sel.water)}</div>`;
+  document.querySelector('.gb[data-g="kcal"]').hidden=!!(I[0]&&I[0].food===null);
+  spark('spk_kcal','kcal');spark('spk_w','w');
+  // อันดับกิจกรรม
+  const cnt=(f,ok,skip)=>{const D=I.filter(x=>!(skip&&skip(x))&&(x.d!==t||ok(f(x))));return [D.filter(x=>ok(f(x))).length,D.length]},o1=v=>v===1;
+  const R=[['⚖️ ชั่งน้ำหนัก',...cnt(x=>x.w,o1),''],['🏃 ออกกำลังกาย',...cnt(x=>x.ex,o1,x=>x.ex==='r'),''],...(I[0]&&I[0].food===null?[]:[['🍚 กินพอดีเป้า',...cnt(x=>x.food,o1),'']]),['💧 ดื่มน้ำครบ',...cnt(x=>x.water,o1),'']]
+    .map(r=>[...r,r[2]?r[1]/r[2]:0]).sort((a,b)=>b[4]-a[4]);
+  $('strank').innerHTML=!past.length?'<p class="mut">เริ่มนับพรุ่งนี้</p>':R.map((r,i)=>`<div class="rk${i===R.length-1&&r[4]<.6?' low':''}"><span class="no">${i+1}</span><span class="nm">${r[0]}</span><span class="pc">${Math.round(r[4]*100)}%</span><span class="bar"><i style="width:${Math.round(r[4]*100)}%"></i></span><span class="sub">${r[1]}/${r[2]} วัน${i===R.length-1&&r[4]<.6?' · ควรทำเพิ่ม':''}</span></div>`).join('');
+  // อาหาร
+  const FI=I.filter(x=>x.d!==t||x.food==='o');
+  $('stfood').parentElement.hidden=!!(I[0]&&I[0].food===null);
+  const fd=past.filter(x=>(S.foods[x.d]||[]).length),avg=fd.length?fd.reduce((a,x)=>a+x.sum,0)/fd.length:0,C={};
+  I.forEach(x=>(S.foods[x.d]||[]).forEach(f=>C[f.n]=(C[f.n]||0)+(+f.q||1)));const top=Object.entries(C).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  $('stfood').innerHTML=`<p class="stbig">เฉลี่ย <b>${fd.length?fmt(avg):'–'}</b> / ${fmt(st.t)} kcal</p>
+   <div class="stpills"><div class="g"><b>${FI.filter(x=>x.food===1).length}</b>พอดี</div><div class="r"><b>${FI.filter(x=>x.food==='o').length}</b>เกิน</div><div class="b"><b>${FI.filter(x=>x.food==='l').length}</b>น้อยไป</div><div><b>${FI.filter(x=>x.food===0).length}</b>ไม่บันทึก</div></div>
+   ${top.length?`<div class="mut" style="font-size:13px">กินบ่อย</div><ol class="top5">${top.map(([n,c],i)=>`<li><span class="no">${i+1}</span><span>${n}</span><span class="c">×${+c.toFixed(1)}</span></li>`).join('')}</ol>`:''}`;
+  // ออกกำลังกาย
+  const mvC={};I.forEach(x=>(S.done[x.d]||[]).forEach(k=>{if(k.includes(':w:'))return;const id=k.split(':').pop();if(M[id])mvC[id]=(mvC[id]||0)+1}));const tm=Object.entries(mvC).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const xk=I.reduce((a,x)=>a+xoSum(x.d),0),exN=I.filter(x=>x.ex===1).length,plN=I.filter(x=>x.ex!=='r').length;let eb=0,er=0;I.forEach(x=>{if(x.ex===1){er++;eb=Math.max(eb,er)}else if(x.ex!=='r')er=0});
+  $('stex').innerHTML=`<p class="stbig">ทำ <b>${exN}</b>/${plN} วัน <span class="mut">· ติดกันดีสุด ${eb} วัน</span></p>
+   ${xk?`<p class="mut" style="margin:6px 0 0">ทำเอง ~${fmt(xk)} kcal</p>`:''}
+   ${tm.length?`<div class="mut" style="font-size:13px;margin-top:10px">ท่าที่ทำบ่อย</div><ol class="top5">${tm.map(([id,c],i)=>`<li><span class="no">${i+1}</span><span>${M[id][1]}</span><span class="c">×${c}</span></li>`).join('')}</ol>`:''}`;
+}
+
+// ---------- หน้ากราฟ ----------
+var GV='kcal',GVR=30,GVD=null,GVX=[],GVN=0;
+function gvData(kind,R){const t=today(),start=$('start').value||t,since=Math.max(0,Math.round((new Date(t+'T00:00')-new Date(start+'T00:00'))/864e5)),N=R?Math.min(R,since+1):since+1,days=Array.from({length:N},(_,i)=>dayStr(N-1-i)),st=stats();
+  if(kind==='kcal')return {days,P:days.map(d=>{const n=(S.foods[d]||[]).length;return {d,v:n?daySum(d):null,tg:st.t+xoBonus(d)}}),t:st.t};
+  const c=calc(),W=[...(S.wlog||[])].sort((a,b)=>a.d.localeCompare(b.d)),inR=W.filter(x=>x.d>=days[0]);
+  return {days,P:inR.map(x=>({d:x.d,v:+x.w})),c,start}}
+function spark(id,kind){const g=gvData(kind,STR||0),s=$(id);if(!s)return;
+  if(kind==='kcal'){const P=g.P,mx=Math.max(g.t*1.3,...P.map(p=>p.v||0)),w=100/P.length;
+    s.innerHTML=`<line x1="0" x2="100" y1="${32-g.t/mx*32}" y2="${32-g.t/mx*32}" stroke="#e6c065" stroke-width="1" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>`+P.map((p,i)=>p.v==null?'':`<rect x="${i*w+w*.15}" width="${w*.7}" y="${32-p.v/mx*32}" height="${p.v/mx*32}" rx="1" fill="${p.v>p.tg?'#d7263d':p.v<FL()&&p.d!==today()?'#6fa3a0':'#e6c065'}"/>`).join('');
+    const L=P.filter(p=>p.v!=null&&p.d!==today());$('gb_kcal').textContent=L.length?'เฉลี่ย '+fmt(L.reduce((a,p)=>a+p.v,0)/L.length):'–';}
+  else{const P=g.P;if(P.length<2){s.innerHTML='';$('gb_w').textContent=P.length?(+P[0].v).toFixed(1)+' กก.':'–';return}
+    const lo=Math.min(...P.map(p=>p.v)),hi=Math.max(...P.map(p=>p.v)),r=Math.max(.5,hi-lo),x0=dnum(P[0].d),x1=Math.max(x0+1,dnum(P[P.length-1].d));
+    s.innerHTML=`<polyline fill="none" stroke="#e6c065" stroke-width="2" vector-effect="non-scaling-stroke" points="${P.map(p=>((dnum(p.d)-x0)/(x1-x0)*100)+','+(28-(p.v-lo)/r*24)).join(' ')}"/>`;
+    const dv=P[P.length-1].v-P[0].v;$('gb_w').textContent=(dv<=0?'−':'+')+Math.abs(dv).toFixed(1)+' กก.'}}
+function gvOpen(kind){GV=kind;GVD=null;GVR=STR===7?7:STR===0?0:30;$('gvr').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===GVR));$('gvt').textContent=kind==='kcal'?'📊 แคลอรี่ต่อวัน':'📈 น้ำหนัก';$('gv').hidden=false;requestAnimationFrame(gvDraw)}
+function gvDraw(){const s=$('gvs'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const g=gvData(GV,GVR),t=today(),L=40,Rr=10,T=12,B=26;let o='';
+  const xl=(i,n)=>L+(n<=1?.5:i/(n-1))*(W-L-Rr);
+  if(GV==='kcal'){let P=g.P,wk=false;if(P.length>60){wk=true;const G=[];for(let i=0;i<P.length;i+=7){const ch=P.slice(i,i+7),v=ch.filter(p=>p.v!=null);G.push({d:ch[0].d,d2:ch[ch.length-1].d,v:v.length?v.reduce((a,p)=>a+p.v,0)/v.length:null,tg:ch.reduce((a,p)=>a+p.tg,0)/ch.length})}P=G}
+    const mx=Math.max(g.t*1.25,...P.map(p=>p.v||0)),Y=v=>T+(1-v/mx)*(H-T-B),bw=(W-L-Rr)/P.length;
+    [0,.5,1].forEach(f=>{const v=Math.round(mx*f/100)*100;o+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${fmt(v)}</text>`});
+    P.forEach((p,i)=>{const x=L+i*bw;o+=`<rect data-i="${i}" x="${x}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent"/>`;if(p.v==null){o+=`<circle cx="${x+bw/2}" cy="${H-B-3}" r="2" fill="var(--mut)" opacity=".5" pointer-events="none"/>`;return}
+      o+=`<rect x="${x+bw*.18}" width="${Math.max(1,bw*.64)}" y="${Y(p.v)}" height="${H-B-Y(p.v)}" rx="${Math.min(4,bw*.2)}" fill="${p.v>p.tg?'#d7263d':p.v<FL()&&(p.d2||p.d)!==t?'#6fa3a0':'#e6c065'}"${GVD===i?' stroke="#fff" stroke-width="2"':(p.d2||p.d)===t?' stroke="#fff" stroke-width="1.5" stroke-dasharray="4 3" fill-opacity=".35"':''} pointer-events="none"/>`});
+    o+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(g.t)}" y2="${Y(g.t)}" stroke="#f6dc8a" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/><text x="${W-Rr}" y="${Y(g.t)-5}" text-anchor="end" font-size="11" fill="#f6dc8a">เป้า ${fmt(g.t)}</text>`;
+    const lab=[0,Math.floor((P.length-1)/2),P.length-1].filter((v,i,a)=>a.indexOf(v)===i);lab.forEach(i=>{o+=`<text x="${L+i*bw+bw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mut)">${thD(P[i].d)}</text>`});
+    s.innerHTML=o;GVX=P.map((p,i)=>L+i*bw+bw/2);GVN=P.length;
+    const sel=GVD!=null&&P[GVD]?P[GVD]:null;$('gvtip').innerHTML=sel?`<b>${wk?thD(sel.d)+'–'+thD(sel.d2):thD(sel.d)}</b> · ${sel.v==null?'ไม่ได้บันทึก':(wk?'เฉลี่ย ':'')+fmt(sel.v)+' kcal'+(sel.v>sel.tg?` <span style="color:var(--bad)">เกิน ${fmt(sel.v-sel.tg)}</span>`:'')}`:P.some(p=>p.v!=null)?'<span class="mut">แตะหรือลากบนกราฟ</span>':'<span class="mut">บันทึกอาหารแล้วกราฟจะขึ้น</span>';
+    const D=g.P.filter(p=>p.v!=null&&p.d!==t),av=D.length?D.reduce((a,p)=>a+p.v,0)/D.length:0;
+    const fl=$('sex').value==='f'?1200:1500;$('gvsum').innerHTML=`<div class="g"><b>${D.length?fmt(av):'–'}</b>เฉลี่ย/วัน</div><div class="g"><b>${D.filter(p=>p.v<=p.tg&&p.v>=fl).length}</b>พอดี</div><div class="r"><b>${D.filter(p=>p.v>p.tg).length}</b>เกิน</div><div class="b"><b>${D.filter(p=>p.v<fl).length}</b>น้อยไป</div>`;
+  }else{const P=g.P,c=g.c,sd=dnum(g.start),pl=d=>c.p.w+(c.p.goal-c.p.w)*Math.min(1,Math.max(0,(dnum(d)-sd)/Math.max(1,c.endD)));
+    const x0=dnum(g.days[0]),x1=Math.max(x0+1,dnum(g.days[g.days.length-1])),X=d=>L+(dnum(d)-x0)/(x1-x0)*(W-L-Rr),Xc=d=>Math.max(L,X(d));
+    const vs=[...P.map(p=>p.v),pl(g.days[0]),pl(g.days[g.days.length-1])];let lo=Math.min(...vs)-.5,hi=Math.max(...vs)+.5;if(hi-lo<3){const m=(hi+lo)/2;lo=m-1.5;hi=m+1.5}const Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+    [lo,(lo+hi)/2,hi].forEach(v=>{o+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v.toFixed(1)}</text>`});
+    if((S.mode||'lose')==='lose')o+=`<line x1="${X(g.days[0])}" y1="${Y(pl(g.days[0]))}" x2="${X(g.days[g.days.length-1])}" y2="${Y(pl(g.days[g.days.length-1]))}" stroke="#e6c065" stroke-width="2" stroke-dasharray="7 5"/>`;
+    if(P.length>1)o+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2.5" points="${P.map(p=>Xc(p.d)+','+Y(p.v)).join(' ')}"/>`;
+    P.forEach((p,i)=>{o+=`<circle cx="${Xc(p.d)}" cy="${Y(p.v)}" r="${GVD===i?7:4.5}" fill="${GVD===i?'#f6dc8a':'var(--ink)'}"/><circle data-i="${i}" cx="${Xc(p.d)}" cy="${Y(p.v)}" r="16" fill="transparent"/>`});
+    [g.days[0],g.days[g.days.length-1]].forEach((d,k)=>{o+=`<text x="${X(d)}" y="${H-8}" text-anchor="${k?'end':'start'}" font-size="11" fill="var(--mut)">${thD(d)}</text>`});
+    s.innerHTML=o;GVX=P.map(p=>Xc(p.d));GVN=P.length;
+    const sel=GVD!=null?P[GVD]:null;$('gvtip').innerHTML=sel?`<b>${thD(sel.d)}</b> · ${sel.v.toFixed(1)} กก.${(S.mode||'lose')==='lose'?` <span class="mut">(แผน ${pl(sel.d).toFixed(1)})</span>`:''}`:P.length>1?'<span class="mut">แตะหรือลากบนกราฟ</span>':'<span class="mut">ชั่งน้ำหนักแล้วกราฟจะขึ้น</span>';
+    const dv=P.length>1?P[P.length-1].v-P[0].v:null,wk=P.length>1?(dnum(P[P.length-1].d)-dnum(P[0].d))/7:0,last=P[P.length-1];
+    $('gvsum').innerHTML=`<div class="g"><b>${dv==null?'–':(dv<=0?'−':'+')+Math.abs(dv).toFixed(1)}</b>กก. ช่วงนี้</div><div class="g"><b>${dv!=null&&wk>=1?(dv<=0?'−':'+')+Math.abs(dv/wk).toFixed(2):'–'}</b>กก./สัปดาห์</div><div><b>${last?(+last.v).toFixed(1):'–'}</b>ล่าสุด</div><div><b>${(S.mode||'lose')==='lose'?(+c.p.goal).toFixed(1):'–'}</b>เป้าหมาย</div>`;}
+}
+{$('stv').addEventListener('click',e=>{const b=e.target.closest('.gb[data-g]');if(b)gvOpen(b.dataset.g)});
+ $('gvx').onclick=()=>{$('gv').hidden=true};
+ $('gvr').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;GVR=+b.dataset.r;GVD=null;$('gvr').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));gvDraw()});
+ new ResizeObserver(()=>{if(!$('gv').hidden)gvDraw()}).observe($('gvs'));}
+
+// แตะ/ลากตรงไหนของกราฟก็ได้ เลือกวันที่ใกล้นิ้วที่สุด + ปุ่ม ‹ › เลื่อนทีละวัน
+{const s=$('gvs');let drag=false;const pick=e=>{if(!GVX.length)return;const r=s.getBoundingClientRect(),x=e.clientX-r.left;let bi=0,bd=1e9;GVX.forEach((v,i)=>{const d=Math.abs(v-x);if(d<bd){bd=d;bi=i}});if(bi!==GVD){GVD=bi;gvDraw()}};
+ s.addEventListener('pointerdown',e=>{drag=true;pick(e)});s.addEventListener('pointermove',e=>{if(drag)pick(e)});addEventListener('pointerup',()=>drag=false);
+ const step=k=>{if(!GVN)return;GVD=GVD==null?(k<0?GVN-1:0):Math.max(0,Math.min(GVN-1,GVD+k));gvDraw()};$('gvp').onclick=()=>step(-1);$('gvn').onclick=()=>step(1);}
+function renderAll(){renderNudge();setTimeout(renderXO);S.ex={lvl:$('lvl').value,dpw:$('dpw').value,min:$('min').value,soft:$('soft').checked,prog:$('prog').checked};renderPlan();renderEx();renderEaten();renderLog();renderWater();renderMenu();renderProgress();renderMeas();renderPhotos();renderShare();renderCook();renderToday();renderStats()}
 for(const k of PF)if(S.p[k]!==undefined&&S.p[k]!=='')$(k).value=S.p[k];
 for(const k of ['lvl','dpw','min'])if(S.ex[k])$(k).value=S.ex[k];
 if(!$('start').value)$('start').value=today();
@@ -1648,7 +1821,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){dayCheck(
 $('eatback').checked=!!S.p.eatBack;
 for(const k of [...PF,'lvl','dpw','min','soft','prog','eatback'])$(k).addEventListener('input',renderAll);
 $('soft').checked=!!S.ex.soft;$('prog').checked=S.ex.prog!==false;
-function go(v){if($('nudge'))$('nudge').hidden=!['plan','log'].includes(v);if(v==='plan')setTimeout(renderToday);if(v==='ex')setTimeout(()=>window.xoEnd&&xoEnd(),50);document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));
+function go(v){if($('nudge'))$('nudge').hidden=!['plan','log'].includes(v);if(v==='plan')setTimeout(renderToday);if(v==='log')setTimeout(renderStats);if(v==='ex')setTimeout(()=>window.xoEnd&&xoEnd(),50);document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));
   document.querySelectorAll('#bnav [data-v]').forEach(x=>x.setAttribute('aria-current',x.dataset.v===v?'page':'false'));
   const inMore=['menu','cook','lib','src'].includes(v);$('bmore').setAttribute('aria-current',inMore?'page':'false');$('sheet').hidden=true;
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));
@@ -1778,7 +1951,7 @@ $('phopen').onclick=()=>{phShow();if(S.phOk>=2)$('phfile').click()};
 $('phyes').onclick=()=>{S.phOk=2;save();$('phok').hidden=true;$('phbody').hidden=false;$('phst').textContent='เลือกหรือถ่ายรูปอาหาร';$('phfile').click()};
 $('phno').onclick=$('phx').onclick=()=>{$('fph').hidden=true;$('phfile').value=''};
 // ปุ่มย้อนกลับของมือถือ: ปิดหน้าต่างที่เปิดทับอยู่ (จับเวลา / ถ่ายรูป / สแกน) แทนการออกจากเว็บ
-{const HD=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'hidden'),OVC={tm:()=>closeT(),fph:()=>$('phx').click(),bc:()=>bcClose()};
+{const HD=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'hidden'),OVC={tm:()=>closeT(),fph:()=>$('phx').click(),bc:()=>bcClose(),gv:()=>{$('gv').hidden=true}};
  const flush=()=>{if(OVPEND>0){const n=OVPEND;OVPEND=0;history.go(-n)}};
  OVS.forEach(id=>{const el=$(id);Object.defineProperty(el,'hidden',{configurable:true,get(){return HD.get.call(el)},set(v){const was=HD.get.call(el);HD.set.call(el,v);const now=HD.get.call(el);
    if(was&&!now&&!el._pushed){el._pushed=1;if(OVPEND>0){OVPEND--;history.replaceState({ov:id},'')}else history.pushState({ov:id},'')}
