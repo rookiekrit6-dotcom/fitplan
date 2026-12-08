@@ -279,6 +279,8 @@ details.day[open]>summary{margin-bottom:6px}
 .gvtip{min-height:1.6em;text-align:center;font-size:15px;margin:6px 0 4px}.gvtip b{color:var(--gold)}
 #gvsum{margin-bottom:0}
 .gb[hidden]{display:none}
+#stv [hidden]{display:none!important}
+@media(min-width:1024px){#stv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:start}#stv>.seg,#stv>.sth,#stv>.gbtns,#stv>.stwel{grid-column:1/-1}#stv .chs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stpills .b b{color:#6fa3a0}
 .gvnav{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px;margin:6px 0 10px}.gvnav .btn{min-height:44px;font-size:22px;padding:0}.gvnav .gvtip{margin:0}
 .gvs{cursor:pointer;user-select:none;-webkit-user-select:none}
@@ -580,9 +582,10 @@ body.fpon{overflow:hidden}
 </section>
 
 <section class="view" id="log">
-<div class="seg" id="logtab" style="margin:0 0 14px"><button type="button" data-lt="st" aria-pressed="true">📊 สถิติ</button><button type="button" data-lt="body" aria-pressed="false">⚖️ น้ำหนักและสัดส่วน</button></div>
+<div class="seg" id="logtab" style="margin:0 0 14px"><button type="button" data-lt="st" aria-pressed="true">📊 สถิติ</button><button type="button" data-lt="body" aria-pressed="false">⚖️ น้ำหนักและอื่น ๆ</button></div>
 <div id="stv">
   <div class="seg" id="strg" style="margin:0 0 12px"><button type="button" data-r="7" aria-pressed="true">7 วัน</button><button type="button" data-r="30" aria-pressed="false">30 วัน</button><button type="button" data-r="0" aria-pressed="false">ทั้งหมด</button></div>
+  <div class="card stc stwel" id="stwel" hidden><h3>📊 สถิติจะเริ่มขึ้นพรุ่งนี้</h3><p class="mut" style="margin:0">วันนี้บันทึกให้ครบ 4 อย่างก่อน</p></div>
   <div class="sth" id="sth"></div>
   <div class="gbtns"><button type="button" class="gb" data-g="kcal"><span class="gt">📊 แคลอรี่</span><b id="gb_kcal"></b><svg class="spk" id="spk_kcal" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"></svg><span class="go">›</span></button><button type="button" class="gb" data-g="w"><span class="gt">📈 น้ำหนัก</span><b id="gb_w"></b><svg class="spk" id="spk_w" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"></svg><span class="go">›</span></button></div>
   <div class="card stc"><h3>ปฏิทินกิจกรรม</h3><p class="stlg">แตะวันเพื่อดูว่าขาดอะไร</p><div id="stcal"></div><div id="stday" class="stday"></div></div>
@@ -591,8 +594,7 @@ body.fpon{overflow:hidden}
   <div class="card stc"><h3>🏃 ออกกำลังกาย</h3><div id="stex"></div></div>
 </div>
 <div id="bodyv" hidden></div>
-  <h2>สัปดาห์นี้เป็นยังไงบ้าง</h2>
-  <p id="wk7n"></p><div class="stats" id="wk7"></div>
+  <div hidden><h2>สัปดาห์นี้เป็นยังไงบ้าง</h2><p id="wk7n"></p><div class="stats" id="wk7"></div></div>
   <details class="card fold" id="bdfold"><summary id="bdsum">🏅 เหรียญรางวัล</summary><div class="badges" id="badges"></div></details>
   <div class="card" style="margin-top:14px"><h3>ประวัติน้ำหนัก</h3><div id="wl"></div>
     <details class="more" style="margin-top:10px"><summary>+ บันทึกน้ำหนักย้อนหลัง</summary>
@@ -1720,13 +1722,14 @@ function dayInfo(d,st,wk){const t=today(),di=(new Date(d+'T00:00').getDay()+6)%7
 function renderStats(){if(!$('stv'))return;const st=stats(),wk=buildWeek(),t=today(),start=$('start').value||t;
   const since=Math.max(0,Math.round((new Date(t+'T00:00')-new Date(start+'T00:00'))/864e5));
   const N=STR?Math.min(STR,since+1):since+1,days=Array.from({length:N},(_,i)=>dayStr(N-1-i)),I=days.map(d=>dayInfo(d,st,wk));
+  const NEW=since===0;$('stwel').hidden=!NEW;['sth','strg'].forEach(i=>$(i).hidden=NEW);document.querySelector('#stv .gbtns').hidden=NEW;['strank','stfood','stex'].forEach(i=>$(i).parentElement.hidden=NEW);$('stcal').hidden=NEW;document.querySelector('#stv .stlg').hidden=NEW;document.querySelector('#stv .stc:not(.stwel) h3').hidden=NEW;
   const past=I.filter(x=>x.d!==t),HD=I.filter(x=>x.d!==t||x.full),fullN=HD.filter(x=>x.full).length,NH=HD.length;
   let cur=0;for(let o=dayInfo(t,st,wk).full?0:1;o<=since&&dayInfo(dayStr(o),st,wk).full;o++)cur++;
   let best=0,run=0;for(let o=since;o>=0;o--){if(dayInfo(dayStr(o),st,wk).full){run++;best=Math.max(best,run)}else run=0}
   const W=st.W.filter(x=>!x.ob||x===st.W[0]),lost=W.length>1?W[0].w-W[W.length-1].w:0,tot=+$('days').value||1,el=since+1;
   $('sth').innerHTML=[[(S.mode||'lose')==='lose'?(lost>0?'−'+lost.toFixed(1)+' กก.':'–'):(W.length>1?(lost>=0?'−':'+')+Math.abs(lost).toFixed(1)+' กก.':'–'),(S.mode||'lose')==='lose'?'ลดไปแล้ว':'น้ำหนัก',W.length>1?`${(+W[0].w).toFixed(1)} → ${(+W[W.length-1].w).toFixed(1)}`:'',1],
     [NH?fullN+'/'+NH+' วัน':'–','ทำครบ ★',NH?Math.round(fullN/NH*100)+'%':'เริ่มนับพรุ่งนี้'],
-    [cur+' วัน','ครบติดกัน','ดีสุด '+best+' วัน'],
+    [cur+' วัน','ครบ ★ ติดกัน','ดีสุด '+best+' วัน'],
     [el+'/'+fmt(tot),'วันของแผน',Math.min(100,Math.round(el/tot*100))+'%']]
     .map(([b,s,m,h])=>`<div class="sb${h?' hi':''}"><b>${b}</b><span>${s}</span><small>${m}</small></div>`).join('');
   // ปฏิทิน
@@ -1746,7 +1749,7 @@ function renderStats(){if(!$('stv'))return;const st=stats(),wk=buildWeek(),t=tod
   $('strank').innerHTML=!past.length?'<p class="mut">เริ่มนับพรุ่งนี้</p>':R.map((r,i)=>`<div class="rk${i===R.length-1&&r[4]<.6?' low':''}"><span class="no">${i+1}</span><span class="nm">${r[0]}</span><span class="pc">${Math.round(r[4]*100)}%</span><span class="bar"><i style="width:${Math.round(r[4]*100)}%"></i></span><span class="sub">${r[1]}/${r[2]} วัน${i===R.length-1&&r[4]<.6?' · ควรทำเพิ่ม':''}</span></div>`).join('');
   // อาหาร
   const FI=I.filter(x=>x.d!==t||x.food==='o');
-  $('stfood').parentElement.hidden=!!(I[0]&&I[0].food===null);
+  $('stfood').parentElement.hidden=NEW||!!(I[0]&&I[0].food===null);
   const fd=past.filter(x=>(S.foods[x.d]||[]).length),avg=fd.length?fd.reduce((a,x)=>a+x.sum,0)/fd.length:0,C={};
   I.forEach(x=>(S.foods[x.d]||[]).forEach(f=>C[f.n]=(C[f.n]||0)+(+f.q||1)));const top=Object.entries(C).sort((a,b)=>b[1]-a[1]).slice(0,5);
   $('stfood').innerHTML=`<p class="stbig">เฉลี่ย <b>${fd.length?fmt(avg):'–'}</b> / ${fmt(st.t)} kcal</p>
@@ -1754,7 +1757,7 @@ function renderStats(){if(!$('stv'))return;const st=stats(),wk=buildWeek(),t=tod
    ${top.length?`<div class="mut" style="font-size:13px">กินบ่อย</div><ol class="top5">${top.map(([n,c],i)=>`<li><span class="no">${i+1}</span><span>${n}</span><span class="c">×${+c.toFixed(1)}</span></li>`).join('')}</ol>`:''}`;
   // ออกกำลังกาย
   const mvC={};I.forEach(x=>(S.done[x.d]||[]).forEach(k=>{if(k.includes(':w:'))return;const id=k.split(':').pop();if(M[id])mvC[id]=(mvC[id]||0)+1}));const tm=Object.entries(mvC).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  const xk=I.reduce((a,x)=>a+xoSum(x.d),0),exN=I.filter(x=>x.ex===1).length,plN=I.filter(x=>x.ex!=='r').length;let eb=0,er=0;I.forEach(x=>{if(x.ex===1){er++;eb=Math.max(eb,er)}else if(x.ex!=='r')er=0});
+  const xk=I.reduce((a,x)=>a+xoSum(x.d),0),exN=I.filter(x=>x.ex===1).length,plN=I.filter(x=>x.ex!=='r'&&(x.d!==t||x.ex===1)).length;let eb=0,er=0;I.forEach(x=>{if(x.ex===1){er++;eb=Math.max(eb,er)}else if(x.ex!=='r')er=0});
   $('stex').innerHTML=`<p class="stbig">ทำ <b>${exN}</b>/${plN} วัน <span class="mut">· ติดกันดีสุด ${eb} วัน</span></p>
    ${xk?`<p class="mut" style="margin:6px 0 0">ทำเอง ~${fmt(xk)} kcal</p>`:''}
    ${tm.length?`<div class="mut" style="font-size:13px;margin-top:10px">ท่าที่ทำบ่อย</div><ol class="top5">${tm.map(([id,c],i)=>`<li><span class="no">${i+1}</span><span>${M[id][1]}</span><span class="c">×${c}</span></li>`).join('')}</ol>`:''}`;
